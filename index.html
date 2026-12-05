@@ -1,114 +1,307 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart Business Manager</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#222}
+body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
 header{background:#172554;color:white;padding:20px}
 header h2{margin:0}
-main{padding:15px;max-width:700px;margin:auto}
-.card{background:white;padding:17px;border-radius:13px;margin:14px 0;box-shadow:0 2px 10px #0000000d}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#eaf2ff;padding:14px;border-radius:10px}
-.stat strong{display:block;font-size:21px;margin-top:8px}
-input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-button{background:#1d4ed8;color:white;border:0;font-weight:bold}
-button.delete{background:#dc2626}
-label{font-size:14px;font-weight:bold}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.table-wrap{overflow-x:auto}
+main{max-width:850px;margin:auto;padding:12px}
+.card{background:white;padding:16px;border-radius:13px;margin:12px 0;box-shadow:0 2px 8px #0001}
+h3{margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#eff6ff;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:21px;margin-top:7px}
+input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d1d5db;border-radius:8px;font-size:15px}
+button{background:#1d4ed8;color:white;border:0;font-weight:bold;cursor:pointer}
+.green{background:#15803d}
+.red{background:#dc2626}
+.gray{background:#475569}
+.small{padding:7px;font-size:12px;width:auto;margin:2px}
+label{font-size:13px;font-weight:bold;display:block;margin-top:8px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+nav button{width:auto;flex:1}
+.hidden{display:none}
+.muted{color:#64748b;font-size:12px}
 </style>
 </head>
 <body>
 <header>
 <h2>📦 Smart Business Manager</h2>
-<p>আপনার ব্যবসার সহজ হিসাব</p>
+<p>আপনার ব্যবসার সম্পূর্ণ হিসাব</p>
 </header>
 <main>
+
 <div class="card">
 <h3>📊 ব্যবসার রিপোর্ট</h3>
-<div class="stats">
-<div class="stat">মোট বিক্রয়<strong id="sales">৳০</strong></div>
-<div class="stat">মোট অর্ডার<strong id="orders">০</strong></div>
-<div class="stat">মোট লাভ<strong id="profit">৳০</strong></div>
-<div class="stat">বাকি টাকা<strong id="due">৳০</strong></div>
+<div class="grid">
+<div class="stat">মোট বিক্রয়<strong id="sales">৳0</strong></div>
+<div class="stat">মোট অর্ডার<strong id="count">0</strong></div>
+<div class="stat">মোট লাভ<strong id="profit">৳0</strong></div>
+<div class="stat">মোট বাকি<strong id="due">৳0</strong></div>
+<div class="stat">ডেলিভারি<strong id="delivered">0</strong></div>
+<div class="stat">রিটার্ন<strong id="returned">0</strong></div>
 </div>
 </div>
 
-<div class="card">
-<h3>➕ নতুন অর্ডার</h3>
+<nav>
+<button onclick="tab('add')">➕ অর্ডার</button>
+<button onclick="tab('list')">📋 তালিকা</button>
+<button onclick="tab('customer')">👥 কাস্টমার</button>
+<button onclick="tab('report')">📈 রিপোর্ট</button>
+<button onclick="tab('backup')">📥 ডাউনলোড</button>
+</nav>
+
+<section id="add" class="card">
+<h3 id="formTitle">➕ নতুন অর্ডার</h3>
 <form id="orderForm">
-<label>কাস্টমারের নাম</label>
-<input id="name" required placeholder="নাম লিখুন">
-<label>মোবাইল নম্বর</label>
-<input id="phone" required placeholder="01XXXXXXXXX">
-<label>ঠিকানা</label>
-<input id="address" placeholder="সম্পূর্ণ ঠিকানা">
-<label>পণ্যের নাম</label>
-<input id="product" required placeholder="যেমন: জ্যাকেট">
-<label>বিক্রয় মূল্য</label>
-<input id="price" type="number" min="0" required placeholder="টাকা">
-<label>পণ্যের ক্রয় মূল্য</label>
-<input id="cost" type="number" min="0" required placeholder="টাকা">
-<label>পেমেন্ট</label>
-<select id="payment">
-<option>Cash on Delivery</option>
-<option>bKash</option>
-<option>Nagad</option>
-<option>Rocket</option>
-<option>Bank Transfer</option>
-</select>
-<label>ডেলিভারি স্ট্যাটাস</label>
-<select id="status">
-<option>Pending</option>
-<option>Delivery Done</option>
-</select>
-<button type="submit">অর্ডার সংরক্ষণ করুন</button>
-</form>
-</div>
+<input type="hidden" id="editId">
+<label>অর্ডারের তারিখ</label>
+<input type="date" id="date" required>
 
-<div class="card">
+<label>কাস্টমারের নাম</label>
+<input id="name" required placeholder="কাস্টমারের নাম">
+
+<label>মোবাইল নম্বর</label>
+<input id="phone" required type="tel" placeholder="01XXXXXXXXX">
+
+<label>বিভাগ</label>
+<select id="division" required>
+<option value="">বিভাগ নির্বাচন</option>
+<option>ঢাকা</option><option>চট্টগ্রাম</option>
+<option>রাজশাহী</option><option>খুলনা</option>
+<option>বরিশাল</option><option>সিলেট</option>
+<option>রংপুর</option><option>ময়মনসিংহ</option>
+</select>
+
+<label>জেলা</label>
+<input id="district" required placeholder="জেলার নাম">
+
+<label>উপজেলা</label>
+<input id="upazila" required placeholder="উপজেলার নাম">
+
+<label>সম্পূর্ণ ঠিকানা</label>
+<input id="address" required placeholder="বাড়ি, রাস্তা, এলাকা">
+
+<label>পণ্যের ক্যাটাগরি</label>
+<select id="category">
+<option>জ্যাকেট</option><option>হুডি</option>
+<option>শার্ট</option><option>প্যান্ট</option>
+<option>টি-শার্ট</option><option>অন্যান্য</option>
+</select>
+
+<label>পণ্যের নাম</label>
+<input id="product" required placeholder="পণ্যের নাম">
+
+<label>কুরিয়ার কোম্পানি</label>
+<select id="courier">
+<option>Steadfast</option><option>Sundarban</option>
+</select>
+
+<label>কুরিয়ার চার্জ (টাকা)</label>
+<input type="number" id="shipping" min="0" value="0">
+
+<label>পণ্যের বিক্রয় মূল্য (টাকা)</label>
+<input type="number" id="price" min="0" required>
+
+<label>পণ্যের ক্রয় মূল্য (টাকা)</label>
+<input type="number" id="cost" min="0" required>
+
+<label>কাস্টমারের কাছ থেকে মোট আদায়যোগ্য (টাকা)</label>
+<input type="number" id="totalCharge" min="0" placeholder="খালি রাখলে বিক্রয় মূল্য + ডেলিভারি চার্জ">
+
+<label>কাস্টমারের পরিশোধিত টাকা</label>
+<input type="number" id="paid" min="0" value="0">
+
+<label>পেমেন্ট পদ্ধতি</label>
+<select id="payment">
+<option>Cash on Delivery</option><option>bKash</option>
+<option>Nagad</option><option>Rocket</option>
+<option>Bank Transfer</option><option>Cash</option>
+</select>
+
+<label>ডেলিভারি অবস্থা</label>
+<select id="status">
+<option>Pending</option><option>Delivery Done</option>
+<option>Returned</option>
+</select>
+
+<label>রিটার্ন/কুরিয়ার খরচ (টাকা)</label>
+<input type="number" id="returnCost" min="0" value="0">
+
+<button type="submit" id="submitBtn">অর্ডার সংরক্ষণ করুন</button>
+<button type="button" class="gray" onclick="resetForm()">নতুন অর্ডার</button>
+</form>
+</section>
+
+<section id="list" class="card hidden">
 <h3>📋 অর্ডার তালিকা</h3>
-<div class="table-wrap">
+<input id="search" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" oninput="render()">
+<div class="tablewrap">
 <table>
-<thead><tr><th>নাম</th><th>পণ্য</th><th>বিক্রয়</th><th>লাভ</th><th>অবস্থা</th><th></th></tr></thead>
-<tbody id="orderList"></tbody>
+<thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>বিক্রয়</th><th>বাকি</th><th>অবস্থা</th><th>কাজ</th></tr></thead>
+<tbody id="orders"></tbody>
 </table>
 </div>
-</div>
+</section>
+
+<section id="customer" class="card hidden">
+<h3>👥 কাস্টমারের হিসাব</h3>
+<input id="customerSearch" placeholder="মোবাইল বা নাম দিয়ে খুঁজুন" oninput="renderCustomers()">
+<div id="customers"></div>
+</section>
+
+<section id="report" class="card hidden">
+<h3>📈 রিপোর্ট</h3>
+<select id="period" onchange="renderReport()">
+<option value="day">দৈনিক রিপোর্ট</option>
+<option value="week">সাপ্তাহিক রিপোর্ট</option>
+<option value="month">মাসিক রিপোর্ট</option>
+<option value="all">সকল সময়</option>
+</select>
+<input type="date" id="reportDate" onchange="renderReport()">
+<div id="reportResult"></div>
+</section>
+
+<section id="backup" class="card hidden">
+<h3>📥 ডেটা ডাউনলোড</h3>
+<p>Excel বা Google Sheets-এ ব্যবহারের জন্য CSV ফাইল ডাউনলোড করো।</p>
+<button class="green" onclick="downloadCSV()">Excel / Google Sheets CSV ডাউনলোড</button>
+<button class="gray" onclick="downloadJSON()">সম্পূর্ণ ব্যাকআপ ডাউনলোড</button>
+<label>ব্যাকআপ ফাইল থেকে ডেটা ফিরিয়ে আনো</label>
+<input type="file" id="restoreFile" accept=".json">
+<button onclick="restoreData()">ব্যাকআপ ফিরিয়ে আনুন</button>
+<p class="muted">CSV ফাইল Google Sheets-এ Import করা যাবে।</p>
+</section>
+
 </main>
 <script>
-let data=JSON.parse(localStorage.getItem("orders")||"[]");
-const money=n=>"৳"+Number(n).toLocaleString("en-IN");
-function render(){
-document.getElementById("sales").textContent=money(data.reduce((s,o)=>s+o.price,0));
-document.getElementById("orders").textContent=data.length;
-document.getElementById("profit").textContent=money(data.reduce((s,o)=>s+o.price-o.cost,0));
-document.getElementById("due").textContent=money(data.filter(o=>o.payment==="Cash on Delivery").reduce((s,o)=>s+o.price,0));
-document.getElementById("orderList").innerHTML=data.map((o,i)=>`<tr><td>${escapeHTML(o.name)}</td><td>${escapeHTML(o.product)}</td><td>${money(o.price)}</td><td>${money(o.price-o.cost)}</td><td>${escapeHTML(o.status)}</td><td><button class="delete" onclick="removeOrder(${i})">মুছুন</button></td></tr>`).join("");
-localStorage.setItem("orders",JSON.stringify(data));
+const $=id=>document.getElementById(id);
+const key="smartBusinessOrdersV2";
+let data=JSON.parse(localStorage.getItem(key)||"[]");
+const fields=["date","name","phone","division","district","upazila","address","category","product","courier","shipping","price","cost","totalCharge","paid","payment","status","returnCost"];
+const num=id=>Number($(id).value||0);
+const money=n=>"৳"+Number(n||0).toLocaleString("en-IN");
+function save(){localStorage.setItem(key,JSON.stringify(data));render();}
+function due(o){return Math.max(0,o.totalCharge-o.paid);}
+function profit(o){
+ if(o.status==="Returned")return -(o.cost+o.returnCost+o.shipping);
+ return o.price-o.cost-o.returnCost;
 }
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-document.getElementById("orderForm").addEventListener("submit",e=>{
-e.preventDefault();
-data.push({
-name:document.getElementById("name").value,
-phone:document.getElementById("phone").value,
-address:document.getElementById("address").value,
-product:document.getElementById("product").value,
-price:Number(document.getElementById("price").value),
-cost:Number(document.getElementById("cost").value),
-payment:document.getElementById("payment").value,
-status:document.getElementById("status").value
+function tab(id){
+ ["add","list","customer","report","backup"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+ if(id==="customer")renderCustomers();
+ if(id==="report")renderReport();
+ if(id==="list")render();
+}
+function resetForm(){
+ $("orderForm").reset();$("editId").value="";
+ $("date").value=new Date().toISOString().slice(0,10);
+ $("formTitle").textContent="➕ নতুন অর্ডার";
+ $("submitBtn").textContent="অর্ডার সংরক্ষণ করুন";
+ $("shipping").value=0;$("paid").value=0;$("returnCost").value=0;
+}
+$("date").value=new Date().toISOString().slice(0,10);
+$("reportDate").value=new Date().toISOString().slice(0,10);
+$("orderForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ let o={};
+ fields.forEach(f=>o[f]=$(f).value);
+ ["shipping","price","cost","totalCharge","paid","returnCost"].forEach(f=>o[f]=Number(o[f]||0));
+ o.totalCharge=o.totalCharge||o.price+o.shipping;
+ if(o.paid>o.totalCharge){alert("পরিশোধিত টাকা মোট আদায়ের চেয়ে বেশি হতে পারবে না");return;}
+ let id=$("editId").value;
+ if(id){let i=data.findIndex(x=>x.id===id);if(i>=0)data[i]={...data[i],...o};}
+ else data.push({...o,id:String(Date.now())});
+ save();resetForm();tab("list");
 });
-e.target.reset();render();alert("অর্ডার সংরক্ষণ হয়েছে!");
-});
-function removeOrder(i){if(confirm("অর্ডারটি মুছবেন?")){data.splice(i,1);render();}}
+function editOrder(id){
+ let o=data.find(x=>x.id===id);if(!o)return;
+ fields.forEach(f=>$(f).value=o[f]??"");
+ $("editId").value=id;$("formTitle").textContent="✏️ অর্ডার সম্পাদনা";
+ $("submitBtn").textContent="পরিবর্তন সংরক্ষণ";
+ tab("add");
+}
+function deleteOrder(id){
+ if(confirm("এই অর্ডার মুছে ফেলবেন?")){
+ data=data.filter(o=>o.id!==id);save();
+ }
+}
+function render(){
+ let q=($("search")?.value||"").toLowerCase();
+ $("orders").innerHTML=data.filter(o=>(o.name+" "+o.phone).toLowerCase().includes(q)).map(o=>`
+ <tr><td>${o.date}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td>
+ <td>${esc(o.product)}</td><td>${money(o.price)}</td>
+ <td>${money(due(o))}</td><td>${esc(o.status)}</td>
+ <td><button class="small" onclick="editOrder('${o.id}')">Edit</button>
+ <button class="small red" onclick="deleteOrder('${o.id}')">Delete</button></td></tr>`).join("");
+ $("sales").textContent=money(data.filter(o=>o.status!=="Returned").reduce((s,o)=>s+o.price,0));
+ $("count").textContent=data.length;
+ $("profit").textContent=money(data.reduce((s,o)=>s+profit(o),0));
+ $("due").textContent=money(data.reduce((s,o)=>s+due(o),0));
+ $("delivered").textContent=data.filter(o=>o.status==="Delivery Done").length;
+ $("returned").textContent=data.filter(o=>o.status==="Returned").length;
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderCustomers(){
+ let q=($("customerSearch").value||"").toLowerCase(),map={};
+ data.forEach(o=>{
+ let k=o.phone;
+ if(!map[k])map[k]={name:o.name,phone:k,orders:0,due:0,paid:0};
+ map[k].orders++;map[k].due+=due(o);map[k].paid+=o.paid;
+ });
+ $("customers").innerHTML=Object.values(map).filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q)).map(c=>`
+ <div class="stat" style="margin:8px 0">
+ <b>${esc(c.name)}</b><br>${esc(c.phone)}
+ <p>অর্ডার: ${c.orders} | পরিশোধ: ${money(c.paid)} | বাকি: ${money(c.due)}</p>
+ </div>`).join("")||"কোনো কাস্টমার পাওয়া যায়নি";
+}
+function renderReport(){
+ let mode=$("period").value,base=$("reportDate").value;
+ let selected=data.filter(o=>{
+ if(mode==="all")return true;
+ if(!base)return false;
+ let d=new Date(o.date+"T00:00:00"),b=new Date(base+"T00:00:00");
+ if(mode==="day")return o.date===base;
+ if(mode==="month")return d.getFullYear()===b.getFullYear()&&d.getMonth()===b.getMonth();
+ let start=new Date(b);start.setDate(b.getDate()-6);
+ return d>=start&&d<=b;
+ });
+ $("reportResult").innerHTML=`
+ <div class="grid">
+ <div class="stat">অর্ডার<strong>${selected.length}</strong></div>
+ <div class="stat">বিক্রয়<strong>${money(selected.filter(o=>o.status!=="Returned").reduce((s,o)=>s+o.price,0))}</strong></div>
+ <div class="stat">লাভ/ক্ষতি<strong>${money(selected.reduce((s,o)=>s+profit(o),0))}</strong></div>
+ <div class="stat">বাকি<strong>${money(selected.reduce((s,o)=>s+due(o),0))}</strong></div>
+ </div>`;
+}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+function downloadCSV(){
+ let cols=["date","name","phone","division","district","upazila","address","category","product","courier","shipping","price","cost","totalCharge","paid","payment","status","returnCost"];
+ let rows=[["তারিখ","নাম","মোবাইল","বিভাগ","জেলা","উপজেলা","ঠিকানা","ক্যাটাগরি","পণ্য","কুরিয়ার","ডেলিভারি চার্জ","বিক্রয়","ক্রয়","মোট আদায়","পরিশোধ","পেমেন্ট","অবস্থা","রিটার্ন খরচ"],...data.map(o=>cols.map(k=>o[k]))];
+ let csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+ fileDownload(new Blob([csv],{type:"text/csv;charset=utf-8"}),"business-orders.csv");
+}
+function downloadJSON(){fileDownload(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"business-backup.json");}
+function fileDownload(blob,name){
+ let a=document.createElement("a"),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function restoreData(){
+ let f=$("restoreFile").files[0];if(!f)return alert("আগে ব্যাকআপ ফাইল নির্বাচন করো");
+ let r=new FileReader();r.onload=()=>{
+ try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;
+ if(confirm("বর্তমান অর্ডার বদলে ব্যাকআপ ফিরিয়ে আনবেন?")){
+ data=x;save();alert("ব্যাকআপ ফিরেছে");
+ }}catch(e){alert("সঠিক JSON ব্যাকআপ ফাইল নয়");}
+ };r.readAsText(f);
+}
 render();
 </script>
 </body>
