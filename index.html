@@ -8,12 +8,9 @@
 *{box-sizing:border-box}
 body{margin:0;padding:15px;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
 header{background:#172554;color:white;padding:20px;border-radius:14px;margin-bottom:15px}
-h2,h3{margin-top:0}
 nav{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
 button{border:0;border-radius:8px;padding:11px 14px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;margin:3px}
-.gray{background:#64748b}
-.green{background:#15803d}
-.red{background:#dc2626}
+.gray{background:#64748b}.green{background:#15803d}.red{background:#dc2626}
 .card{background:white;padding:16px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0000000d}
 .hidden{display:none}
 label{display:block;font-weight:bold;margin-top:12px}
@@ -22,11 +19,10 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;
 .stat{background:#eff6ff;padding:13px;border-radius:10px;overflow-wrap:anywhere}
 .stat strong{display:block;font-size:20px;margin-top:7px}
 .tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}
 th,td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
 th{background:#eff6ff}
 .small{padding:7px;font-size:12px}
-p{line-height:1.5}
 @media(min-width:700px){body{max-width:1000px;margin:auto}.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -144,10 +140,25 @@ p{line-height:1.5}
 <div class="tablewrap">
 <table>
 <thead>
-<tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>বিক্রয়</th><th>বাকি</th><th>অবস্থা</th><th>কাজ</th></tr>
+<tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>বিক্রয়</th><th>জমা</th><th>বাকি</th><th>অবস্থা</th><th>কাজ</th></tr>
 </thead>
 <tbody id="orders"></tbody>
 </table>
+</div>
+
+<div id="paymentBox" class="card hidden">
+<h3>💰 বাকি টাকা জমা</h3>
+<p id="paymentCustomer"></p>
+<label>কত টাকা জমা দিয়েছেন?</label>
+<input type="number" id="depositAmount" min="1" placeholder="টাকার পরিমাণ">
+<label>পেমেন্ট পদ্ধতি</label>
+<select id="depositMethod">
+<option>Cash</option><option>bKash</option>
+<option>Nagad</option><option>Rocket</option>
+<option>Bank Transfer</option>
+</select>
+<button class="green" onclick="addPayment()">জমা সংরক্ষণ করুন</button>
+<button class="gray" onclick="closePayment()">বাতিল</button>
 </div>
 </section>
 
@@ -185,11 +196,24 @@ p{line-height:1.5}
 const $=id=>document.getElementById(id);
 const key="smartBusinessOrdersV2";
 let data=JSON.parse(localStorage.getItem(key)||"[]");
+let selectedOrderId=null;
 
 const fields=["date","name","phone","division","district","upazila","address","category","product","courier","shipping","price","cost","totalCharge","paid","payment","status","returnCost"];
 
 const money=n=>"৳"+Number(n||0).toLocaleString("en-IN");
-const num=id=>Number($(id).value||0);
+
+data.forEach(o=>{
+ if(!Array.isArray(o.payments)){
+  o.payments=[];
+  if(Number(o.paid)>0){
+   o.payments.push({
+    date:o.date||"",
+    amount:Number(o.paid),
+    method:o.payment||"আগের পরিশোধ"
+   });
+  }
+ }
+});
 
 function save(){
  localStorage.setItem(key,JSON.stringify(data));
@@ -222,6 +246,7 @@ function resetForm(){
  $("shipping").value=0;
  $("paid").value=0;
  $("returnCost").value=0;
+ $("paid").disabled=false;
 }
 
 $("date").value=new Date().toISOString().slice(0,10);
@@ -232,7 +257,6 @@ $("orderForm").addEventListener("submit",e=>{
 
  let o={};
  fields.forEach(f=>o[f]=$(f).value);
-
  ["shipping","price","cost","totalCharge","paid","returnCost"].forEach(f=>o[f]=Number(o[f]||0));
 
  o.totalCharge=o.totalCharge||o.price+o.shipping;
@@ -246,8 +270,20 @@ $("orderForm").addEventListener("submit",e=>{
 
  if(id){
   let i=data.findIndex(x=>x.id===id);
-  if(i>=0)data[i]={...data[i],...o};
+  if(i>=0){
+   o.paid=data[i].paid;
+   o.payments=data[i].payments||[];
+   data[i]={...data[i],...o};
+  }
  }else{
+  o.payments=[];
+  if(o.paid>0){
+   o.payments.push({
+    date:o.date,
+    amount:o.paid,
+    method:o.payment
+   });
+  }
   data.push({...o,id:String(Date.now())});
  }
 
@@ -262,6 +298,7 @@ function editOrder(id){
 
  fields.forEach(f=>$(f).value=o[f]??"");
  $("editId").value=id;
+ $("paid").disabled=true;
  $("formTitle").textContent="✏️ অর্ডার সম্পাদনা";
  $("submitBtn").textContent="পরিবর্তন সংরক্ষণ";
  tab("add");
@@ -272,6 +309,65 @@ function deleteOrder(id){
   data=data.filter(o=>o.id!==id);
   save();
  }
+}
+
+function openPayment(id){
+ let o=data.find(x=>x.id===id);
+ if(!o)return;
+ if(o.status==="Returned")return alert("রিটার্ন অর্ডারে বাকি টাকা জমা নেওয়া যাবে না");
+ if(due(o)<=0)return alert("এই অর্ডারের কোনো বাকি টাকা নেই");
+
+ selectedOrderId=id;
+ $("paymentCustomer").textContent=
+ "কাস্টমার: "+o.name+" | মোট বাকি: "+money(due(o));
+ $("depositAmount").value="";
+ $("depositAmount").max=due(o);
+ $("paymentBox").classList.remove("hidden");
+ $("paymentBox").scrollIntoView({behavior:"smooth"});
+}
+
+function closePayment(){
+ selectedOrderId=null;
+ $("paymentBox").classList.add("hidden");
+}
+
+function addPayment(){
+ let o=data.find(x=>x.id===selectedOrderId);
+ if(!o)return;
+
+ let amount=Number($("depositAmount").value||0);
+
+ if(amount<=0)return alert("সঠিক টাকার পরিমাণ লিখুন");
+ if(amount>due(o))return alert("জমার পরিমাণ বাকি টাকার চেয়ে বেশি হতে পারবে না");
+
+ if(!Array.isArray(o.payments))o.payments=[];
+
+ o.paid=Number(o.paid)+amount;
+ o.payments.push({
+  date:new Date().toISOString().slice(0,10),
+  amount:amount,
+  method:$("depositMethod").value
+ });
+
+ save();
+ closePayment();
+ alert("টাকা সফলভাবে জমা হয়েছে");
+}
+
+function showHistory(id){
+ let o=data.find(x=>x.id===id);
+ if(!o)return;
+
+ let history=o.payments||[];
+ if(!history.length)return alert("কোনো জমার ইতিহাস নেই");
+
+ let message="💰 "+o.name+" - জমার ইতিহাস\n\n";
+ history.forEach((p,i)=>{
+  message+=(i+1)+". "+p.date+" | "+money(p.amount)+" | "+p.method+"\n";
+ });
+ message+="\nমোট জমা: "+money(o.paid);
+ message+="\nবর্তমান বাকি: "+money(due(o));
+ alert(message);
 }
 
 function esc(s){
@@ -288,9 +384,12 @@ function render(){
  <td>${esc(o.phone)}</td>
  <td>${esc(o.product)}</td>
  <td>${money(o.price)}</td>
+ <td>${money(o.paid)}</td>
  <td>${money(due(o))}</td>
  <td>${esc(o.status)}</td>
  <td>
+ <button class="small green" onclick="openPayment('${o.id}')">বাকি জমা</button>
+ <button class="small" onclick="showHistory('${o.id}')">জমার ইতিহাস</button>
  <button class="small" onclick="editOrder('${o.id}')">Edit</button>
  <button class="small red" onclick="deleteOrder('${o.id}')">Delete</button>
  </td>
@@ -332,15 +431,10 @@ function renderReport(){
  let selected=data.filter(o=>{
   if(mode==="all")return true;
   if(!base)return false;
-
   let d=new Date(o.date+"T00:00:00");
   let b=new Date(base+"T00:00:00");
-
   if(mode==="day")return o.date===base;
-
-  if(mode==="month")
-   return d.getFullYear()===b.getFullYear()&&d.getMonth()===b.getMonth();
-
+  if(mode==="month")return d.getFullYear()===b.getFullYear()&&d.getMonth()===b.getMonth();
   let start=new Date(b);
   start.setDate(b.getDate()-6);
   return d>=start&&d<=b;
@@ -389,14 +483,13 @@ function restoreData(){
  if(!f)return alert("আগে ব্যাকআপ ফাইল নির্বাচন করো");
 
  let r=new FileReader();
-
  r.onload=()=>{
   try{
    let x=JSON.parse(r.result);
    if(!Array.isArray(x))throw 0;
-
    if(confirm("বর্তমান অর্ডার বদলে ব্যাকআপ ফিরিয়ে আনবেন?")){
     data=x;
+    data.forEach(o=>{if(!Array.isArray(o.payments))o.payments=[];});
     save();
     alert("ব্যাকআপ ফিরেছে");
    }
@@ -404,7 +497,6 @@ function restoreData(){
    alert("সঠিক JSON ব্যাকআপ ফাইল নয়");
   }
  };
-
  r.readAsText(f);
 }
 
