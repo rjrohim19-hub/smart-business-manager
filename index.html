@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -19,7 +18,7 @@ main{max-width:1100px;margin:auto;padding:14px}
 nav{display:flex;gap:7px;overflow-x:auto;margin:12px 0}
 nav button{white-space:nowrap;background:#e5eaf1;color:#26364a}
 button{border:0;border-radius:8px;padding:10px 13px;background:#1769aa;color:white;font-size:14px;cursor:pointer}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 nav button.active{background:#123b68;color:white}
 input,select,textarea{width:100%;padding:11px;border:1px solid #ccd3dc;border-radius:8px;margin:5px 0 12px;font-size:15px;background:white}
 label{font-size:14px;font-weight:bold}
@@ -39,12 +38,13 @@ th{background:#f5f7fa}
 .hidden{display:none!important}
 .muted{color:#687385;font-size:13px}
 .result{padding:10px;background:#f2f6fb;border-radius:8px;margin:8px 0}
-@media(max-width:600px){
- .stats{grid-template-columns:1fr 1fr}
- .stat strong{font-size:18px}
- .grid{grid-template-columns:1fr}
- .full{grid-column:auto}
-}
+.authbox{max-width:440px;margin:28px auto;background:white;padding:20px;border-radius:14px;box-shadow:0 2px 12px #00000012}
+.authbox h3{margin-top:0}
+.statusbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf2fa;border-radius:9px;padding:10px;margin:10px 0;font-size:13px}
+.notice{background:#fff7e6;border:1px solid #f3d28b;padding:12px;border-radius:9px;margin:12px 0}
+.error{color:#b42318;font-size:13px;white-space:pre-wrap}
+.success{color:#16834a;font-size:13px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -53,7 +53,30 @@ th{background:#f5f7fa}
 <p>আপনার ব্যবসার সহজ হিসাব</p>
 </header>
 
-<main>
+<section id="loginScreen" class="authbox">
+<h3>🔐 ব্যবসার অ্যাকাউন্টে Login</h3>
+<p class="muted">Firebase-এ তৈরি করা ইমেইল ও পাসওয়ার্ড ব্যবহার করুন।</p>
+<label>ইমেইল</label><input type="email" id="loginEmail" autocomplete="username" placeholder="আপনার ইমেইল">
+<label>পাসওয়ার্ড</label><input type="password" id="loginPassword" autocomplete="current-password" placeholder="পাসওয়ার্ড">
+<button class="green" id="loginBtn" onclick="login()">Login করুন</button>
+<p id="loginError" class="error"></p>
+</section>
+
+<main id="appMain" class="hidden">
+<div class="statusbar">
+ <span id="cloudStatus">☁️ সংযোগ হচ্ছে...</span>
+ <span><b id="userRole">ব্যবহারকারী</b> <button class="gray" onclick="logout()">Logout</button></span>
+</div>
+
+<section id="migrationBox" class="notice hidden">
+ <b>📦 পুরোনো অর্ডার পাওয়া গেছে</b>
+ <p id="migrationText" class="muted">তোমার এই ব্রাউজারে আগে থেকে কিছু অর্ডার আছে। এগুলো Cloud-এ যোগ করলে অন্য ডিভাইসেও দেখা যাবে।</p>
+ <button class="green" id="migrationBtn" onclick="importLocalOrders()">পুরোনো অর্ডার Cloud-এ যোগ করুন</button>
+ <button class="gray" onclick="dismissMigration()">এখন নয়</button>
+ <p class="muted">এটি শুধু Cloud-এ নেই এমন অর্ডার যোগ করবে; Cloud-এর আগের অর্ডার পরিবর্তন করবে না।</p>
+ <p id="migrationError" class="error"></p>
+</section>
+
 <h3>📊 ব্যবসার রিপোর্ট</h3>
 <div class="stats">
  <div class="stat"><small>মোট বিক্রয়</small><strong id="sales">৳0</strong></div>
@@ -84,26 +107,16 @@ th{background:#f5f7fa}
  <div><label>জেলা</label><input id="district" placeholder="জেলার নাম"></div>
  <div><label>উপজেলা</label><input id="upazila" placeholder="উপজেলার নাম"></div>
  <div class="full"><label>সম্পূর্ণ ঠিকানা</label><textarea id="address" rows="2" placeholder="বাসা, রাস্তা, এলাকা"></textarea></div>
- <div><label>পণ্যের ক্যাটাগরি</label>
- <select id="category">
-  <option>জ্যাকেট</option><option>হুডি</option><option>শার্ট</option>
-  <option>প্যান্ট</option><option>টি-শার্ট</option><option>অন্যান্য</option>
- </select></div>
+ <div><label>পণ্যের ক্যাটাগরি</label><select id="category"><option>জ্যাকেট</option><option>হুডি</option><option>শার্ট</option><option>প্যান্ট</option><option>টি-শার্ট</option><option>অন্যান্য</option></select></div>
  <div><label>পণ্যের নাম / সাইজ</label><input id="product" placeholder="যেমন: Black Jacket - L"></div>
- <div><label>কুরিয়ার</label>
- <select id="courier"><option>Steadfast</option><option>Sundarban</option><option>অন্যান্য</option></select></div>
+ <div><label>কুরিয়ার</label><select id="courier"><option>Steadfast</option><option>Sundarban</option><option>অন্যান্য</option></select></div>
  <div><label>ডেলিভারি চার্জ</label><input type="number" id="shipping" min="0" value="0"></div>
  <div><label>বিক্রয় মূল্য</label><input type="number" id="price" min="0" required></div>
  <div><label>পণ্যের ক্রয়মূল্য</label><input type="number" id="cost" min="0" required></div>
  <div><label>কাস্টমারের কাছ থেকে মোট আদায়</label><input type="number" id="totalCharge" min="0" placeholder="বিক্রয় + ডেলিভারি"></div>
  <div><label>ইতিমধ্যে জমা (নতুন অর্ডারে)</label><input type="number" id="paid" min="0" value="0"></div>
- <div><label>পেমেন্ট পদ্ধতি</label>
- <select id="method">
-  <option>Cash on Delivery</option><option>bKash</option><option>Nagad</option>
-  <option>Rocket</option><option>Bank Transfer</option><option>Cash</option>
- </select></div>
- <div><label>অর্ডারের অবস্থা</label>
- <select id="status"><option>Pending</option><option>Delivery Done</option><option>Returned</option></select></div>
+ <div><label>পেমেন্ট পদ্ধতি</label><select id="method"><option>Cash on Delivery</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank Transfer</option><option>Cash</option></select></div>
+ <div><label>অর্ডারের অবস্থা</label><select id="status"><option>Pending</option><option>Delivery Done</option><option>Returned</option></select></div>
  <div><label>রিটার্ন খরচ</label><input type="number" id="returnCost" min="0" value="0"></div>
 </div>
 <button type="submit" class="green" id="saveBtn">অর্ডার সেভ করুন</button>
@@ -114,97 +127,99 @@ th{background:#f5f7fa}
 <section id="orders" class="panel">
 <h3>📋 অর্ডার তালিকা</h3>
 <input id="search" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" oninput="renderOrders()">
-<div class="tablewrap">
-<table>
+<div class="tablewrap"><table>
 <thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>বিক্রয়</th><th>বাকি</th><th>অবস্থা</th><th>কাজ</th></tr></thead>
 <tbody id="orderRows"></tbody>
-</table>
-</div>
+</table></div>
 <p class="muted">মোবাইলে টেবিলটি ডানে-বামে সরিয়ে সব বাটন দেখতে পারবে।</p>
 </section>
 
 <section id="customers" class="panel hidden">
 <h3>👥 কাস্টমার হিসাব</h3>
-<div class="tablewrap"><table>
-<thead><tr><th>কাস্টমার</th><th>মোবাইল</th><th>অর্ডার</th><th>মোট বাকি</th></tr></thead>
-<tbody id="customerRows"></tbody>
-</table></div>
+<div class="tablewrap"><table><thead><tr><th>কাস্টমার</th><th>মোবাইল</th><th>অর্ডার</th><th>মোট বাকি</th></tr></thead><tbody id="customerRows"></tbody></table></div>
 </section>
 
 <section id="reports" class="panel hidden">
 <h3>📈 ব্যবসার রিপোর্ট</h3>
 <label>রিপোর্টের সময়</label>
-<select id="reportType" onchange="renderReport()">
-<option value="day">দৈনিক রিপোর্ট</option>
-<option value="week">সাপ্তাহিক রিপোর্ট</option>
-<option value="month">মাসিক রিপোর্ট</option>
-<option value="all">সকল রিপোর্ট</option>
-</select>
+<select id="reportType" onchange="renderReport()"><option value="day">দৈনিক রিপোর্ট</option><option value="week">সাপ্তাহিক রিপোর্ট</option><option value="month">মাসিক রিপোর্ট</option><option value="all">সকল রিপোর্ট</option></select>
 <div id="reportResult"></div>
 </section>
 
 <section id="downloads" class="panel hidden">
 <h3>📥 ডাউনলোড ও ব্যাকআপ</h3>
 <p>Excel বা Google Sheets-এ খোলার জন্য CSV ডাউনলোড করো।</p>
-<button onclick="downloadCSV()">CSV ডাউনলোড</button>
-<hr>
+<button onclick="downloadCSV()">CSV ডাউনলোড</button><hr>
 <p>সব অর্ডার ও জমার ইতিহাসসহ ব্যাকআপ রাখো।</p>
 <button class="green" onclick="backup()">JSON ব্যাকআপ ডাউনলোড</button>
-<p>আগের JSON ব্যাকআপ ফেরত আনতে নিচে ফাইল নির্বাচন করো।</p>
+<p>আগের JSON ব্যাকআপ যোগ করতে ফাইল নির্বাচন করো। Cloud-এর অর্ডার মুছে যাবে না; শুধু নতুন ID-র অর্ডার যোগ হবে।</p>
 <input type="file" id="restoreFile" accept=".json,application/json">
-<button class="orange" onclick="restoreBackup()">ব্যাকআপ ফিরিয়ে আনুন</button>
+<button class="orange" onclick="restoreBackup()">ব্যাকআপ যোগ করুন</button>
 </section>
 
 <section id="paymentPanel" class="panel hidden">
-<h3>💰 বাকি টাকা জমা</h3>
-<div id="paymentInfo" class="result"></div>
+<h3>💰 বাকি টাকা জমা</h3><div id="paymentInfo" class="result"></div>
 <input type="hidden" id="paymentOrderId">
 <label>জমার তারিখ</label><input type="date" id="paymentDate">
 <label>জমার পরিমাণ</label><input type="number" id="paymentAmount" min="1" placeholder="টাকার পরিমাণ">
-<label>পেমেন্ট পদ্ধতি</label>
-<select id="paymentMethod">
-<option>Cash</option><option>bKash</option><option>Nagad</option>
-<option>Rocket</option><option>Bank Transfer</option>
-</select>
-<button class="green" onclick="addPayment()">জমা সেভ করুন</button>
-<button class="gray" onclick="closePayment()">বন্ধ করুন</button>
+<label>পেমেন্ট পদ্ধতি</label><select id="paymentMethod"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank Transfer</option></select>
+<button class="green" onclick="addPayment()">জমা সেভ করুন</button><button class="gray" onclick="closePayment()">বন্ধ করুন</button>
 </section>
 
 <section id="historyPanel" class="panel hidden">
-<h3>🧾 জমার ইতিহাস</h3>
-<div id="historyInfo"></div>
-<button class="gray" onclick="closeHistory()">বন্ধ করুন</button>
+<h3>🧾 জমার ইতিহাস</h3><div id="historyInfo"></div><button class="gray" onclick="closeHistory()">বন্ধ করুন</button>
 </section>
 </main>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig = {
+ apiKey: "AIzaSyCglE3DRfcTJEkOIHWcPmFsCA9DerbTWx8",
+ authDomain: "smart-business-manager-96f1e.firebaseapp.com",
+ projectId: "smart-business-manager-96f1e",
+ storageBucket: "smart-business-manager-96f1e.firebasestorage.app",
+ messagingSenderId: "136230659468",
+ appId: "1:136230659468:web:7f2b37a273d9a4b1a7e2a9",
+ measurementId: "G-VZCNQE6PQF"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
 const KEY="smartBusinessOrdersV2";
+const LOCAL_BACKUP_KEY="smartBusinessOrdersV2_preCloud";
 let orders=[];
-try{orders=JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){orders=[];}
-orders=orders.map(o=>{
- if(!Array.isArray(o.payments)) o.payments=[];
- return o;
-});
+let currentUser=null;
+let currentRole="";
+let unsubscribeOrders=null;
+let remoteReady=false;
+let localAtLogin=[];
+let migrationDismissed=false;
+try{orders=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(orders))orders=[];}catch(e){orders=[];}
+orders=orders.map(normalizeOrder);
+function normalizeOrder(o){
+ const x={...o};
+ if(!x.mobile&&x.phone)x.mobile=x.phone;
+ if(!Array.isArray(x.payments))x.payments=[];
+ if(x.id===undefined||x.id===null)x.id=String(Date.now())+Math.random().toString(16).slice(2);
+ x.id=String(x.id);
+ return x;
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(orders));}
 function $(id){return document.getElementById(id);}
 function money(n){return "৳"+Number(n||0).toLocaleString("en-IN");}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function due(o){
- if(o.status==="Returned")return 0;
- return Math.max(0,Number(o.totalCharge||0)-Number(o.paid||0));
-}
-function profit(o){
- if(o.status==="Returned")return -(Number(o.cost||0)+Number(o.returnCost||0)+Number(o.shipping||0));
- return Number(o.price||0)-Number(o.cost||0)-Number(o.returnCost||0);
-}
+function due(o){if(o.status==="Returned")return 0;return Math.max(0,Number(o.totalCharge||0)-Number(o.paid||0));}
+function profit(o){if(o.status==="Returned")return -(Number(o.cost||0)+Number(o.returnCost||0)+Number(o.shipping||0));return Number(o.price||0)-Number(o.cost||0)-Number(o.returnCost||0);}
+function setCloudStatus(t){$("cloudStatus").textContent=t;}
+function setBusy(b){$("loginBtn").disabled=b;$("loginBtn").textContent=b?"অপেক্ষা করুন...":"Login করুন";}
 function showTab(id,btn){
  document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
  $(id).classList.remove("hidden");
  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
  if(btn)btn.classList.add("active");
- if(id==="orders")renderOrders();
- if(id==="customers")renderCustomers();
- if(id==="reports")renderReport();
+ if(id==="orders")renderOrders();if(id==="customers")renderCustomers();if(id==="reports")renderReport();
 }
 function dashboard(){
  $("sales").textContent=money(orders.reduce((s,o)=>s+Number(o.price||0),0));
@@ -215,157 +230,162 @@ function dashboard(){
  $("returned").textContent=orders.filter(o=>o.status==="Returned").length;
 }
 function renderOrders(){
- const q=$("search").value.toLowerCase();
- const rows=orders.filter(o=>(o.name+" "+o.mobile).toLowerCase().includes(q));
- $("orderRows").innerHTML=rows.map(o=>`
- <tr>
- <td>${esc(o.date)}</td><td>${esc(o.name)}</td><td>${esc(o.mobile)}</td>
- <td>${esc(o.product||o.category)}</td><td>${money(o.price)}</td>
- <td>${money(due(o))}</td><td>${esc(o.status)}</td>
- <td><div class="actions">
- <button class="green" onclick="openPayment('${o.id}')">বাকি জমা</button>
- <button class="orange" onclick="openHistory('${o.id}')">জমার ইতিহাস</button>
- <button class="gray" onclick="editOrder('${o.id}')">Edit</button>
- <button class="red" onclick="deleteOrder('${o.id}')">Delete</button>
- </div></td></tr>`).join("")||'<tr><td colspan="8">কোনো অর্ডার পাওয়া যায়নি</td></tr>';
+ const q=($("search").value||"").toLowerCase();
+ const rows=orders.filter(o=>(String(o.name||"")+" "+String(o.mobile||"")).toLowerCase().includes(q));
+ $("orderRows").innerHTML=rows.map(o=>`<tr><td>${esc(o.date)}</td><td>${esc(o.name)}</td><td>${esc(o.mobile)}</td><td>${esc(o.product||o.category)}</td><td>${money(o.price)}</td><td>${money(due(o))}</td><td>${esc(o.status)}</td><td><div class="actions"><button class="green" onclick="openPayment('${esc(o.id)}')">বাকি জমা</button><button class="orange" onclick="openHistory('${esc(o.id)}')">জমার ইতিহাস</button><button class="gray" onclick="editOrder('${esc(o.id)}')">Edit</button><button class="red" onclick="deleteOrder('${esc(o.id)}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="8">কোনো অর্ডার পাওয়া যায়নি</td></tr>';
 }
 function resetForm(){
- $("orderForm").reset();$("editId").value="";
- $("date").value=new Date().toISOString().slice(0,10);
+ $("orderForm").reset();$("editId").value="";$("date").value=new Date().toISOString().slice(0,10);
  $("paid").disabled=false;$("saveBtn").textContent="অর্ডার সেভ করুন";
 }
 $("date").value=new Date().toISOString().slice(0,10);
-$("orderForm").addEventListener("submit",e=>{
- e.preventDefault();
- const id=$("editId").value;
- const old=orders.find(o=>o.id===id);
+$("orderForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser){alert("আগে Login করুন");return;}
+ const id=$("editId").value;const old=orders.find(o=>o.id===id);
  const price=Number($("price").value||0),shipping=Number($("shipping").value||0);
- const totalInput=$("totalCharge").value;
- const totalCharge=totalInput===""?price+shipping:Number(totalInput);
+ const totalInput=$("totalCharge").value;const totalCharge=totalInput===""?price+shipping:Number(totalInput);
  let paid=old?Number(old.paid||0):Number($("paid").value||0);
- if(!old && paid>totalCharge){alert("জমার পরিমাণ মোট আদায়ের চেয়ে বেশি হতে পারবে না");return;}
- const o={
- id:id||String(Date.now()),date:$("date").value,name:$("name").value.trim(),
- mobile:$("mobile").value,division:$("division").value,district:$("district").value,
- upazila:$("upazila").value,address:$("address").value,
- category:$("category").value,product:$("product").value,courier:$("courier").value,
- shipping,price,cost:Number($("cost").value||0),totalCharge,paid,
- method:$("method").value,status:$("status").value,
- returnCost:Number($("returnCost").value||0),
- payments:old?old.payments:[]
- };
- if(old){orders=orders.map(x=>x.id===id?o:x);}
- else{
-  if(paid>0)o.payments.push({date:o.date,amount:paid,method:o.method});
-  orders.unshift(o);
- }
+ if(!old&&paid>totalCharge){alert("জমার পরিমাণ মোট আদায়ের চেয়ে বেশি হতে পারবে না");return;}
+ const o=normalizeOrder({id:id||String(Date.now()),date:$("date").value,name:$("name").value.trim(),mobile:$("mobile").value,division:$("division").value,district:$("district").value,upazila:$("upazila").value,address:$("address").value,category:$("category").value,product:$("product").value,courier:$("courier").value,shipping,price,cost:Number($("cost").value||0),totalCharge,paid,method:$("method").value,status:$("status").value,returnCost:Number($("returnCost").value||0),payments:old?old.payments:[]});
+ if(old){orders=orders.map(x=>x.id===id?o:x);}else{if(paid>0)o.payments.push({date:o.date,amount:paid,method:o.method});orders.unshift(o);}
  save();dashboard();renderOrders();resetForm();showTab("orders",document.querySelector("nav button"));
- alert("অর্ডার সেভ হয়েছে");
+ try{await cloudSetOrder(o);alert("অর্ডার Cloud-এ সেভ হয়েছে। অন্য ডিভাইসেও দেখা যাবে।");}
+ catch(err){console.error(err);alert("অর্ডার এই ডিভাইসে রাখা হয়েছে, কিন্তু Cloud-এ সেভ হয়নি। ইন্টারনেট/অনুমতি পরীক্ষা করে আবার চেষ্টা করো।\n"+friendlyError(err));}
 });
-function editOrder(id){
- const o=orders.find(x=>x.id===id);if(!o)return;
- showTab("new",document.querySelectorAll("nav button")[1]);
+async function cloudSetOrder(o){if(!currentUser)throw new Error("Login নেই");await db.collection("businessData").doc("orders").collection("items").doc(String(o.id)).set({...o,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+async function editOrder(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;showTab("new",document.querySelectorAll("nav button")[1]);
  $("editId").value=o.id;
  ["date","name","mobile","division","district","upazila","address","category","product","courier","shipping","price","cost","totalCharge","method","status","returnCost"].forEach(k=>$(k).value=o[k]??"");
- $("paid").value=o.paid||0;$("paid").disabled=true;
- $("saveBtn").textContent="পরিবর্তন সেভ করুন";
+ $("paid").value=o.paid||0;$("paid").disabled=true;$("saveBtn").textContent="পরিবর্তন সেভ করুন";
 }
-function deleteOrder(id){
- if(!confirm("এই অর্ডারটি মুছে ফেলতে চাও?"))return;
- orders=orders.filter(o=>o.id!==id);save();dashboard();renderOrders();
+async function deleteOrder(id){
+ if(!confirm("এই অর্ডারটি Cloud থেকেও মুছে ফেলতে চাও?"))return;
+ try{await db.collection("businessData").doc("orders").collection("items").doc(String(id)).delete();orders=orders.filter(o=>o.id!==id);save();dashboard();renderOrders();alert("অর্ডার মুছে ফেলা হয়েছে");}
+ catch(err){alert("মুছতে সমস্যা হয়েছে: "+friendlyError(err));}
 }
 function openPayment(id){
  const o=orders.find(x=>x.id===id);if(!o)return;
  if(o.status==="Returned"){alert("রিটার্ন অর্ডারে বাকি জমা নেওয়া যাবে না");return;}
  if(due(o)<=0){alert("এই অর্ডারের কোনো বাকি নেই");return;}
- $("paymentOrderId").value=id;
- $("paymentDate").value=new Date().toISOString().slice(0,10);
- $("paymentAmount").value="";
+ $("paymentOrderId").value=id;$("paymentDate").value=new Date().toISOString().slice(0,10);$("paymentAmount").value="";
  $("paymentInfo").innerHTML=`কাস্টমার: ${esc(o.name)} | মোট বাকি: <b>${money(due(o))}</b>`;
- $("paymentPanel").classList.remove("hidden");
- $("historyPanel").classList.add("hidden");
- $("paymentPanel").scrollIntoView({behavior:"smooth"});
+ $("paymentPanel").classList.remove("hidden");$("historyPanel").classList.add("hidden");$("paymentPanel").scrollIntoView({behavior:"smooth"});
 }
 function closePayment(){$("paymentPanel").classList.add("hidden");}
-function addPayment(){
- const id=$("paymentOrderId").value;
- const o=orders.find(x=>x.id===id);if(!o)return;
+async function addPayment(){
+ const id=$("paymentOrderId").value;const o=orders.find(x=>x.id===id);if(!o)return;
  const amount=Number($("paymentAmount").value);
  if(!amount||amount<=0){alert("সঠিক টাকার পরিমাণ লিখুন");return;}
  if(amount>due(o)){alert("জমার পরিমাণ বাকি টাকার চেয়ে বেশি");return;}
- o.payments=o.payments||[];
- o.payments.push({date:$("paymentDate").value,amount,method:$("paymentMethod").value});
- o.paid=Number(o.paid||0)+amount;
- save();dashboard();renderOrders();closePayment();
- alert("টাকা জমা সফল হয়েছে। বর্তমান বাকি: "+money(due(o)));
+ const updated={...o,payments:[...(o.payments||[]),{date:$("paymentDate").value,amount,method:$("paymentMethod").value}],paid:Number(o.paid||0)+amount};
+ try{await cloudSetOrder(updated);orders=orders.map(x=>x.id===id?updated:x);save();dashboard();renderOrders();closePayment();alert("টাকা জমা Cloud-এ সেভ হয়েছে। বর্তমান বাকি: "+money(due(updated)));}
+ catch(err){alert("Cloud-এ জমা সেভ হয়নি: "+friendlyError(err));}
 }
 function openHistory(id){
- const o=orders.find(x=>x.id===id);if(!o)return;
- const list=o.payments||[];
- $("historyInfo").innerHTML=`
- <p><b>কাস্টমার:</b> ${esc(o.name)}</p>
- <p><b>মোট আদায়:</b> ${money(o.totalCharge)} | <b>জমা:</b> ${money(o.paid)} | <b>বাকি:</b> ${money(due(o))}</p>
- <div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>জমা</th><th>পদ্ধতি</th></tr></thead>
- <tbody>${list.map(p=>`<tr><td>${esc(p.date)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td></tr>`).join("")||'<tr><td colspan="3">এখনো কোনো জমা নেই</td></tr>'}</tbody></table></div>`;
- $("historyPanel").classList.remove("hidden");
- $("paymentPanel").classList.add("hidden");
- $("historyPanel").scrollIntoView({behavior:"smooth"});
+ const o=orders.find(x=>x.id===id);if(!o)return;const list=o.payments||[];
+ $("historyInfo").innerHTML=`<p><b>কাস্টমার:</b> ${esc(o.name)}</p><p><b>মোট আদায়:</b> ${money(o.totalCharge)} | <b>জমা:</b> ${money(o.paid)} | <b>বাকি:</b> ${money(due(o))}</p><div class="tablewrap"><table><thead><tr><th>তারিখ</th><th>জমা</th><th>পদ্ধতি</th></tr></thead><tbody>${list.map(p=>`<tr><td>${esc(p.date)}</td><td>${money(p.amount)}</td><td>${esc(p.method)}</td></tr>`).join("")||'<tr><td colspan="3">এখনো কোনো জমা নেই</td></tr>'}</tbody></table></div>`;
+ $("historyPanel").classList.remove("hidden");$("paymentPanel").classList.add("hidden");$("historyPanel").scrollIntoView({behavior:"smooth"});
 }
 function closeHistory(){$("historyPanel").classList.add("hidden");}
 function renderCustomers(){
- const map={};
- orders.forEach(o=>{
-  const k=o.mobile||o.name;
-  if(!map[k])map[k]={name:o.name,mobile:o.mobile,count:0,due:0};
-  map[k].count++;map[k].due+=due(o);
- });
- $("customerRows").innerHTML=Object.values(map).map(c=>`
- <tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${c.count}</td><td>${money(c.due)}</td></tr>`).join("")||'<tr><td colspan="4">কোনো কাস্টমার নেই</td></tr>';
+ const map={};orders.forEach(o=>{const k=o.mobile||o.name;if(!map[k])map[k]={name:o.name,mobile:o.mobile,count:0,due:0};map[k].count++;map[k].due+=due(o);});
+ $("customerRows").innerHTML=Object.values(map).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${c.count}</td><td>${money(c.due)}</td></tr>`).join("")||'<tr><td colspan="4">কোনো কাস্টমার নেই</td></tr>';
 }
 function renderReport(){
- const type=$("reportType").value,now=new Date();
- const filtered=orders.filter(o=>{
-  const d=new Date(o.date+"T00:00:00");if(isNaN(d))return false;
-  if(type==="all")return true;
-  if(type==="day")return o.date===now.toISOString().slice(0,10);
-  if(type==="month")return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
-  const start=new Date(now);start.setDate(now.getDate()-6);start.setHours(0,0,0,0);
-  return d>=start&&d<=now;
- });
- $("reportResult").innerHTML=`
- <div class="result">অর্ডার: <b>${filtered.length}</b></div>
- <div class="result">বিক্রয়: <b>${money(filtered.reduce((s,o)=>s+Number(o.price||0),0))}</b></div>
- <div class="result">লাভ/ক্ষতি: <b>${money(filtered.reduce((s,o)=>s+profit(o),0))}</b></div>
- <div class="result">বাকি: <b>${money(filtered.reduce((s,o)=>s+due(o),0))}</b></div>`;
+ const type=$("reportType").value,now=new Date();const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const filtered=orders.filter(o=>{const d=new Date(o.date+"T00:00:00");if(isNaN(d))return false;if(type==="all")return true;if(type==="day")return o.date===today;if(type==="month")return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();const start=new Date(now);start.setDate(now.getDate()-6);start.setHours(0,0,0,0);return d>=start&&d<=now;});
+ $("reportResult").innerHTML=`<div class="result">অর্ডার: <b>${filtered.length}</b></div><div class="result">বিক্রয়: <b>${money(filtered.reduce((s,o)=>s+Number(o.price||0),0))}</b></div><div class="result">লাভ/ক্ষতি: <b>${money(filtered.reduce((s,o)=>s+profit(o),0))}</b></div><div class="result">বাকি: <b>${money(filtered.reduce((s,o)=>s+due(o),0))}</b></div>`;
 }
-function downloadFile(content,name,type){
- const blob=new Blob([content],{type});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);
- a.download=name;a.click();URL.revokeObjectURL(a.href);
-}
+function downloadFile(content,name,type){const blob=new Blob([content],{type});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function downloadCSV(){
  const headers=["তারিখ","কাস্টমার","মোবাইল","বিভাগ","জেলা","উপজেলা","ঠিকানা","ক্যাটাগরি","পণ্য","কুরিয়ার","ডেলিভারি চার্জ","বিক্রয়","ক্রয়মূল্য","মোট আদায়","জমা","বাকি","পেমেন্ট","অবস্থা","লাভ/ক্ষতি"];
  const lines=[headers,...orders.map(o=>[o.date,o.name,o.mobile,o.division,o.district,o.upazila,o.address,o.category,o.product,o.courier,o.shipping,o.price,o.cost,o.totalCharge,o.paid,due(o),o.method,o.status,profit(o)])];
- const csv="\uFEFF"+lines.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
- downloadFile(csv,"business-report.csv","text/csv;charset=utf-8");
+ const csv="\uFEFF"+lines.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");downloadFile(csv,"business-report.csv","text/csv;charset=utf-8");
 }
-function backup(){
- downloadFile(JSON.stringify(orders,null,2),"business-backup.json","application/json");
+function backup(){downloadFile(JSON.stringify(orders,null,2),"business-backup.json","application/json");}
+function friendlyError(err){
+ const code=err&&err.code?err.code:"";
+ if(code.includes("permission-denied"))return "Firestore অনুমতি দেয়নি। teamMembers-এ তোমার UID ও admin/staff role আছে কি না দেখো।";
+ if(code.includes("unavailable")||code.includes("network"))return "ইন্টারনেট সংযোগ পরীক্ষা করো।";
+ if(code.includes("auth/"))return "ইমেইল/পাসওয়ার্ড অথবা Firebase Authentication সেটিংস পরীক্ষা করো।";
+ return (code?code+": ":"")+(err&&err.message?err.message:"অজানা সমস্যা");
 }
-function restoreBackup(){
+async function restoreBackup(){
  const file=$("restoreFile").files[0];if(!file){alert("আগে JSON ব্যাকআপ ফাইল নির্বাচন করুন");return;}
  const reader=new FileReader();
- reader.onload=()=>{
+ reader.onload=async()=>{
   try{
-   const data=JSON.parse(reader.result);
-   if(!Array.isArray(data))throw new Error();
-   if(!confirm("বর্তমান অর্ডারের জায়গায় ব্যাকআপের অর্ডার বসবে। চালিয়ে যাবে?"))return;
-   orders=data.map(o=>({...o,payments:Array.isArray(o.payments)?o.payments:[]}));
-   save();dashboard();renderOrders();alert("ব্যাকআপ ফিরিয়ে আনা হয়েছে");
-  }catch(e){alert("ফাইলটি সঠিক JSON ব্যাকআপ নয়");}
+   const data=JSON.parse(reader.result);if(!Array.isArray(data))throw new Error("invalid");
+   const imported=data.map(normalizeOrder);
+   if(!confirm("ব্যাকআপের যেসব অর্ডারের ID Cloud-এ নেই, শুধু সেগুলো যোগ হবে। Cloud-এর আগের অর্ডার বদলাবে না। চালিয়ে যাবে?"))return;
+   await mergeOrdersToCloud(imported);
+   alert("ব্যাকআপ থেকে নতুন অর্ডারগুলো Cloud-এ যোগ হয়েছে।");
+  }catch(e){alert(e.message==="invalid"?"ফাইলটি সঠিক JSON ব্যাকআপ নয়":"ব্যাকআপ যোগ করতে সমস্যা হয়েছে: "+friendlyError(e));}
  };
  reader.readAsText(file);
 }
+async function mergeOrdersToCloud(list){
+ const ref=db.collection("businessData").doc("orders").collection("items");
+ const snap=await ref.get();const existing=new Set(snap.docs.map(d=>d.id));
+ const missing=list.filter(o=>!existing.has(String(o.id)));
+ for(let i=0;i<missing.length;i+=400){
+  const batch=db.batch();missing.slice(i,i+400).forEach(o=>batch.set(ref.doc(String(o.id)),{...o,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));await batch.commit();
+ }
+ if(!missing.length)alert("এই ব্যাকআপের সব অর্ডার Cloud-এ আগে থেকেই আছে।");
+}
+function showMigration(localCount,remoteCount){
+ if(migrationDismissed||!localCount)return;
+ $("migrationBox").classList.remove("hidden");
+ $("migrationText").textContent=`এই ব্রাউজারে ${localCount}টি পুরোনো অর্ডার পাওয়া গেছে। Cloud-এ ${remoteCount}টি অর্ডার আছে। পুরোনো অর্ডার যোগ করলে অন্য ডিভাইসেও দেখা যাবে।`;
+}
+async function importLocalOrders(){
+ const btn=$("migrationBtn");btn.disabled=true;$("migrationError").textContent="";
+ try{await mergeOrdersToCloud(localAtLogin);$("migrationBox").classList.add("hidden");alert("পুরোনো অর্ডার Cloud-এ যোগ করা হয়েছে।");}
+ catch(err){$("migrationError").textContent=friendlyError(err);}
+ finally{btn.disabled=false;}
+}
+function dismissMigration(){migrationDismissed=true;$("migrationBox").classList.add("hidden");}
+async function login(){
+ $("loginError").textContent="";const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ if(!email||!password){$("loginError").textContent="ইমেইল ও পাসওয়ার্ড লিখুন।";return;}
+ setBusy(true);
+ try{await auth.signInWithEmailAndPassword(email,password);}
+ catch(err){$("loginError").textContent=friendlyError(err);}
+ finally{setBusy(false);}
+}
+async function logout(){if(unsubscribeOrders){unsubscribeOrders();unsubscribeOrders=null;}await auth.signOut();}
+auth.onAuthStateChanged(async user=>{
+ if(unsubscribeOrders){unsubscribeOrders();unsubscribeOrders=null;}
+ currentUser=user;remoteReady=false;
+ if(!user){
+  $("loginScreen").classList.remove("hidden");$("appMain").classList.add("hidden");setCloudStatus("☁️ Login করা হয়নি");return;
+ }
+ $("loginScreen").classList.add("hidden");$("appMain").classList.remove("hidden");setCloudStatus("☁️ অনুমতি যাচাই হচ্ছে...");
+ localAtLogin=(()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a.map(normalizeOrder):[];}catch(e){return [];}})();
+ try{
+  const member=await db.collection("teamMembers").doc(user.uid).get();
+  if(!member.exists||!["admin","staff"].includes(member.data().role)){
+   alert("এই অ্যাকাউন্টকে অনুমতি দেওয়া হয়নি। Firebase-এর teamMembers-এ UID ও role যোগ করতে হবে।");
+   await auth.signOut();return;
+  }
+  currentRole=member.data().role;$("userRole").textContent=currentRole==="admin"?"Admin":"Staff";
+  setCloudStatus("☁️ Cloud-এর সাথে সংযোগ হচ্ছে...");
+  const ref=db.collection("businessData").doc("orders").collection("items");
+  unsubscribeOrders=ref.onSnapshot(snapshot=>{
+   const remote=snapshot.docs.map(d=>normalizeOrder({...d.data(),id:d.id}));
+   if(!remoteReady){
+    remoteReady=true;
+    if(localAtLogin.length){
+     localStorage.setItem(LOCAL_BACKUP_KEY,JSON.stringify(localAtLogin));
+     showMigration(localAtLogin.length,remote.length);
+    }
+   }
+   orders=remote;save();dashboard();renderOrders();renderCustomers();renderReport();
+   setCloudStatus("🟢 Cloud সংযুক্ত • "+remote.length+"টি অর্ডার");
+  },err=>{setCloudStatus("🔴 Cloud সমস্যা");console.error(err);alert("Cloud থেকে অর্ডার আনতে সমস্যা: "+friendlyError(err));});
+ }catch(err){setCloudStatus("🔴 অনুমতি যাচাই ব্যর্থ");alert("অ্যাকাউন্ট যাচাই করা যায়নি: "+friendlyError(err));await auth.signOut();}
+});
 dashboard();renderOrders();renderCustomers();
 </script>
 </body>
