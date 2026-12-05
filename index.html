@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Business Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#222}
+header{background:#172554;color:white;padding:20px}
+header h2{margin:0}
+main{padding:15px;max-width:700px;margin:auto}
+.card{background:white;padding:17px;border-radius:13px;margin:14px 0;box-shadow:0 2px 10px #0000000d}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#eaf2ff;padding:14px;border-radius:10px}
+.stat strong{display:block;font-size:21px;margin-top:8px}
+input,select,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+button{background:#1d4ed8;color:white;border:0;font-weight:bold}
+button.delete{background:#dc2626}
+label{font-size:14px;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+<h2>📦 Smart Business Manager</h2>
+<p>আপনার ব্যবসার সহজ হিসাব</p>
+</header>
+<main>
+<div class="card">
+<h3>📊 ব্যবসার রিপোর্ট</h3>
+<div class="stats">
+<div class="stat">মোট বিক্রয়<strong id="sales">৳০</strong></div>
+<div class="stat">মোট অর্ডার<strong id="orders">০</strong></div>
+<div class="stat">মোট লাভ<strong id="profit">৳০</strong></div>
+<div class="stat">বাকি টাকা<strong id="due">৳০</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h3>➕ নতুন অর্ডার</h3>
+<form id="orderForm">
+<label>কাস্টমারের নাম</label>
+<input id="name" required placeholder="নাম লিখুন">
+<label>মোবাইল নম্বর</label>
+<input id="phone" required placeholder="01XXXXXXXXX">
+<label>ঠিকানা</label>
+<input id="address" placeholder="সম্পূর্ণ ঠিকানা">
+<label>পণ্যের নাম</label>
+<input id="product" required placeholder="যেমন: জ্যাকেট">
+<label>বিক্রয় মূল্য</label>
+<input id="price" type="number" min="0" required placeholder="টাকা">
+<label>পণ্যের ক্রয় মূল্য</label>
+<input id="cost" type="number" min="0" required placeholder="টাকা">
+<label>পেমেন্ট</label>
+<select id="payment">
+<option>Cash on Delivery</option>
+<option>bKash</option>
+<option>Nagad</option>
+<option>Rocket</option>
+<option>Bank Transfer</option>
+</select>
+<label>ডেলিভারি স্ট্যাটাস</label>
+<select id="status">
+<option>Pending</option>
+<option>Delivery Done</option>
+</select>
+<button type="submit">অর্ডার সংরক্ষণ করুন</button>
+</form>
+</div>
+
+<div class="card">
+<h3>📋 অর্ডার তালিকা</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>নাম</th><th>পণ্য</th><th>বিক্রয়</th><th>লাভ</th><th>অবস্থা</th><th></th></tr></thead>
+<tbody id="orderList"></tbody>
+</table>
+</div>
+</div>
+</main>
+<script>
+let data=JSON.parse(localStorage.getItem("orders")||"[]");
+const money=n=>"৳"+Number(n).toLocaleString("en-IN");
+function render(){
+document.getElementById("sales").textContent=money(data.reduce((s,o)=>s+o.price,0));
+document.getElementById("orders").textContent=data.length;
+document.getElementById("profit").textContent=money(data.reduce((s,o)=>s+o.price-o.cost,0));
+document.getElementById("due").textContent=money(data.filter(o=>o.payment==="Cash on Delivery").reduce((s,o)=>s+o.price,0));
+document.getElementById("orderList").innerHTML=data.map((o,i)=>`<tr><td>${escapeHTML(o.name)}</td><td>${escapeHTML(o.product)}</td><td>${money(o.price)}</td><td>${money(o.price-o.cost)}</td><td>${escapeHTML(o.status)}</td><td><button class="delete" onclick="removeOrder(${i})">মুছুন</button></td></tr>`).join("");
+localStorage.setItem("orders",JSON.stringify(data));
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.getElementById("orderForm").addEventListener("submit",e=>{
+e.preventDefault();
+data.push({
+name:document.getElementById("name").value,
+phone:document.getElementById("phone").value,
+address:document.getElementById("address").value,
+product:document.getElementById("product").value,
+price:Number(document.getElementById("price").value),
+cost:Number(document.getElementById("cost").value),
+payment:document.getElementById("payment").value,
+status:document.getElementById("status").value
+});
+e.target.reset();render();alert("অর্ডার সংরক্ষণ হয়েছে!");
+});
+function removeOrder(i){if(confirm("অর্ডারটি মুছবেন?")){data.splice(i,1);render();}}
+render();
+</script>
+</body>
+</html>
