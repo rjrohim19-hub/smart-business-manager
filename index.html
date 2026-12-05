@@ -377,8 +377,15 @@ auth.onAuthStateChanged(async user=>{
    if(!remoteReady){
     remoteReady=true;
     if(localAtLogin.length){
+     // Keep a safe copy of all old local orders before comparing with Cloud.
      localStorage.setItem(LOCAL_BACKUP_KEY,JSON.stringify(localAtLogin));
-     showMigration(localAtLogin.length,remote.length);
+     // Show migration only for local orders that are not already in Cloud.
+     const remoteIds=new Set(remote.map(o=>String(o.id)));
+     const missingLocal=localAtLogin.filter(o=>!remoteIds.has(String(o.id)));
+     if(missingLocal.length){
+      localAtLogin=missingLocal;
+      showMigration(missingLocal.length,remote.length);
+     }
     }
    }
    orders=remote;save();dashboard();renderOrders();renderCustomers();renderReport();
