@@ -2,92 +2,88 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Business Manager</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
-header{background:#172554;color:white;padding:20px}
-header h2{margin:0}
-main{max-width:850px;margin:auto;padding:12px}
-.card{background:white;padding:16px;border-radius:13px;margin:12px 0;box-shadow:0 2px 8px #0001}
-h3{margin-top:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.stat{background:#eff6ff;padding:13px;border-radius:10px}
-.stat strong{display:block;font-size:21px;margin-top:7px}
-input,select,button{width:100%;padding:12px;margin:5px 0;border:1px solid #d1d5db;border-radius:8px;font-size:15px}
-button{background:#1d4ed8;color:white;border:0;font-weight:bold;cursor:pointer}
+body{margin:0;padding:15px;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#172554;color:white;padding:20px;border-radius:14px;margin-bottom:15px}
+h2,h3{margin-top:0}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+button{border:0;border-radius:8px;padding:11px 14px;background:#2563eb;color:white;font-weight:bold;cursor:pointer;margin:3px}
+.gray{background:#64748b}
 .green{background:#15803d}
 .red{background:#dc2626}
-.gray{background:#475569}
-.small{padding:7px;font-size:12px;width:auto;margin:2px}
-label{font-size:13px;font-weight:bold;display:block;margin-top:8px}
+.card{background:white;padding:16px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 8px #0000000d}
+.hidden{display:none}
+label{display:block;font-weight:bold;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-top:5px;background:white;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#eff6ff;padding:13px;border-radius:10px;overflow-wrap:anywhere}
+.stat strong{display:block;font-size:20px;margin-top:7px}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}
-td,th{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
-nav{display:flex;flex-wrap:wrap;gap:5px}
-nav button{width:auto;flex:1}
-.hidden{display:none}
-.muted{color:#64748b;font-size:12px}
+th,td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#eff6ff}
+.small{padding:7px;font-size:12px}
+p{line-height:1.5}
+@media(min-width:700px){body{max-width:1000px;margin:auto}.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
+
 <header>
 <h2>📦 Smart Business Manager</h2>
-<p>আপনার ব্যবসার সম্পূর্ণ হিসাব</p>
+<p>আপনার ব্যবসার সহজ হিসাব</p>
 </header>
-<main>
 
 <div class="card">
 <h3>📊 ব্যবসার রিপোর্ট</h3>
 <div class="grid">
 <div class="stat">মোট বিক্রয়<strong id="sales">৳0</strong></div>
 <div class="stat">মোট অর্ডার<strong id="count">0</strong></div>
-<div class="stat">মোট লাভ<strong id="profit">৳0</strong></div>
-<div class="stat">মোট বাকি<strong id="due">৳0</strong></div>
-<div class="stat">ডেলিভারি<strong id="delivered">0</strong></div>
+<div class="stat">মোট লাভ/ক্ষতি<strong id="profit">৳0</strong></div>
+<div class="stat">বাকি টাকা<strong id="due">৳0</strong></div>
+<div class="stat">ডেলিভারি সম্পন্ন<strong id="delivered">0</strong></div>
 <div class="stat">রিটার্ন<strong id="returned">0</strong></div>
 </div>
 </div>
 
 <nav>
-<button onclick="tab('add')">➕ অর্ডার</button>
-<button onclick="tab('list')">📋 তালিকা</button>
+<button onclick="tab('add')">➕ নতুন অর্ডার</button>
+<button onclick="tab('list')">📋 অর্ডার তালিকা</button>
 <button onclick="tab('customer')">👥 কাস্টমার</button>
 <button onclick="tab('report')">📈 রিপোর্ট</button>
 <button onclick="tab('backup')">📥 ডাউনলোড</button>
 </nav>
 
+<main>
+
 <section id="add" class="card">
 <h3 id="formTitle">➕ নতুন অর্ডার</h3>
 <form id="orderForm">
 <input type="hidden" id="editId">
+
 <label>অর্ডারের তারিখ</label>
 <input type="date" id="date" required>
 
 <label>কাস্টমারের নাম</label>
-<input id="name" required placeholder="কাস্টমারের নাম">
+<input id="name" required placeholder="নাম লিখুন">
 
 <label>মোবাইল নম্বর</label>
-<input id="phone" required type="tel" placeholder="01XXXXXXXXX">
+<input id="phone" required placeholder="মোবাইল নম্বর">
 
 <label>বিভাগ</label>
-<select id="division" required>
-<option value="">বিভাগ নির্বাচন</option>
-<option>ঢাকা</option><option>চট্টগ্রাম</option>
-<option>রাজশাহী</option><option>খুলনা</option>
-<option>বরিশাল</option><option>সিলেট</option>
-<option>রংপুর</option><option>ময়মনসিংহ</option>
-</select>
+<input id="division" placeholder="বিভাগ">
 
 <label>জেলা</label>
-<input id="district" required placeholder="জেলার নাম">
+<input id="district" placeholder="জেলা">
 
 <label>উপজেলা</label>
-<input id="upazila" required placeholder="উপজেলার নাম">
+<input id="upazila" placeholder="উপজেলা">
 
 <label>সম্পূর্ণ ঠিকানা</label>
-<input id="address" required placeholder="বাড়ি, রাস্তা, এলাকা">
+<input id="address" placeholder="বাড়ি, রাস্তা, এলাকা">
 
 <label>পণ্যের ক্যাটাগরি</label>
 <select id="category">
@@ -114,21 +110,23 @@ nav button{width:auto;flex:1}
 <input type="number" id="cost" min="0" required>
 
 <label>কাস্টমারের কাছ থেকে মোট আদায়যোগ্য (টাকা)</label>
-<input type="number" id="totalCharge" min="0" placeholder="খালি রাখলে বিক্রয় মূল্য + ডেলিভারি চার্জ">
+<input type="number" id="totalCharge" min="0" placeholder="খালি রাখলে বিক্রয় + ডেলিভারি চার্জ">
 
 <label>কাস্টমারের পরিশোধিত টাকা</label>
 <input type="number" id="paid" min="0" value="0">
 
 <label>পেমেন্ট পদ্ধতি</label>
 <select id="payment">
-<option>Cash on Delivery</option><option>bKash</option>
-<option>Nagad</option><option>Rocket</option>
-<option>Bank Transfer</option><option>Cash</option>
+<option>Cash on Delivery</option>
+<option>bKash</option><option>Nagad</option>
+<option>Rocket</option><option>Bank Transfer</option>
+<option>Cash</option>
 </select>
 
 <label>ডেলিভারি অবস্থা</label>
 <select id="status">
-<option>Pending</option><option>Delivery Done</option>
+<option>Pending</option>
+<option>Delivery Done</option>
 <option>Returned</option>
 </select>
 
@@ -145,7 +143,9 @@ nav button{width:auto;flex:1}
 <input id="search" placeholder="নাম বা মোবাইল দিয়ে খুঁজুন" oninput="render()">
 <div class="tablewrap">
 <table>
-<thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>বিক্রয়</th><th>বাকি</th><th>অবস্থা</th><th>কাজ</th></tr></thead>
+<thead>
+<tr><th>তারিখ</th><th>কাস্টমার</th><th>মোবাইল</th><th>পণ্য</th><th>বিক্রয়</th><th>বাকি</th><th>অবস্থা</th><th>কাজ</th></tr>
+</thead>
 <tbody id="orders"></tbody>
 </table>
 </div>
@@ -177,70 +177,125 @@ nav button{width:auto;flex:1}
 <label>ব্যাকআপ ফাইল থেকে ডেটা ফিরিয়ে আনো</label>
 <input type="file" id="restoreFile" accept=".json">
 <button onclick="restoreData()">ব্যাকআপ ফিরিয়ে আনুন</button>
-<p class="muted">CSV ফাইল Google Sheets-এ Import করা যাবে।</p>
 </section>
 
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
 const key="smartBusinessOrdersV2";
 let data=JSON.parse(localStorage.getItem(key)||"[]");
+
 const fields=["date","name","phone","division","district","upazila","address","category","product","courier","shipping","price","cost","totalCharge","paid","payment","status","returnCost"];
-const num=id=>Number($(id).value||0);
+
 const money=n=>"৳"+Number(n||0).toLocaleString("en-IN");
-function save(){localStorage.setItem(key,JSON.stringify(data));render();}
-function due(o){return Math.max(0,o.totalCharge-o.paid);}
+const num=id=>Number($(id).value||0);
+
+function save(){
+ localStorage.setItem(key,JSON.stringify(data));
+ render();
+}
+
+function due(o){
+ if(o.status==="Returned")return 0;
+ return Math.max(0,o.totalCharge-o.paid);
+}
+
 function profit(o){
  if(o.status==="Returned")return -(o.cost+o.returnCost+o.shipping);
  return o.price-o.cost-o.returnCost;
 }
+
 function tab(id){
  ["add","list","customer","report","backup"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
  if(id==="customer")renderCustomers();
  if(id==="report")renderReport();
  if(id==="list")render();
 }
+
 function resetForm(){
- $("orderForm").reset();$("editId").value="";
+ $("orderForm").reset();
+ $("editId").value="";
  $("date").value=new Date().toISOString().slice(0,10);
  $("formTitle").textContent="➕ নতুন অর্ডার";
  $("submitBtn").textContent="অর্ডার সংরক্ষণ করুন";
- $("shipping").value=0;$("paid").value=0;$("returnCost").value=0;
+ $("shipping").value=0;
+ $("paid").value=0;
+ $("returnCost").value=0;
 }
+
 $("date").value=new Date().toISOString().slice(0,10);
 $("reportDate").value=new Date().toISOString().slice(0,10);
+
 $("orderForm").addEventListener("submit",e=>{
  e.preventDefault();
+
  let o={};
  fields.forEach(f=>o[f]=$(f).value);
+
  ["shipping","price","cost","totalCharge","paid","returnCost"].forEach(f=>o[f]=Number(o[f]||0));
+
  o.totalCharge=o.totalCharge||o.price+o.shipping;
- if(o.paid>o.totalCharge){alert("পরিশোধিত টাকা মোট আদায়ের চেয়ে বেশি হতে পারবে না");return;}
+
+ if(o.paid>o.totalCharge){
+  alert("পরিশোধিত টাকা মোট আদায়ের চেয়ে বেশি হতে পারবে না");
+  return;
+ }
+
  let id=$("editId").value;
- if(id){let i=data.findIndex(x=>x.id===id);if(i>=0)data[i]={...data[i],...o};}
- else data.push({...o,id:String(Date.now())});
- save();resetForm();tab("list");
+
+ if(id){
+  let i=data.findIndex(x=>x.id===id);
+  if(i>=0)data[i]={...data[i],...o};
+ }else{
+  data.push({...o,id:String(Date.now())});
+ }
+
+ save();
+ resetForm();
+ tab("list");
 });
+
 function editOrder(id){
- let o=data.find(x=>x.id===id);if(!o)return;
+ let o=data.find(x=>x.id===id);
+ if(!o)return;
+
  fields.forEach(f=>$(f).value=o[f]??"");
- $("editId").value=id;$("formTitle").textContent="✏️ অর্ডার সম্পাদনা";
+ $("editId").value=id;
+ $("formTitle").textContent="✏️ অর্ডার সম্পাদনা";
  $("submitBtn").textContent="পরিবর্তন সংরক্ষণ";
  tab("add");
 }
+
 function deleteOrder(id){
  if(confirm("এই অর্ডার মুছে ফেলবেন?")){
- data=data.filter(o=>o.id!==id);save();
+  data=data.filter(o=>o.id!==id);
+  save();
  }
 }
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
 function render(){
  let q=($("search")?.value||"").toLowerCase();
+
  $("orders").innerHTML=data.filter(o=>(o.name+" "+o.phone).toLowerCase().includes(q)).map(o=>`
- <tr><td>${o.date}</td><td>${esc(o.name)}</td><td>${esc(o.phone)}</td>
- <td>${esc(o.product)}</td><td>${money(o.price)}</td>
- <td>${money(due(o))}</td><td>${esc(o.status)}</td>
- <td><button class="small" onclick="editOrder('${o.id}')">Edit</button>
- <button class="small red" onclick="deleteOrder('${o.id}')">Delete</button></td></tr>`).join("");
+ <tr>
+ <td>${esc(o.date)}</td>
+ <td>${esc(o.name)}</td>
+ <td>${esc(o.phone)}</td>
+ <td>${esc(o.product)}</td>
+ <td>${money(o.price)}</td>
+ <td>${money(due(o))}</td>
+ <td>${esc(o.status)}</td>
+ <td>
+ <button class="small" onclick="editOrder('${o.id}')">Edit</button>
+ <button class="small red" onclick="deleteOrder('${o.id}')">Delete</button>
+ </td>
+ </tr>`).join("");
+
  $("sales").textContent=money(data.filter(o=>o.status!=="Returned").reduce((s,o)=>s+o.price,0));
  $("count").textContent=data.length;
  $("profit").textContent=money(data.reduce((s,o)=>s+profit(o),0));
@@ -248,31 +303,49 @@ function render(){
  $("delivered").textContent=data.filter(o=>o.status==="Delivery Done").length;
  $("returned").textContent=data.filter(o=>o.status==="Returned").length;
 }
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
 function renderCustomers(){
- let q=($("customerSearch").value||"").toLowerCase(),map={};
+ let q=($("customerSearch").value||"").toLowerCase();
+ let map={};
+
  data.forEach(o=>{
- let k=o.phone;
- if(!map[k])map[k]={name:o.name,phone:k,orders:0,due:0,paid:0};
- map[k].orders++;map[k].due+=due(o);map[k].paid+=o.paid;
+  let k=o.phone;
+  if(!map[k])map[k]={name:o.name,phone:k,orders:0,due:0,paid:0};
+  map[k].orders++;
+  map[k].due+=due(o);
+  map[k].paid+=o.paid;
  });
- $("customers").innerHTML=Object.values(map).filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q)).map(c=>`
+
+ $("customers").innerHTML=Object.values(map)
+ .filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q))
+ .map(c=>`
  <div class="stat" style="margin:8px 0">
  <b>${esc(c.name)}</b><br>${esc(c.phone)}
  <p>অর্ডার: ${c.orders} | পরিশোধ: ${money(c.paid)} | বাকি: ${money(c.due)}</p>
  </div>`).join("")||"কোনো কাস্টমার পাওয়া যায়নি";
 }
+
 function renderReport(){
- let mode=$("period").value,base=$("reportDate").value;
+ let mode=$("period").value;
+ let base=$("reportDate").value;
+
  let selected=data.filter(o=>{
- if(mode==="all")return true;
- if(!base)return false;
- let d=new Date(o.date+"T00:00:00"),b=new Date(base+"T00:00:00");
- if(mode==="day")return o.date===base;
- if(mode==="month")return d.getFullYear()===b.getFullYear()&&d.getMonth()===b.getMonth();
- let start=new Date(b);start.setDate(b.getDate()-6);
- return d>=start&&d<=b;
+  if(mode==="all")return true;
+  if(!base)return false;
+
+  let d=new Date(o.date+"T00:00:00");
+  let b=new Date(base+"T00:00:00");
+
+  if(mode==="day")return o.date===base;
+
+  if(mode==="month")
+   return d.getFullYear()===b.getFullYear()&&d.getMonth()===b.getMonth();
+
+  let start=new Date(b);
+  start.setDate(b.getDate()-6);
+  return d>=start&&d<=b;
  });
+
  $("reportResult").innerHTML=`
  <div class="grid">
  <div class="stat">অর্ডার<strong>${selected.length}</strong></div>
@@ -281,27 +354,60 @@ function renderReport(){
  <div class="stat">বাকি<strong>${money(selected.reduce((s,o)=>s+due(o),0))}</strong></div>
  </div>`;
 }
-function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+
+function csvCell(v){
+ return '"'+String(v??"").replace(/"/g,'""')+'"';
+}
+
 function downloadCSV(){
  let cols=["date","name","phone","division","district","upazila","address","category","product","courier","shipping","price","cost","totalCharge","paid","payment","status","returnCost"];
- let rows=[["তারিখ","নাম","মোবাইল","বিভাগ","জেলা","উপজেলা","ঠিকানা","ক্যাটাগরি","পণ্য","কুরিয়ার","ডেলিভারি চার্জ","বিক্রয়","ক্রয়","মোট আদায়","পরিশোধ","পেমেন্ট","অবস্থা","রিটার্ন খরচ"],...data.map(o=>cols.map(k=>o[k]))];
+
+ let rows=[
+ ["তারিখ","নাম","মোবাইল","বিভাগ","জেলা","উপজেলা","ঠিকানা","ক্যাটাগরি","পণ্য","কুরিয়ার","ডেলিভারি চার্জ","বিক্রয়","ক্রয়","মোট আদায়","পরিশোধ","পেমেন্ট","অবস্থা","রিটার্ন খরচ"],
+ ...data.map(o=>cols.map(k=>o[k]))
+ ];
+
  let csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
  fileDownload(new Blob([csv],{type:"text/csv;charset=utf-8"}),"business-orders.csv");
 }
-function downloadJSON(){fileDownload(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"business-backup.json");}
+
+function downloadJSON(){
+ fileDownload(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"business-backup.json");
+}
+
 function fileDownload(blob,name){
- let a=document.createElement("a"),url=URL.createObjectURL(blob);
- a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+ let a=document.createElement("a");
+ let url=URL.createObjectURL(blob);
+ a.href=url;
+ a.download=name;
+ a.click();
+ URL.revokeObjectURL(url);
 }
+
 function restoreData(){
- let f=$("restoreFile").files[0];if(!f)return alert("আগে ব্যাকআপ ফাইল নির্বাচন করো");
- let r=new FileReader();r.onload=()=>{
- try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;
- if(confirm("বর্তমান অর্ডার বদলে ব্যাকআপ ফিরিয়ে আনবেন?")){
- data=x;save();alert("ব্যাকআপ ফিরেছে");
- }}catch(e){alert("সঠিক JSON ব্যাকআপ ফাইল নয়");}
- };r.readAsText(f);
+ let f=$("restoreFile").files[0];
+ if(!f)return alert("আগে ব্যাকআপ ফাইল নির্বাচন করো");
+
+ let r=new FileReader();
+
+ r.onload=()=>{
+  try{
+   let x=JSON.parse(r.result);
+   if(!Array.isArray(x))throw 0;
+
+   if(confirm("বর্তমান অর্ডার বদলে ব্যাকআপ ফিরিয়ে আনবেন?")){
+    data=x;
+    save();
+    alert("ব্যাকআপ ফিরেছে");
+   }
+  }catch(e){
+   alert("সঠিক JSON ব্যাকআপ ফাইল নয়");
+  }
+ };
+
+ r.readAsText(f);
 }
+
 render();
 </script>
 </body>
