@@ -179,7 +179,7 @@ td{padding:13px 12px;border-bottom:1px solid #ffffff0b;font-size:12px;color:#dbe
   </div>
  </div>
 
- <nav class="nav">
+ <nav class="nav" onclick="if(event.target.closest('button')) document.getElementById('sidebar').classList.remove('open')">
   <button class="active" data-page="dashboard">
    <span class="ico">🏠</span> হোম ড্যাশবোর্ড
   </button>
