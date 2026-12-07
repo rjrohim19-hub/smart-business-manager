@@ -13,15 +13,97 @@ button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app{display:flex;min-height:100vh}
 .sidebar{width:245px;padding:25px 16px;background:rgba(3,10,24,.55);border-right:1px solid var(--line);backdrop-filter:blur(20px);position:fixed;inset:0 auto 0 0;z-index:5}
-.logo{display:flex;align-items:center;gap:12px;padding:5px 8px 30px}
-.logo-icon{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#318cff,#7b5cff);display:grid;place-items:center;font-size:22px;box-shadow:0 7px 25px #287bff55}
-.logo strong{font-size:16px}.logo small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
-.nav-label{color:#7184a5;font-size:11px;letter-spacing:1.5px;padding:12px}
-.nav button{display:flex;align-items:center;gap:13px;width:100%;border:0;background:transparent;color:#aab9d2;padding:13px 14px;border-radius:12px;text-align:left;margin:4px 0;font-size:14px}
-.nav button.active,.nav button:hover{background:linear-gradient(100deg,#2879ed40,#7055e52b);color:white;border:1px solid #568fff38}
-.nav .ico{width:22px;font-size:18px;text-align:center}
-.side-bottom{position:absolute;bottom:22px;left:18px;right:18px;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--panel);font-size:12px;color:var(--muted)}
-.main{margin-left:245px;width:calc(100% - 245px);padding:25px 30px 50px}
+.logo{
+ display:flex;
+ flex-direction:row;
+ align-items:center;
+ gap:12px;
+ padding:12px 8px 30px;
+}
+.logo-icon{
+ width:43px;
+ height:43px;
+ min-width:43px;
+ border-radius:13px;
+ background:linear-gradient(135deg,#078cff,#0051d9);
+ border:1px solid #36c4ff;
+ display:grid;
+ place-items:center;
+ font-size:23px;
+ box-shadow:0 0 18px #078cff75;
+}
+.logo strong{
+ font-size:17px;
+ line-height:1.25;
+ color:#fff;
+}
+.logo small{
+ display:block;
+ color:#a9c9ed;
+ margin-top:4px;
+ font-size:10px;
+ line-height:1.4;
+}
+.nav-label{display:none}
+.nav button{
+ display:flex;
+ align-items:center;
+ gap:14px;
+ width:100%;
+ min-height:60px;
+ border:1px solid transparent;
+ background:transparent;
+ color:#d5e4ff;
+ padding:12px 14px;
+ border-radius:18px;
+ text-align:left;
+ margin:4px 0;
+ font-size:18px;
+ font-weight:600;
+ cursor:pointer;
+}
+.nav button.active{
+ background:linear-gradient(100deg,#078dff,#0054c9);
+ color:white;
+ border:1px solid #32baff;
+ box-shadow:0 0 22px #078cff70;
+}
+.nav button:hover{
+ background:linear-gradient(100deg,#167de755,#2764cb44);
+ color:white;
+}
+.nav .ico{
+ width:32px;
+ height:32px;
+ flex-shrink:0;
+ display:grid;
+ place-items:center;
+ font-size:24px;
+}
+.side-bottom{
+ position:absolute;
+ bottom:22px;
+ left:18px;
+ right:18px;
+ padding:16px;
+ border:1px solid rgba(65,160,255,.35);
+ border-radius:16px;
+ background:linear-gradient(135deg,rgba(12,65,125,.45),rgba(5,25,65,.65));
+ font-size:13px;
+ color:#e8f4ff;
+ box-shadow:0 0 20px rgba(0,120,255,.12);
+}
+.side-bottom span{
+ display:inline-block;
+ margin-top:7px;
+ color:#a9c9ed;
+ font-size:11px;
+}
+.main{
+ margin-left:260px;
+ width:calc(100% - 260px);
+ padding:25px 30px 50px;
+}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
 .topbar h1{font-size:24px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px}
 .top-actions{display:flex;gap:10px;align-items:center}
@@ -88,18 +170,54 @@ td{padding:13px 12px;border-bottom:1px solid #ffffff0b;font-size:12px;color:#dbe
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
- <div class="logo"><div class="logo-icon">📊</div><div><strong>Smart Business</strong><small>MANAGEMENT SYSTEM</small></div></div>
- <div class="nav-label">MAIN MENU</div>
+
+ <div class="logo">
+  <div class="logo-icon">📈</div>
+  <div>
+   <strong>Smart<br>Business<br>Manager</strong>
+   <small>আপনার ব্যবসার সহজ হিসাব</small>
+  </div>
+ </div>
+
  <nav class="nav">
-  <button class="active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
-  <button data-page="orders"><span class="ico">📦</span> Order List</button>
-  <button data-page="customers"><span class="ico">👥</span> Customer Accounts</button>
-  <button data-page="reports"><span class="ico">📈</span> Reports & Analytics</button>
-  <button data-page="neworder"><span class="ico">＋</span> New Order</button>
-  <button data-page="backup"><span class="ico">💾</span> Backup & Download</button>
-  <button data-page="settings"><span class="ico">⚙️</span> Settings</button>
+  <button class="active" data-page="dashboard">
+   <span class="ico">🏠</span> হোম ড্যাশবোর্ড
+  </button>
+
+  <button data-page="neworder">
+   <span class="ico">✚</span> নতুন অর্ডার
+  </button>
+
+  <button data-page="orders">
+   <span class="ico">🛍️</span> অর্ডার লিস্ট
+  </button>
+
+  <button data-page="customers">
+   <span class="ico">👥</span> কাস্টমার হিসাব
+  </button>
+
+  <button data-page="reports">
+   <span class="ico">📊</span> রিপোর্ট
+  </button>
+
+  <button data-page="backup">
+   <span class="ico">📥</span> ডাউনলোড & ব্যাকআপ
+  </button>
+
+  <button data-page="settings">
+   <span class="ico">⚙️</span> সেটিংস
+  </button>
+
+  <button type="button" onclick="alert('লগআউট ফিচার Firebase সংযোগের পর চালু হবে')">
+   <span class="ico">↪</span> লগআউট
+  </button>
  </nav>
- <div class="side-bottom">☁️ Local data storage<br><span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span></div>
+
+ <div class="side-bottom">
+  ☁️ Local Data Storage<br>
+  <span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span>
+ </div>
+
 </aside>
 <main class="main">
 <header class="topbar">
