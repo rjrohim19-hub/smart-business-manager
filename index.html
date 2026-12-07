@@ -45,6 +45,207 @@ th{background:#f5f7fa}
 .error{color:#b42318;font-size:13px;white-space:pre-wrap}
 .success{color:#16834a;font-size:13px}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+ 
+/* ===== SMART BUSINESS MANAGER LIQUID GLASS UI ===== */
+
+:root {
+  --glass-bg: rgba(255,255,255,0.09);
+  --glass-border: rgba(255,255,255,0.16);
+  --text-main: #f5f8ff;
+  --text-muted: #b8c9e5;
+  --blue: #168cff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text-main);
+  font-family: Arial, sans-serif;
+  background: linear-gradient(
+    180deg,
+    #020711 0%,
+    #071a35 35%,
+    #10366b 72%,
+    #174a91 100%
+  );
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+header {
+  background: rgba(5,15,32,0.48);
+  color: white;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 20px;
+  margin: 12px;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+header p,
+.muted,
+.small {
+  color: var(--text-muted);
+}
+
+main {
+  max-width: 1400px;
+  margin: auto;
+  padding: 14px;
+}
+
+.panel,
+.stat,
+.authbox,
+.notice,
+.result {
+  background: var(--glass-bg) !important;
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.stat strong {
+  color: #ffffff;
+}
+
+nav {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+nav button,
+button {
+  background: rgba(35,130,255,0.22);
+  color: white;
+  border: 1px solid rgba(150,200,255,0.25);
+  border-radius: 13px;
+  padding: 11px 16px;
+  cursor: pointer;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  transition: 0.2s ease;
+}
+
+button:hover,
+nav button:hover {
+  background: rgba(35,145,255,0.42);
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  background: rgba(5,18,40,0.55);
+  color: white;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 5px 0 12px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #a9bad4;
+}
+
+select option {
+  background: #102442;
+  color: white;
+}
+
+label {
+  color: #e4edff;
+}
+
+h2, h3, h4 {
+  color: white;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+  color: white;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  text-align: left;
+}
+
+th {
+  background: rgba(255,255,255,0.08);
+  color: #c9e2ff;
+}
+
+.tablewrap {
+  overflow-x: auto;
+  border-radius: 14px;
+}
+
+.statusbar {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 12px;
+  color: white;
+}
+
+.green { background: #16834a; }
+.orange { background: #a96712; }
+.red { background: #a83248; }
+.gray { background: #46566e; }
+
+.error { color: #ff8b9b; }
+.success { color: #62e6a2; }
+
+@media (max-width: 600px) {
+  main {
+    padding: 10px;
+  }
+
+  header {
+    margin: 8px;
+    border-radius: 16px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .stat {
+    padding: 12px;
+  }
+
+  nav {
+    flex-wrap: nowrap;
+  }
+
+  nav button {
+    flex-shrink: 0;
+  }
+}
+
+/* ===== END LIQUID GLASS UI ===== */
 </style>
 </head>
 <body>
