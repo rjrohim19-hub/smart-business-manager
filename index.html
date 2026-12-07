@@ -246,6 +246,162 @@ th {
 }
 
 /* ===== END LIQUID GLASS UI ===== */
+ 
+/* ===== NEW PREMIUM GLASS DASHBOARD ===== */
+
+:root {
+  --bg-dark: #050b18;
+  --glass: rgba(255,255,255,.075);
+  --glass-border: rgba(255,255,255,.13);
+  --white: #f5f8ff;
+  --muted: #a8b8d0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  background:
+    radial-gradient(ellipse at 85% 10%, #183d70 0%, transparent 42%),
+    linear-gradient(145deg,#030711 0%,#08172e 50%,#102f59 100%);
+  background-attachment: fixed;
+}
+
+header {
+  background: rgba(8,18,38,.65);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  margin: 14px;
+  padding: 20px;
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  box-shadow: 0 10px 35px #0005;
+}
+
+header h2 {
+  color: white;
+}
+
+header p,
+.muted,
+.stat small {
+  color: var(--muted);
+}
+
+main {
+  max-width: 1500px;
+  padding: 18px;
+  margin: auto;
+}
+
+.stat,
+.panel,
+.authbox,
+.notice,
+.result,
+.statusbar {
+  background: var(--glass) !important;
+  color: var(--white);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.22);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.stat strong {
+  color: white;
+  font-size: 25px;
+}
+
+button {
+  background: linear-gradient(135deg,#168cff,#3155d9);
+  color: white;
+  border: 1px solid #ffffff25;
+  border-radius: 12px;
+  padding: 11px 16px;
+  cursor: pointer;
+  box-shadow: 0 5px 18px #087cff30;
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+nav button {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+}
+
+nav button.active {
+  background: linear-gradient(135deg,#168cff,#3155d9);
+}
+
+input,
+select,
+textarea {
+  background: rgba(3,12,28,.7);
+  color: white;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9aabc5;
+}
+
+select option {
+  background: #102442;
+  color: white;
+}
+
+label,
+h3,
+h4 {
+  color: #f5f8ff;
+}
+
+table {
+  color: white;
+}
+
+th {
+  background: rgba(255,255,255,.09);
+  color: #bcdcff;
+}
+
+td,
+th {
+  border-bottom: 1px solid #ffffff18;
+}
+
+.result {
+  background: rgba(255,255,255,.06) !important;
+}
+
+.green { background: #087e68; }
+.orange { background: #a96818; }
+.red { background: #a83248; }
+.gray { background: #344762; }
+
+@media(max-width:600px) {
+  main { padding: 10px; }
+  header { margin: 8px; }
+  .stats { grid-template-columns: repeat(2,1fr); }
+  .stat { padding: 13px; }
+  nav { flex-wrap: wrap; }
+}
+
+/* ===== END PREMIUM GLASS DASHBOARD ===== */
 </style>
 </head>
 <body>
