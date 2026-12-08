@@ -113,21 +113,23 @@ button{cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
 .glass{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0002}
 .stat{
- padding:20px;
+ padding:15px;
  position:relative;
  overflow:hidden;
- min-height:130px;
+ min-height:115px;
  background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
  border:1px solid rgba(255,255,255,.13);
  border-radius:20px;
  box-shadow:0 8px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
  transition:all .25s ease;
 }
+
 .stat:hover{
  transform:translateY(-3px);
  border-color:rgba(67,139,255,.4);
  box-shadow:0 12px 30px rgba(0,0,0,.25);
 }
+
 .stat:after{
  content:"";
  position:absolute;
@@ -139,6 +141,7 @@ button{cursor:pointer}
  top:-35px;
  pointer-events:none;
 }
+
 .stat-head{
  display:flex;
  justify-content:space-between;
@@ -148,17 +151,20 @@ button{cursor:pointer}
  font-weight:600;
  letter-spacing:.4px;
 }
+
 .stat-icon{
  font-size:25px;
  filter:drop-shadow(0 3px 6px rgba(67,139,255,.25));
 }
+
 .stat h2{
  font-size:28px;
  font-weight:800;
  letter-spacing:1px;
- margin:18px 0 9px;
+ margin:10px 0 5px;
  color:#f4f7ff;
 }
+
 .stat small{
  color:#aebed8;
  font-size:12px;
