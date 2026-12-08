@@ -471,6 +471,81 @@ tbody tr:hover{background:#ffffff08}
 .stat:hover {
   box-shadow:0 0 25px rgba(0,145,255,.25);
 }
+ /* PREMIUM RECENT ORDERS TABLE */
+
+.recent-panel .table-wrap{
+  border-radius:16px;
+  overflow-x:auto;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.025);
+}
+
+.recent-panel table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+}
+
+.recent-panel th{
+  padding:14px 12px;
+  color:#91baff;
+  font-size:12px;
+  font-weight:600;
+  background:rgba(30,110,220,.10);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  white-space:nowrap;
+}
+
+.recent-panel td{
+  padding:15px 12px;
+  color:#e5edff;
+  font-size:13px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  transition:background .25s ease;
+  white-space:nowrap;
+}
+
+.recent-panel tbody tr:last-child td{
+  border-bottom:0;
+}
+
+.recent-panel tbody tr:hover td{
+  background:rgba(70,145,255,.09);
+}
+
+.recent-panel .status{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 11px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:600;
+  border:1px solid rgba(255,255,255,.12);
+}
+
+.recent-panel .status.done{
+  color:#35e9b0;
+  background:rgba(0,220,150,.12);
+}
+
+.recent-panel .status.pending{
+  color:#ffc766;
+  background:rgba(255,175,50,.12);
+}
+
+.recent-panel .status.return{
+  color:#ff829e;
+  background:rgba(255,75,120,.12);
+}
+
+@media(max-width:600px){
+  .recent-panel th,
+  .recent-panel td{
+    padding:12px 9px;
+    font-size:12px;
+  }
+}
 </style>
 </head>
 <body>
