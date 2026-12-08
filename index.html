@@ -937,7 +937,35 @@ Rubaiya Garments`;
       }).join("")
     : `<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
 }
+function copyOrderMessage(encodedMessage) {
+  const message = decodeURIComponent(encodedMessage);
 
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(message)
+      .then(() => alert("অর্ডারের বিবরণ কপি হয়েছে!"))
+      .catch(() => fallbackCopy(message));
+  } else {
+    fallbackCopy(message);
+  }
+}
+
+function fallbackCopy(message) {
+  const area = document.createElement("textarea");
+  area.value = message;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+
+  try {
+    document.execCommand("copy");
+    alert("অর্ডারের বিবরণ কপি হয়েছে!");
+  } catch (e) {
+    alert("কপি করা যায়নি। আবার চেষ্টা করো।");
+  }
+
+  area.remove();
+}
 /* কাস্টমার হিসাব, WhatsApp এবং Messenger */
 
 function renderCustomers() {
