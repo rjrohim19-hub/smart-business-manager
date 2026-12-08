@@ -332,6 +332,60 @@ tbody tr:hover{background:#ffffff08}
     transition-duration: .01ms !important;
   }
 }
+ /* PREMIUM DASHBOARD STAT CARDS */
+
+.stat{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  transition:transform .3s ease, box-shadow .3s ease;
+}
+
+.stat:nth-child(1){
+  background:linear-gradient(135deg,rgba(0,145,255,.30),rgba(20,45,100,.45));
+  box-shadow:0 8px 28px rgba(0,145,255,.12);
+}
+
+.stat:nth-child(2){
+  background:linear-gradient(135deg,rgba(0,220,160,.25),rgba(10,75,75,.45));
+  box-shadow:0 8px 28px rgba(0,220,160,.12);
+}
+
+.stat:nth-child(3){
+  background:linear-gradient(135deg,rgba(255,170,40,.25),rgba(100,55,15,.45));
+  box-shadow:0 8px 28px rgba(255,170,40,.12);
+}
+
+.stat:nth-child(4){
+  background:linear-gradient(135deg,rgba(165,90,255,.28),rgba(65,35,110,.45));
+  box-shadow:0 8px 28px rgba(165,90,255,.12);
+}
+
+.stat::after{
+  content:"";
+  position:absolute;
+  width:110px;
+  height:110px;
+  right:-35px;
+  top:-40px;
+  border-radius:50%;
+  background:rgba(255,255,255,.08);
+  filter:blur(3px);
+  z-index:-1;
+  pointer-events:none;
+}
+
+.stat:hover{
+  transform:translateY(-5px);
+  box-shadow:0 12px 35px rgba(0,145,255,.22);
+}
+
+.stat:active{
+  transform:scale(.98);
+}
 </style>
 </head>
 <body>
