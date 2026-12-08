@@ -112,8 +112,33 @@ button{cursor:pointer}
 .page{display:none}.page.active{display:block}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
 .glass{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0002}
-.stat{padding:19px;position:relative;overflow:hidden}
-.stat:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;background:#438bff12;right:-30px;top:-30px}
+.stat{
+ padding:20px;
+ position:relative;
+ overflow:hidden;
+ min-height:130px;
+ background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:20px;
+ box-shadow:0 8px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
+ transition:all .25s ease;
+}
+.stat:hover{
+ transform:translateY(-3px);
+ border-color:rgba(67,139,255,.4);
+ box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+.stat:after{
+ content:"";
+ position:absolute;
+ width:110px;
+ height:110px;
+ border-radius:50%;
+ background:radial-gradient(circle,#438bff22,transparent 70%);
+ right:-30px;
+ top:-35px;
+ pointer-events:none;
+}
 .stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
 .stat-icon{font-size:20px}
 .stat h2{font-size:25px;margin:18px 0 7px}
