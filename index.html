@@ -722,8 +722,33 @@ function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="
 function renderOrders(){
  const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";
  const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||o.status===f));
- $("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
-}
+
+ $("orderRows").innerHTML=list.length?list.map(o=>{
+  const phone=String(o.phone||"").replace(/\D/g,"");
+  const waPhone=phone.startsWith("880")?phone:phone.startsWith("0")?"88"+phone:phone;
+  const msg=`আসসালামু আলাইকুম ${o.name}। আপনার অর্ডারের বিবরণ:
+পণ্য: ${o.category}
+মোট টাকা: ${money(total(o))}
+জমা: ${money(o.paid)}
+বাকি: ${money(due(o))}
+স্ট্যাটাস: ${o.status}
+ধন্যবাদ।`;
+
+  return `<tr>
+   <td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td>
+   <td>${esc(o.category)}</td>
+   <td>${money(total(o))}</td>
+   <td>${money(o.paid)}</td>
+   <td>${money(due(o))}</td>
+   <td>${badge(o.status)}</td>
+   <td>
+    ${waPhone?`<a class="btn secondary" href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:"নম্বর নেই"}
+    <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button>
+    <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button>
+   </td>
+  </tr>`;
+ }).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
+   }
 function renderCustomers(){
  const q=($("customerSearch")?.value||"").toLowerCase(),map={};
  orders.forEach(o=>{let k=o.phone||o.name;if(!map[k])map[k]={...o,count:0,total:0,balance:0};map[k].count++;map[k].total+=total(o);map[k].balance+=due(o)});
