@@ -1,315 +1,321 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06142f">
 <title>Smart Business Manager</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+ --bg:#04112b;--bg2:#061b42;--text:#f5f8ff;--muted:#a9bddc;
+ --line:rgba(142,190,255,.19);--panel:rgba(15,43,86,.66);
+ --blue:#078cff;--cyan:#16d7ff;--green:#08d7a5;--pink:#ff5a92;--purple:#8b55ff;
+}
 *{box-sizing:border-box}
-:root{--bg:#071225;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.12);--text:#f4f7ff;--muted:#9baac4;--blue:#438bff;--cyan:#25d5e8}
-body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:radial-gradient(ellipse at 80% 0%,#142e60 0%,transparent 45%),linear-gradient(145deg,#050d1d,#0b1b38 60%,#071225);color:var(--text);min-height:100vh}
+html{scroll-behavior:smooth}
+body{
+ margin:0;min-height:100vh;color:var(--text);
+ font-family:'Inter','Hind Siliguri',Arial,sans-serif;
+ background:
+  radial-gradient(ellipse at 78% 8%,rgba(0,105,255,.24),transparent 34%),
+  radial-gradient(ellipse at 4% 92%,rgba(0,104,255,.24),transparent 38%),
+  linear-gradient(145deg,#02091b 0%,#061735 48%,#062d70 100%);
+ background-attachment:fixed;
+}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{width:245px;padding:25px 16px;background:rgba(3,10,24,.55);border-right:1px solid var(--line);backdrop-filter:blur(20px);position:fixed;inset:0 auto 0 0;z-index:5}
-.logo{
- display:flex;
- flex-direction:row;
- align-items:center;
- gap:12px;
- padding:12px 8px 30px;
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #42cfff;outline-offset:2px}
+.app{min-height:100vh}
+.sidebar{
+ width:260px;position:fixed;inset:0 auto 0 0;z-index:20;padding:25px 16px 22px;
+ background:linear-gradient(180deg,rgba(2,10,28,.97),rgba(3,26,66,.94));
+ border-right:1px solid rgba(86,164,255,.2);backdrop-filter:blur(22px);
+ display:flex;flex-direction:column;overflow-y:auto;
 }
+.logo{display:flex;align-items:center;gap:13px;padding:4px 7px 28px}
 .logo-icon{
- width:43px;
- height:43px;
- min-width:43px;
- border-radius:13px;
- background:linear-gradient(135deg,#078cff,#0051d9);
- border:1px solid #36c4ff;
- display:grid;
- place-items:center;
- font-size:23px;
- box-shadow:0 0 18px #078cff75;
+ width:70px;height:70px;flex:0 0 70px;border-radius:20px;display:grid;place-items:center;
+ font-size:35px;color:#fff;background:linear-gradient(145deg,#12b9ff,#0753e9 70%);
+ border:1px solid rgba(104,220,255,.8);box-shadow:0 0 28px rgba(0,145,255,.58),inset 0 1px 8px #ffffff55;
 }
-.logo strong{
- font-size:17px;
- line-height:1.25;
- color:#fff;
-}
-.logo small{
- display:block;
- color:#a9c9ed;
- margin-top:4px;
- font-size:10px;
- line-height:1.4;
-}
-.nav-label{display:none}
+.logo strong{font-size:21px;line-height:1.12;letter-spacing:-.5px;display:block}
+.logo small{display:block;color:#d4e7ff;font-family:'Hind Siliguri',sans-serif;font-size:13px;margin-top:9px;white-space:nowrap}
+.nav{display:flex;flex-direction:column;gap:5px}
 .nav button{
- display:flex;
- align-items:center;
- gap:14px;
- width:100%;
- min-height:60px;
- border:1px solid transparent;
- background:transparent;
- color:#d5e4ff;
- padding:12px 14px;
- border-radius:18px;
- text-align:left;
- margin:4px 0;
- font-size:18px;
- font-weight:600;
- cursor:pointer;
+ min-height:56px;width:100%;display:flex;align-items:center;gap:13px;padding:10px 14px;
+ color:#dceaff;background:transparent;border:1px solid transparent;border-radius:17px;
+ font-family:'Hind Siliguri',sans-serif;font-size:17px;font-weight:600;text-align:left;
+ transition:transform .22s,background .22s,box-shadow .22s,border-color .22s;
 }
+.nav button .ico{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#ffffff35,#ffffff08);font-size:21px;box-shadow:inset 0 1px 4px #ffffff25}
+.nav button:hover{transform:translateX(3px);background:linear-gradient(100deg,#087cff55,#1859b733);border-color:#3aaaff55}
 .nav button.active{
- background:linear-gradient(100deg,#078dff,#0054c9);
- color:white;
- border:1px solid #32baff;
- box-shadow:0 0 22px #078cff70;
+ color:#fff;background:linear-gradient(105deg,#078fff 0%,#0752cf 100%);
+ border-color:#38c4ff;box-shadow:0 0 25px rgba(0,139,255,.55),inset 0 1px 0 #ffffff55;
 }
-.nav button:hover{
- background:linear-gradient(100deg,#167de755,#2764cb44);
- color:white;
-}
-.nav .ico{
- width:32px;
- height:32px;
- flex-shrink:0;
- display:grid;
- place-items:center;
- font-size:24px;
-}
+.nav button.active .ico{background:#ffffff24}
 .side-bottom{
- position:absolute;
- bottom:22px;
- left:18px;
- right:18px;
- padding:16px;
- border:1px solid rgba(65,160,255,.35);
- border-radius:16px;
- background:linear-gradient(135deg,rgba(12,65,125,.45),rgba(5,25,65,.65));
- font-size:13px;
- color:#e8f4ff;
- box-shadow:0 0 20px rgba(0,120,255,.12);
+ margin-top:auto;padding:15px 14px;border-radius:17px;
+ border:1px solid rgba(78,169,255,.45);
+ background:linear-gradient(135deg,rgba(10,111,204,.34),rgba(6,34,83,.78));
+ box-shadow:0 0 24px rgba(0,124,255,.18),inset 0 1px 0 #ffffff22;
+ color:#62f0b5;font-weight:700;font-size:13px;
 }
-.side-bottom span{
- display:inline-block;
- margin-top:7px;
- color:#a9c9ed;
- font-size:11px;
+.side-bottom span{display:block;color:#ffdb79;font-size:12px;margin:4px 0 0 36px;font-weight:600}
+.main{margin-left:260px;width:calc(100% - 260px);padding:26px 27px 48px;max-width:1800px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}
+.top-left{display:flex;align-items:center;gap:12px}
+.date-pill,.top-pill,.profile{
+ border:1px solid rgba(129,183,255,.2);border-radius:30px;
+ background:linear-gradient(135deg,rgba(42,91,157,.35),rgba(9,30,67,.7));
+ box-shadow:inset 0 1px 0 #ffffff18,0 5px 18px #0002;
 }
-.main{
- margin-left:260px;
- width:calc(100% - 260px);
- padding:25px 30px 50px;
-}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
-.topbar h1{font-size:24px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px}
-.top-actions{display:flex;gap:10px;align-items:center}
-.pill{border:1px solid var(--line);background:var(--panel);padding:10px 14px;border-radius:12px;color:#dce8ff;font-size:12px}
-.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#287fff,#965cff);font-weight:bold}
-.page{display:none}.page.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
-.glass{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0002}
+.date-pill{padding:10px 17px;color:#e8f2ff;font-family:'Hind Siliguri',sans-serif;font-size:15px;font-weight:600}
+.top-actions{display:flex;align-items:center;gap:12px}
+.top-pill{padding:10px 14px;color:#d8e8ff;font-size:12px}
+.profile{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 7px;color:#f5f8ff;font-size:13px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(145deg,#f3f8ff,#8eb9ec);color:#18447f}
+.mobile-menu{display:none}
+.page{display:none;animation:pageIn .35s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-bottom:22px}
 .stat{
- padding:15px;
- position:relative;
- overflow:hidden;
- min-height:115px;
- background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
- border:1px solid rgba(255,255,255,.13);
- border-radius:20px;
- box-shadow:0 8px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
- transition:all .25s ease;
+ --accent:#17a8ff;--accent2:#0068f4;--tint:rgba(0,145,255,.25);
+ position:relative;isolation:isolate;overflow:hidden;min-height:150px;padding:19px 20px 15px 76px;
+ border-radius:23px;border:1px solid color-mix(in srgb,var(--accent) 58%,transparent);
+ background:linear-gradient(125deg,color-mix(in srgb,var(--accent2) 45%,#071a3c),rgba(9,33,70,.9) 68%,color-mix(in srgb,var(--accent) 28%,#071a3c));
+ box-shadow:0 9px 28px #0004,inset 0 1px 0 #ffffff35,inset 0 -10px 28px var(--tint);
+ transition:transform .25s,box-shadow .25s;
 }
-
-.stat:hover{
- transform:translateY(-3px);
- border-color:rgba(67,139,255,.4);
- box-shadow:0 12px 30px rgba(0,0,0,.25);
-}
-
-.stat:after{
- content:"";
- position:absolute;
- width:110px;
- height:110px;
- border-radius:50%;
- background:radial-gradient(circle,#438bff22,transparent 70%);
- right:-30px;
- top:-35px;
- pointer-events:none;
-}
-
-.stat-head{
- display:flex;
- justify-content:space-between;
- align-items:center;
- color:#c0cce2;
- font-size:13px;
- font-weight:600;
- letter-spacing:.4px;
-}
-
+.stat:hover{transform:translateY(-5px);box-shadow:0 14px 34px var(--tint),inset 0 1px 0 #ffffff55}
+.stat:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;right:-65px;top:-100px;background:radial-gradient(circle,var(--tint),transparent 68%);animation:orb 6s ease-in-out infinite alternate}
+.stat:after{content:"";position:absolute;z-index:-1;left:-8%;right:-8%;height:60px;bottom:-31px;border:2px solid var(--accent);border-color:var(--accent) transparent transparent transparent;border-radius:50%;transform:rotate(-5deg);filter:drop-shadow(0 0 8px var(--accent));opacity:.8;animation:wave 5s ease-in-out infinite}
+@keyframes orb{to{transform:translate(-24px,18px) scale(1.2);opacity:.55}}
+@keyframes wave{0%,100%{transform:translateX(-8px) rotate(-5deg)}50%{transform:translateX(18px) rotate(3deg)}}
+.stat.blue{--accent:#20b9ff;--accent2:#005de0;--tint:rgba(0,148,255,.36)}
+.stat.green{--accent:#00e0b4;--accent2:#007d78;--tint:rgba(0,226,184,.32)}
+.stat.pink{--accent:#ff668f;--accent2:#873d79;--tint:rgba(255,75,131,.28)}
+.stat.purple{--accent:#a17aff;--accent2:#4b2db4;--tint:rgba(132,82,255,.32)}
 .stat-icon{
- font-size:25px;
- filter:drop-shadow(0 3px 6px rgba(67,139,255,.25));
+ position:absolute;left:19px;top:21px;width:55px;height:55px;border-radius:17px;
+ display:grid;place-items:center;font-size:28px;color:white;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 75%,white),var(--accent2));
+ box-shadow:0 0 22px var(--tint),inset 0 1px 5px #ffffff75;
 }
-
-.stat h2{
- font-size:28px;
- font-weight:800;
- letter-spacing:1px;
- margin:10px 0 5px;
- color:#f4f7ff;
+.stat-label{font-family:'Hind Siliguri',sans-serif;color:#dceaff;font-size:16px;font-weight:600;margin:1px 0 8px}
+.stat h2{font-size:27px;line-height:1.2;margin:0;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 9px #0005}
+.stat-foot{font-family:'Inter','Hind Siliguri',sans-serif;color:#00f0ae;font-size:14px;font-weight:800;margin-top:10px;text-shadow:0 0 12px #00e6a955}
+.dashboard-middle{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(290px,.95fr);gap:18px;margin-bottom:20px}
+.glass{
+ background:linear-gradient(145deg,rgba(35,74,132,.65),rgba(8,29,66,.82));
+ border:1px solid rgba(118,177,255,.28);border-radius:24px;
+ box-shadow:0 12px 32px #0003,inset 0 1px 0 #ffffff25;
+ backdrop-filter:blur(18px);
 }
-
-.stat small{
- color:#aebed8;
- font-size:12px;
- font-weight:500;
- letter-spacing:.2px;
+.panel{padding:19px 20px;min-width:0}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.panel-title h3{font-family:'Hind Siliguri',sans-serif;font-size:19px;line-height:1.3;margin:0;color:#f4f8ff;font-weight:700}
+.panel-title small{font-family:'Hind Siliguri',sans-serif;color:#b8cbe7;font-size:13px}
+.panel-heading{display:flex;align-items:center;gap:11px}
+.heading-icon{font-size:23px;filter:drop-shadow(0 0 8px #35baff88)}
+.chart-panel{min-height:325px;position:relative;overflow:hidden}
+.chart-panel:after{content:"";position:absolute;inset:auto -20% -80% -20%;height:180px;background:radial-gradient(ellipse,#087cff28,transparent 70%);pointer-events:none}
+.chart-tabs{display:flex;gap:4px;padding:4px;border-radius:25px;background:#071d43;border:1px solid #ffffff12}
+.chart-tabs button{border:0;border-radius:22px;padding:7px 15px;color:#d8e8ff;background:transparent;font-family:'Hind Siliguri',sans-serif;font-size:13px}
+.chart-tabs button.active{background:linear-gradient(120deg,#079bff,#075ce0);box-shadow:0 0 16px #008cff88;color:white}
+.chart-wrap{height:235px;position:relative;width:100%}
+#chart{width:100%;height:100%;display:block}
+.quick-panel{min-height:325px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick-button{
+ min-height:108px;border:1px solid rgba(130,184,255,.18);border-radius:18px;
+ background:linear-gradient(145deg,rgba(93,139,203,.28),rgba(24,57,106,.65));
+ color:#f1f7ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ box-shadow:inset 0 1px 0 #ffffff18,0 7px 15px #0002;transition:.22s;
 }
-.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:17px;margin-bottom:18px}
-.panel{padding:10px 20px 20px;min-width:0}
-.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
-.panel-title h3{font-size:15px;margin:0}
-.panel-title small{color:var(--muted);font-size:11px}
-.chart-wrap{height:160px;position:relative}
-.content-grid > .glass.panel:first-child{
- height:160px;
- overflow:hidden;
- border:1px solid rgba(120,170,255,.22);
-box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);
-}
-canvas{
- width:100%;
- height:160px;
-}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.quick button{border:1px solid var(--line);background:#ffffff0b;color:#eaf1ff;padding:17px 12px;border-radius:14px;text-align:left}
-.quick button:hover{background:#438bff25;border-color:#438bff88}
-.quick b{display:block;font-size:21px;margin-bottom:9px}.quick span{font-size:12px}
+.quick-button:hover{transform:translateY(-4px);border-color:#35baff99;background:linear-gradient(145deg,#1768b8aa,#153d7a)}
+.quick-button .qicon{font-size:35px;line-height:1;color:#18aaff;text-shadow:0 0 15px #008dff88}
+.quick-button:nth-child(2) .qicon{color:#17b7ff}.quick-button:nth-child(3) .qicon{color:#dceaff}.quick-button:nth-child(4) .qicon{color:#dceaff}
+.quick-button span:last-child{font-family:'Hind Siliguri',sans-serif;font-size:15px;font-weight:600}
+.dashboard-bottom{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.95fr);gap:18px}
+.recent-panel{overflow:hidden}
+.link-btn{border:1px solid #168fff88;background:linear-gradient(120deg,#078fff,#0756d1);color:white;border-radius:24px;padding:8px 14px;font-family:'Hind Siliguri',sans-serif;font-weight:600;font-size:13px;box-shadow:0 0 15px #087cff55}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:540px}
-th{text-align:left;color:#8194b4;font-size:11px;font-weight:500;padding:12px;border-bottom:1px solid var(--line)}
-td{padding:13px 12px;border-bottom:1px solid #ffffff0b;font-size:12px;color:#dbe5f7}
-.empty{text-align:center;color:var(--muted);padding:30px}
-.status{padding:5px 9px;border-radius:20px;font-size:10px;background:#ffffff12}
-.status.done{color:#5ee2a1;background:#28bd791b}.status.pending{color:#ffc96a;background:#e8a32b1b}.status.return{color:#ff8585;background:#ed4b4b1b}
-.btn{border:0;border-radius:11px;padding:11px 16px;color:white;background:linear-gradient(120deg,#287fff,#6658e9);font-size:12px;font-weight:bold}
-.btn:hover{filter:brightness(1.15)}
-.btn.secondary{background:#ffffff12;border:1px solid var(--line);color:#e6edff}
-.btn.danger{background:#d94a5b}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field label{display:block;font-size:12px;color:#a9bad5;margin-bottom:7px}
-.field input,.field select,.field textarea,.search{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#07152c;color:white;outline:none}
-.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:#438bff}
-.field textarea{min-height:75px;resize:vertical}
-.field select option{background:#10213d}
+table{width:100%;border-collapse:collapse;min-width:510px}
+th{text-align:left;color:#c2d5f2;font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:600;padding:10px 9px;border-bottom:1px solid #ffffff20;white-space:nowrap}
+td{padding:11px 9px;border-bottom:1px solid #ffffff12;font-family:'Hind Siliguri',sans-serif;font-size:13px;color:#edf4ff;white-space:nowrap}
+tbody tr:hover{background:#ffffff08}
+.customer-panel{min-height:245px}
+.customer-summary{display:flex;align-items:center;gap:18px;min-height:165px}
+.donut-wrap{width:150px;height:150px;flex:0 0 150px;position:relative}
+.donut{width:100%;height:100%;border-radius:50%;background:conic-gradient(#18e4b8 0 85%,#5276b8 85% 100%);display:grid;place-items:center;position:relative;box-shadow:0 0 20px #00d9b544}
+.donut:before{content:"";position:absolute;inset:17px;border-radius:50%;background:#0b2856;border:1px solid #ffffff12}
+.donut strong{position:relative;font-size:26px}
+.customer-legend{flex:1;min-width:0}
+.legend-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff12;font-family:'Hind Siliguri',sans-serif;font-size:14px}
+.legend-dot{width:12px;height:12px;border-radius:50%;background:#00d7a5;flex:0 0 12px}
+.legend-dot.orange{background:#ffad38}
+.legend-row b{margin-left:auto;font-family:'Inter',sans-serif}
+.legend-total{display:flex;align-items:center;gap:10px;padding-top:12px;color:#d9eaff;font-family:'Hind Siliguri',sans-serif;font-size:14px}
+.legend-total span{font-size:24px;color:#18baff}
+.status{display:inline-block;padding:4px 11px;border-radius:20px;font-family:'Hind Siliguri',sans-serif;font-size:12px;font-weight:600}
+.status.done{background:#00b98733;color:#71ffd0;border:1px solid #00d7a566}
+.status.pending{background:#f5a6232b;color:#ffcf75;border:1px solid #f5a62366}
+.status.return{background:#ff49652b;color:#ff9cad;border:1px solid #ff496566}
+.empty{text-align:center!important;color:#b4c5df!important;padding:28px!important}
+.btn{border:1px solid #2cafff66;border-radius:12px;padding:10px 15px;color:white;background:linear-gradient(120deg,#078fff,#4e57df);font-size:13px;font-weight:700;box-shadow:0 5px 15px #006cff30}
+.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn.secondary{background:linear-gradient(145deg,#ffffff1c,#ffffff09);border:1px solid #ffffff22;color:#e7f1ff;box-shadow:none}
+.btn.danger{background:linear-gradient(120deg,#e34263,#a91f4a);border-color:#ff7590}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field label{display:block;font-family:'Hind Siliguri',sans-serif;font-size:14px;color:#c2d5ef;margin-bottom:7px}
+.field input,.field select,.field textarea,.search{
+ width:100%;padding:12px 13px;border-radius:12px;border:1px solid rgba(135,185,255,.25);
+ background:rgba(3,17,42,.85);color:#fff;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:#20baff;box-shadow:0 0 0 3px #168fff22}
+.field select option{background:#10284e;color:#fff}
+.field textarea{min-height:85px;resize:vertical}
 .field.full{grid-column:1/-1}
 .form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:15px;flex-wrap:wrap}
 .toolbar .search{max-width:300px}
-.customer-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #ffffff10;font-size:12px}
-.customer-row small{display:block;color:var(--muted);margin-top:5px}
+.customer-row{display:flex;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid #ffffff15;font-family:'Hind Siliguri',sans-serif;font-size:14px}
+.customer-row small{display:block;color:#afc3e1;margin-top:5px}
 .report-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.report-box{padding:18px}.report-box small{color:var(--muted)}.report-box h2{margin:12px 0 0}
-.note{color:var(--muted);font-size:12px;line-height:1.7}
-.mobile-menu{display:none}
-@media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
-@media(max-width:650px){
-.sidebar{transform:translateX(-100%);transition:.25s;width:260px}.sidebar.open{transform:translateX(0)}
-.main{margin:0;width:100%;padding:18px 14px 35px}
-.mobile-menu{display:inline-block}.topbar h1{font-size:19px}.top-actions .pill{display:none}
-.grid{gap:10px}.stat{padding:14px}.stat h2{font-size:20px}.stat-head{font-size:10px}
-.panel{padding:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}
-.report-grid{grid-template-columns:1fr 1fr}
- .chart-wrap{
- height:160px;
- }
+.report-box{padding:18px;border-radius:17px;background:linear-gradient(145deg,#ffffff18,#ffffff08);border:1px solid #ffffff18}
+.report-box small{font-family:'Hind Siliguri',sans-serif;color:#bcd0eb;font-size:13px}
+.report-box h2{margin:10px 0 0;font-size:24px}
+.note{font-family:'Hind Siliguri',sans-serif;color:#b7cbe8;font-size:14px;line-height:1.8}
+@media(max-width:1150px){
+ .main{padding:22px 20px}
+ .stats-grid{gap:12px}
+ .stat{padding-left:67px}
+ .stat-icon{left:13px;width:47px;height:47px;font-size:24px}
+ .dashboard-middle{grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr)}
+ .dashboard-bottom{grid-template-columns:1fr}
+}
+@media(max-width:850px){
+ .sidebar{transform:translateX(-105%);transition:transform .28s ease;box-shadow:15px 0 35px #0008}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin:0;width:100%;padding:18px 16px 35px}
+ .mobile-menu{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#ffffff22,#ffffff0a);border:1px solid #ffffff2b;color:#fff;font-size:22px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-middle{grid-template-columns:1fr}
+ .chart-panel,.quick-panel{min-height:0}
+ .dashboard-bottom{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .main{padding:15px 12px 30px}
+ .topbar{margin-bottom:19px}
+ .date-pill{font-size:12px;padding:9px 11px}
+ .top-pill{display:none}
+ .profile{padding:4px 8px 4px 4px;font-size:12px}
+ .avatar{width:32px;height:32px}
+ .stats-grid{gap:10px;margin-bottom:15px}
+ .stat{min-height:122px;padding:14px 9px 12px 57px;border-radius:18px}
+ .stat-icon{left:9px;top:16px;width:40px;height:40px;border-radius:12px;font-size:21px}
+ .stat-label{font-size:13px;margin-bottom:7px}
+ .stat h2{font-size:22px}
+ .stat-foot{font-size:11px;margin-top:8px}
+ .panel{padding:15px 13px;border-radius:19px}
+ .panel-title{margin-bottom:13px}
+ .panel-title h3{font-size:17px}
+ .panel-title small{font-size:11px}
+ .chart-wrap{height:205px}
+ .chart-tabs button{padding:6px 10px;font-size:12px}
+ .quick-grid{gap:9px}
+ .quick-button{min-height:94px;border-radius:15px}
+ .quick-button .qicon{font-size:30px}
+ .quick-button span:last-child{font-size:13px}
+ .customer-summary{gap:12px}
+ .donut-wrap{width:118px;height:118px;flex-basis:118px}
+ .donut:before{inset:14px}
+ .donut strong{font-size:22px}
+ .legend-row,.legend-total{font-size:12px}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .report-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .report-box{padding:13px}
+ .report-box h2{font-size:20px}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-
  <div class="logo">
   <div class="logo-icon">📈</div>
-  <div>
-   <strong>Smart<br>Business<br>Manager</strong>
-   <small>আপনার ব্যবসার সহজ হিসাব</small>
-  </div>
+  <div><strong>Smart<br>Business<br>Manager</strong><small>আপনার ব্যবসার সহজ হিসাব</small></div>
  </div>
-
- <nav class="nav" onclick="if(event.target.closest('button')) document.getElementById('sidebar').classList.remove('open')">
-  <button class="active" data-page="dashboard">
-   <span class="ico">🏠</span> হোম ড্যাশবোর্ড
-  </button>
-
-  <button data-page="neworder">
-   <span class="ico">✚</span> নতুন অর্ডার
-  </button>
-
-  <button data-page="orders">
-   <span class="ico">🛍️</span> অর্ডার লিস্ট
-  </button>
-
-  <button data-page="customers">
-   <span class="ico">👥</span> কাস্টমার হিসাব
-  </button>
-
-  <button data-page="reports">
-   <span class="ico">📊</span> রিপোর্ট
-  </button>
-
-  <button data-page="backup">
-   <span class="ico">📥</span> ডাউনলোড & ব্যাকআপ
-  </button>
-
-  <button data-page="settings">
-   <span class="ico">⚙️</span> সেটিংস
-  </button>
-
-  <button type="button" onclick="alert('লগআউট ফিচার Firebase সংযোগের পর চালু হবে')">
-   <span class="ico">↪</span> লগআউট
-  </button>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="ico">⌂</span>হোম ড্যাশবোর্ড</button>
+  <button data-page="neworder"><span class="ico">＋</span>নতুন অর্ডার</button>
+  <button data-page="orders"><span class="ico">▣</span>অর্ডার লিস্ট</button>
+  <button data-page="customers"><span class="ico">♟</span>কাস্টমার হিসাব</button>
+  <button data-page="reports"><span class="ico">▥</span>রিপোর্ট</button>
+  <button data-page="backup"><span class="ico">⇩</span>ডাউনলোড & ব্যাকআপ</button>
+  <button data-page="settings"><span class="ico">⚙</span>সেটিংস</button>
+  <button type="button" onclick="alert('লগআউট ফিচার Firebase সংযোগের পর চালু হবে')"><span class="ico">⇥</span>লগআউট</button>
  </nav>
-
- <div class="side-bottom">
-  ☁️ Local Data Storage<br>
-  <span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span>
- </div>
-
+ <div class="side-bottom">🛡️ Local Data Storage<span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span></div>
 </aside>
+
 <main class="main">
 <header class="topbar">
- <div style="display:flex;align-items:center;gap:12px">
-  <button class="btn secondary mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-  <div><h1 id="pageTitle">Dashboard Overview</h1><div class="sub" id="today"></div></div>
+ <div class="top-left">
+  <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="মেনু">☰</button>
+  <div class="date-pill">▦ &nbsp;<span id="today"></span></div>
  </div>
- <div class="top-actions"><div class="pill">● Business Workspace</div><div class="avatar">SB</div></div>
+ <div class="top-actions"><div class="top-pill">● Business Workspace</div><div class="profile"><div class="avatar">👤</div>Admin⌄</div></div>
 </header>
 
 <section class="page active" id="dashboard">
- <div class="grid">
-  <div class="glass stat"><div class="stat-head">Total Orders <span class="stat-icon">📦</span></div><h2 id="sOrders">0</h2><small>সর্বমোট অর্ডার</small></div>
-  <div class="glass stat"><div class="stat-head">Total Sales <span class="stat-icon">💰</span></div><h2 id="sSales">৳0</h2><small>ডেলিভারি সম্পন্ন অর্ডার</small></div>
-  <div class="glass stat"><div class="stat-head">Total Profit <span class="stat-icon">📈</span></div><h2 id="sProfit">৳0</h2><small>আনুমানিক লাভ</small></div>
-  <div class="glass stat"><div class="stat-head">Total Due <span class="stat-icon">⏳</span></div><h2 id="sDue">৳0</h2><small>বাকি টাকা</small></div>
+ <div class="stats-grid">
+  <div class="stat blue"><div class="stat-icon">🛒</div><div class="stat-label">মোট বিক্রি</div><h2 id="sSales">৳0</h2><div class="stat-foot">↗ ব্যবসার বিক্রি</div></div>
+  <div class="stat green"><div class="stat-icon">📈</div><div class="stat-label">মোট লাভ</div><h2 id="sProfit">৳0</h2><div class="stat-foot">↗ আনুমানিক লাভ</div></div>
+  <div class="stat pink"><div class="stat-icon">👛</div><div class="stat-label">বাকি টাকা</div><h2 id="sDue">৳0</h2><div class="stat-foot">● কাস্টমারের বকেয়া</div></div>
+  <div class="stat purple"><div class="stat-icon">📦</div><div class="stat-label">ডেলিভারি অর্ডার</div><h2 id="sDone">0 টি</h2><div class="stat-foot">↗ সম্পন্ন অর্ডার</div></div>
  </div>
- <div class="content-grid">
-  <div class="glass panel"><div class="panel-title"><h3>Sales Overview</h3><small>শেষ ৭টি অর্ডার</small></div><div class="chart-wrap"><canvas id="chart"></canvas></div></div>
-  <div class="glass panel"><div class="panel-title"><h3>Quick Actions</h3><small>দ্রুত কাজ</small></div><div class="quick">
-   <button onclick="showPage('neworder')"><b>＋</b><span>নতুন অর্ডার</span></button>
-   <button onclick="showPage('orders')"><b>▤</b><span>অর্ডার দেখুন</span></button>
-   <button onclick="showPage('customers')"><b>♙</b><span>কাস্টমার</span></button>
-   <button onclick="showPage('backup')"><b>⇩</b><span>ব্যাকআপ</span></button>
-  </div></div>
+
+ <div class="dashboard-middle">
+  <div class="glass panel chart-panel">
+   <div class="panel-title">
+    <div class="panel-heading"><span class="heading-icon">▥</span><h3>বিক্রির সারসংক্ষেপ</h3></div>
+    <div class="chart-tabs"><button class="active" data-range="week">সপ্তাহ</button><button data-range="month">মাস</button><button data-range="year">বছর</button></div>
+   </div>
+   <div class="chart-wrap"><canvas id="chart"></canvas></div>
+  </div>
+  <div class="glass panel quick-panel">
+   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">⭐</span><h3>দ্রুত অ্যাকশন</h3></div></div>
+   <div class="quick-grid">
+    <button class="quick-button" onclick="showPage('neworder')"><span class="qicon">＋</span><span>নতুন অর্ডার</span></button>
+    <button class="quick-button" onclick="showPage('customers')"><span class="qicon">♟</span><span>কাস্টমার</span></button>
+    <button class="quick-button" onclick="showPage('reports')"><span class="qicon">▥</span><span>রিপোর্ট দেখুন</span></button>
+    <button class="quick-button" onclick="showPage('backup')"><span class="qicon">⇩</span><span>রিপোর্ট ডাউনলোড</span></button>
+   </div>
+  </div>
  </div>
- <div class="glass panel"><div class="panel-title"><h3>Recent Orders</h3><button class="btn secondary" onclick="showPage('orders')">সব অর্ডার দেখুন →</button></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+
+ <div class="dashboard-bottom">
+  <div class="glass panel recent-panel">
+   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">☷</span><h3>সাম্প্রতিক অর্ডার</h3></div><button class="link-btn" onclick="showPage('orders')">সব দেখুন →</button></div>
+   <div class="table-wrap"><table><thead><tr><th>নাম</th><th>পণ্য</th><th>মোট টাকা</th><th>স্ট্যাটাস</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+  </div>
+  <div class="glass panel customer-panel">
+   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">♟</span><h3>কাস্টমার হিসাব</h3></div></div>
+   <div class="customer-summary">
+    <div class="donut-wrap"><div class="donut" id="customerDonut"><strong id="paidPercent">0%</strong></div></div>
+    <div class="customer-legend">
+     <div class="legend-row"><span class="legend-dot"></span>পরিশোধিত <b id="paidLabel">0%</b></div>
+     <div class="legend-row"><span class="legend-dot orange"></span>বাকি <b id="duePercent">0%</b></div>
+     <div class="legend-total"><span>♟</span><div>মোট কাস্টমার<br><b id="customerCount">0 জন</b></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section class="page" id="neworder">
@@ -342,23 +348,23 @@ td{padding:13px 12px;border-bottom:1px solid #ffffff0b;font-size:12px;color:#dbe
 </section>
 
 <section class="page" id="customers">
- <div class="glass panel"><div class="panel-title"><h3>Customer Accounts</h3><small>ফোন নম্বর অনুযায়ী কাস্টমার</small></div><input class="search" id="customerSearch" placeholder="কাস্টমার খুঁজুন..." oninput="renderCustomers()"><div id="customerRows" style="margin-top:15px"></div></div>
+ <div class="glass panel"><div class="panel-title"><h3>কাস্টমার হিসাব</h3><small>ফোন নম্বর অনুযায়ী কাস্টমার</small></div><input class="search" id="customerSearch" placeholder="কাস্টমার খুঁজুন..." oninput="renderCustomers()"><div id="customerRows" style="margin-top:15px"></div></div>
 </section>
 
 <section class="page" id="reports">
- <div class="glass panel"><div class="panel-title"><h3>Reports & Analytics</h3><small>ব্যবসার সারসংক্ষেপ</small></div>
+ <div class="glass panel"><div class="panel-title"><h3>রিপোর্ট ও ব্যবসার সারসংক্ষেপ</h3><small>সকল হিসাব</small></div>
  <div class="report-grid">
-  <div class="glass report-box"><small>মোট অর্ডার</small><h2 id="rOrders">0</h2></div>
-  <div class="glass report-box"><small>ডেলিভারি সম্পন্ন</small><h2 id="rDone">0</h2></div>
-  <div class="glass report-box"><small>রিটার্ন</small><h2 id="rReturn">0</h2></div>
-  <div class="glass report-box"><small>মোট বিক্রি</small><h2 id="rSales">৳0</h2></div>
-  <div class="glass report-box"><small>মোট লাভ</small><h2 id="rProfit">৳0</h2></div>
-  <div class="glass report-box"><small>মোট বাকি</small><h2 id="rDue">৳0</h2></div>
+  <div class="report-box"><small>মোট অর্ডার</small><h2 id="rOrders">0</h2></div>
+  <div class="report-box"><small>ডেলিভারি সম্পন্ন</small><h2 id="rDone">0</h2></div>
+  <div class="report-box"><small>রিটার্ন</small><h2 id="rReturn">0</h2></div>
+  <div class="report-box"><small>মোট বিক্রি</small><h2 id="rSales">৳0</h2></div>
+  <div class="report-box"><small>মোট লাভ</small><h2 id="rProfit">৳0</h2></div>
+  <div class="report-box"><small>মোট বাকি</small><h2 id="rDue">৳0</h2></div>
  </div></div>
 </section>
 
 <section class="page" id="backup">
- <div class="glass panel"><div class="panel-title"><h3>Backup & Download</h3><small>তোমার হিসাব নিরাপদে রাখো</small></div>
+ <div class="glass panel"><div class="panel-title"><h3>ডাউনলোড ও ব্যাকআপ</h3><small>তোমার হিসাব নিরাপদে রাখো</small></div>
  <p class="note">JSON ব্যাকআপে সব অর্ডারের তথ্য থাকবে। CSV ফাইল Excel বা Google Sheets-এ খোলা যাবে। নিয়মিত ব্যাকআপ ডাউনলোড করে রাখবে।</p>
  <div class="form-actions"><button class="btn" onclick="downloadJSON()">⬇ JSON Backup</button><button class="btn secondary" onclick="downloadCSV()">📄 CSV Download</button></div>
  <div style="height:1px;background:var(--line);margin:25px 0"></div>
@@ -368,13 +374,15 @@ td{padding:13px 12px;border-bottom:1px solid #ffffff0b;font-size:12px;color:#dbe
 </section>
 
 <section class="page" id="settings">
- <div class="glass panel"><div class="panel-title"><h3>Settings</h3></div><p class="note">Smart Business Manager-এর তথ্য এই ব্রাউজারের Local Storage-এ রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে হিসাব হারাতে পারো। তাই নিয়মিত JSON Backup রাখবে।</p><button class="btn danger" onclick="clearAll()">সব অর্ডার মুছে ফেলুন</button></div>
+ <div class="glass panel"><div class="panel-title"><h3>সেটিংস</h3></div><p class="note">Smart Business Manager-এর তথ্য এই ব্রাউজারের Local Storage-এ রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে হিসাব হারাতে পারো। তাই নিয়মিত JSON Backup রাখবে।</p><button class="btn danger" onclick="clearAll()">সব অর্ডার মুছে ফেলুন</button></div>
 </section>
 </main>
 </div>
+
 <script>
 const KEY="sbm_glass_orders_v1";
-let orders=JSON.parse(localStorage.getItem(KEY)||"[]");
+let orders=[];
+try{orders=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(orders))orders=[]}catch(e){orders=[]}
 const $=id=>document.getElementById(id);
 const money=n=>"৳"+Number(n||0).toLocaleString("en-US");
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(orders));renderAll()};
@@ -383,61 +391,93 @@ const due=o=>Math.max(0,total(o)-Number(o.paid||0));
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  $(id).classList.add("active");
- document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- const titles={dashboard:"Dashboard Overview",orders:"Order Management",customers:"Customer Accounts",reports:"Reports & Analytics",neworder:"Create New Order",backup:"Backup & Download",settings:"Settings"};
- $("pageTitle").textContent=titles[id]||"Dashboard";
+ document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  $("sidebar").classList.remove("open");
- if(id==="neworder")resetForm();
+ if(id==="neworder"&&!$("editId").value)resetForm();
  renderAll();
 }
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 $("orderForm").addEventListener("submit",e=>{
  e.preventDefault();
- const old=orders.find(o=>o.id===$("editId").value);
+ const old=orders.find(o=>String(o.id)===$("editId").value);
  const o={id:old?old.id:Date.now(),name:$("name").value.trim(),phone:$("phone").value.trim(),category:$("category").value,courier:$("courier").value,price:+$("price").value,cost:+$("cost").value,shipping:+$("shipping").value,paid:+$("paid").value,payment:$("payment").value,status:$("status").value,address:$("address").value,date:old?old.date:new Date().toISOString()};
  if(old)orders=orders.map(x=>x.id===old.id?o:x);else orders.unshift(o);
  save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে");
 });
 function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("paid").value=0}
 function editOrder(id){
- const o=orders.find(x=>x.id===id);if(!o)return;
- showPage("neworder");$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";
+ const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
+ $("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";
  ["name","phone","category","courier","price","cost","shipping","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");
+ showPage("neworder");
 }
-function deleteOrder(id){if(confirm("এই অর্ডারটি মুছে ফেলতে চাও?")){orders=orders.filter(o=>o.id!==id);save()}}
-function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${s}</span>`}
+function deleteOrder(id){if(confirm("এই অর্ডারটি মুছে ফেলতে চাও?")){orders=orders.filter(o=>String(o.id)!==String(id));save()}}
+function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
 function renderOrders(){
  const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";
- const list=orders.filter(o=>(o.name.toLowerCase().includes(q)||o.phone.includes(q))&&(!f||o.status===f));
- $("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><button class="btn secondary" onclick="editOrder(${o.id})">✎</button> <button class="btn danger" onclick="deleteOrder(${o.id})">×</button></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
+ const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||o.status===f));
+ $("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
 }
 function renderCustomers(){
  const q=($("customerSearch")?.value||"").toLowerCase(),map={};
  orders.forEach(o=>{let k=o.phone||o.name;if(!map[k])map[k]={...o,count:0,total:0,balance:0};map[k].count++;map[k].total+=total(o);map[k].balance+=due(o)});
- const arr=Object.values(map).filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+ const arr=Object.values(map).filter(c=>String(c.name||"").toLowerCase().includes(q)||String(c.phone||"").includes(q));
  $("customerRows").innerHTML=arr.length?arr.map(c=>`<div class="customer-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${c.count}টি অর্ডার</small><small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small></div><div style="text-align:right">মোট ${money(c.total)}<small>বাকি ${money(c.balance)}</small></div></div>`).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`;
 }
 function renderAll(){
  const done=orders.filter(o=>o.status==="Delivery Done"),ret=orders.filter(o=>o.status==="Returned");
- const sales=done.reduce((a,o)=>a+Number(o.price),0),profit=done.reduce((a,o)=>a+Number(o.price)-Number(o.cost),0),balance=orders.reduce((a,o)=>a+due(o),0);
- $("sOrders").textContent=orders.length;$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);
+ const sales=done.reduce((a,o)=>a+Number(o.price||0),0);
+ const profit=done.reduce((a,o)=>a+Number(o.price||0)-Number(o.cost||0),0);
+ const balance=orders.reduce((a,o)=>a+due(o),0);
+ $("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";
  $("rOrders").textContent=orders.length;$("rDone").textContent=done.length;$("rReturn").textContent=ret.length;$("rSales").textContent=money(sales);$("rProfit").textContent=money(profit);$("rDue").textContent=money(balance);
- $("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(o.price)}</td><td>${badge(o.status)}</td><td>${new Date(o.date).toLocaleDateString("en-GB")}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;
+ $("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;
+ const unique=new Set(orders.map(o=>o.phone||o.name)).size;
+ const allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0);
+ const paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0,remaining=100-paidPct;
+ $("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=remaining+"%";$("customerCount").textContent=unique+" জন";
+ $("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;
  renderOrders();renderCustomers();drawChart();
 }
+let chartRange="week";
+document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");chartRange=b.dataset.range;drawChart();
+}));
 function drawChart(){
- const c=$("chart");if(!c)return;const ctx=c.getContext("2d"),w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio;
- ctx.clearRect(0,0,w,h);const data=orders.slice(0,7).reverse().map(o=>Number(o.price)||0);if(!data.length)data.push(0);
- const max=Math.max(...data,100),pad=30*devicePixelRatio;
- ctx.strokeStyle="#ffffff18";ctx.fillStyle="#9aabc7";ctx.font=`${11*devicePixelRatio}px Arial`;
- for(let i=0;i<4;i++){let y=pad+i*(h-pad*1.5)/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-8,y);ctx.stroke()}
- const step=(w-pad*1.5)/Math.max(data.length-1,1);
- ctx.beginPath();data.forEach((v,i)=>{let x=pad+i*step,y=h-pad-(v/max)*(h-pad*2);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle="#49a1ff";ctx.lineWidth=3*devicePixelRatio;ctx.stroke();
- data.forEach((v,i)=>{let x=pad+i*step,y=h-pad-(v/max)*(h-pad*2);ctx.beginPath();ctx.arc(x,y,4*devicePixelRatio,0,Math.PI*2);ctx.fillStyle="#50d7ee";ctx.fill()});
+ const c=$("chart");if(!c)return;
+ const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+ c.width=w;c.height=h;
+ const ctx=c.getContext("2d");ctx.clearRect(0,0,w,h);
+ const now=new Date();let labels=[],values=[];
+ if(chartRange==="week"){
+  for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);labels.push(d.toLocaleDateString("bn-BD",{weekday:"short"}));values.push(orders.filter(o=>new Date(o.date).toDateString()===d.toDateString()&&o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0))}
+ }else if(chartRange==="month"){
+  for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString("bn-BD",{month:"short"}));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&o.status==="Delivery Done"}).reduce((s,o)=>s+Number(o.price||0),0))}
+ }else{
+  for(let i=4;i>=0;i--){let y=now.getFullYear()-i;labels.push(String(y));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===y&&o.status==="Delivery Done"}).reduce((s,o)=>s+Number(o.price||0),0))}
+ }
+ const max=Math.max(...values,100),left=42*dpr,right=12*dpr,top=13*dpr,bottom=31*dpr,plotW=w-left-right,plotH=h-top-bottom;
+ ctx.font=`${11*dpr}px 'Hind Siliguri',sans-serif`;ctx.textBaseline="middle";
+ for(let i=0;i<4;i++){
+  const y=top+(plotH/3)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.strokeStyle="rgba(174,207,255,.12)";ctx.lineWidth=1*dpr;ctx.stroke();
+  const v=Math.round(max*(1-i/3));ctx.fillStyle="#c2d5f0";ctx.textAlign="right";ctx.fillText(v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":String(v),left-8*dpr,y);
+ }
+ const points=values.map((v,i)=>({x:left+(values.length===1?plotW/2:(plotW/(values.length-1))*i),y:top+plotH-(v/max)*plotH}));
+ const gradient=ctx.createLinearGradient(0,top,0,top+plotH);gradient.addColorStop(0,"rgba(0,170,255,.45)");gradient.addColorStop(1,"rgba(0,130,255,.015)");
+ ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ if(points.length){ctx.lineTo(points[points.length-1].x,top+plotH);ctx.lineTo(points[0].x,top+plotH);ctx.closePath();ctx.fillStyle=gradient;ctx.fill()}
+ if(points.length>1){
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#13aaff";ctx.lineWidth=3*dpr;ctx.shadowColor="#009dff";ctx.shadowBlur=12*dpr;ctx.stroke();ctx.shadowBlur=0;
+ }
+ points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4.5*dpr,0,Math.PI*2);ctx.fillStyle="#45caff";ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle="#d8f5ff";ctx.stroke()});
+ ctx.textAlign="center";ctx.fillStyle="#d2e3ff";ctx.font=`${11*dpr}px 'Hind Siliguri',sans-serif`;
+ points.forEach((p,i)=>ctx.fillText(labels[i],p.x,h-13*dpr));
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function download(name,data,type){const blob=new Blob([data],{type}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function downloadJSON(){download("smart-business-backup.json",JSON.stringify(orders,null,2),"application/json")}
 function downloadCSV(){
  const cols=["name","phone","category","courier","price","cost","shipping","paid","payment","status","address","date"];
@@ -446,12 +486,12 @@ function downloadCSV(){
 }
 function restoreJSON(){
  const f=$("restoreFile").files[0];if(!f)return alert("আগে JSON ফাইল নির্বাচন করুন");
- const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw Error();if(confirm("বর্তমান অর্ডারের সঙ্গে ব্যাকআপের অর্ডার যোগ হবে। চালাব?")){orders=[...d,...orders];save();alert("ব্যাকআপ Restore হয়েছে")}}catch(e){alert("সঠিক JSON ব্যাকআপ ফাইল নয়")}};r.readAsText(f);
+ const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw Error();if(confirm("ব্যাকআপের অর্ডারগুলো বর্তমান হিসাবের সঙ্গে যোগ হবে। চালাব?")){const ids=new Set(orders.map(o=>String(o.id)));orders=[...d.filter(o=>!ids.has(String(o.id))),...orders];save();alert("ব্যাকআপ Restore হয়েছে")}}catch(e){alert("সঠিক JSON ব্যাকআপ ফাইল নয়")}};r.readAsText(f);
 }
 function clearAll(){if(confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। নিশ্চিত?")){orders=[];save();alert("সব অর্ডার মুছে ফেলা হয়েছে")}}
-window.addEventListener("resize",drawChart);
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,100)});
+if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
 renderAll();
- 
 </script>
 </body>
 </html>
