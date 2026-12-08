@@ -923,7 +923,11 @@ Rubaiya Garments`;
               </a>
                   : "নম্বর নেই"
               }
-
+<button class="btn secondary"
+  onclick="copyOrderMessage('${encodeURIComponent(msg).replace(/'/g,"%27")}')"
+  style="background:#08a878;color:white;margin-left:5px">
+  📋 মেসেজ কপি
+</button>
               <button class="btn secondary"
                 onclick="editOrder('${String(o.id)}')">✎</button>
 
