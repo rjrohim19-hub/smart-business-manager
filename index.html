@@ -685,157 +685,688 @@ tbody tr:hover{background:#ffffff08}
 </div>
 
 <script>
-const KEY="sbm_glass_orders_v1";
-let orders=[];
-try{orders=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(orders))orders=[]}catch(e){orders=[]}
-const $=id=>document.getElementById(id);
-const money=n=>"৳"+Number(n||0).toLocaleString("en-US");
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(orders));renderAll()};
-const total=o=>Number(o.price||0)+Number(o.shipping||0);
-const due=o=>Math.max(0,total(o)-Number(o.paid||0));
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
- document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- $("sidebar").classList.remove("open");
- if(id==="neworder"&&!$("editId").value)resetForm();
- renderAll();
-}
-document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-$("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-$("orderForm").addEventListener("submit",e=>{
- e.preventDefault();
- const old=orders.find(o=>String(o.id)===$("editId").value);
- const o={id:old?old.id:Date.now(),name:$("name").value.trim(),phone:$("phone").value.trim(),category:$("category").value,courier:$("courier").value,price:+$("price").value,cost:+$("cost").value,shipping:+$("shipping").value,paid:+$("paid").value,payment:$("payment").value,status:$("status").value,address:$("address").value,date:old?old.date:new Date().toISOString()};
- if(old)orders=orders.map(x=>x.id===old.id?o:x);else orders.unshift(o);
- save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে");
-});
-function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("paid").value=0}
-function editOrder(id){
- const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
- $("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";
- ["name","phone","category","courier","price","cost","shipping","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");
- showPage("neworder");
-}
-function deleteOrder(id){if(confirm("এই অর্ডারটি মুছে ফেলতে চাও?")){orders=orders.filter(o=>String(o.id)!==String(id));save()}}
-function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
-function renderOrders(){
- const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";
- const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||o.status===f));
+const KEY = "sbm_glass_orders_v1";
+const MESSENGER_URL = "https://m.me/rubaiyag";
 
- $("orderRows").innerHTML=list.length?list.map(o=>{
-  const phone=String(o.phone||"").replace(/\D/g,"");
-  const waPhone=phone.startsWith("880")?phone:phone.startsWith("0")?"88"+phone:phone;
-  const msg=`আসসালামু আলাইকুম ${o.name}। আপনার অর্ডারের বিবরণ:
+let orders = [];
+
+try {
+  orders = JSON.parse(localStorage.getItem(KEY) || "[]");
+  if (!Array.isArray(orders)) orders = [];
+} catch (e) {
+  orders = [];
+}
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  "৳" + Number(n || 0).toLocaleString("en-US");
+
+const total = o =>
+  Number(o.price || 0) + Number(o.shipping || 0);
+
+const due = o =>
+  Math.max(0, total(o) - Number(o.paid || 0));
+
+const save = () => {
+  localStorage.setItem(KEY, JSON.stringify(orders));
+  renderAll();
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function getWhatsAppPhone(value) {
+  let phone = String(value || "").replace(/\D/g, "");
+
+  if (phone.startsWith("880")) return phone;
+  if (phone.startsWith("0")) return "88" + phone;
+  if (phone.length === 10) return "880" + phone;
+
+  return phone;
+}
+
+function whatsappLink(phone, message) {
+  const number = getWhatsAppPhone(phone);
+
+  if (!number) return "";
+
+  return "https://wa.me/" + number +
+    "?text=" + encodeURIComponent(message);
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.remove("active")
+  );
+
+  const page = $(id);
+  if (page) page.classList.add("active");
+
+  document.querySelectorAll(".nav button[data-page]").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === id)
+  );
+
+  $("sidebar")?.classList.remove("open");
+
+  if (id === "neworder" && !$("editId")?.value) {
+    resetForm();
+  }
+
+  renderAll();
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(b => {
+  b.addEventListener("click", () => showPage(b.dataset.page));
+});
+
+if ($("today")) {
+  $("today").textContent = new Date().toLocaleDateString("bn-BD", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+}
+
+/* নতুন অর্ডার সংরক্ষণ */
+
+$("orderForm")?.addEventListener("submit", e => {
+  e.preventDefault();
+
+  const old = orders.find(o =>
+    String(o.id) === $("editId").value
+  );
+
+  const o = {
+    id: old ? old.id : Date.now(),
+    name: $("name").value.trim(),
+    phone: $("phone").value.trim(),
+    category: $("category").value,
+    courier: $("courier").value,
+    price: Number($("price").value || 0),
+    cost: Number($("cost").value || 0),
+    shipping: Number($("shipping").value || 0),
+    paid: Number($("paid").value || 0),
+    payment: $("payment").value,
+    status: $("status").value,
+    address: $("address").value,
+    date: old ? old.date : new Date().toISOString()
+  };
+
+  if (old) {
+    orders = orders.map(x => x.id === old.id ? o : x);
+  } else {
+    orders.unshift(o);
+  }
+
+  save();
+  resetForm();
+  showPage("orders");
+
+  alert(old ? "অর্ডার আপডেট হয়েছে" : "নতুন অর্ডার সংরক্ষণ হয়েছে");
+});
+
+function resetForm() {
+  $("orderForm")?.reset();
+
+  if ($("editId")) $("editId").value = "";
+  if ($("formTitle")) $("formTitle").textContent = "নতুন অর্ডার যোগ করুন";
+
+  if ($("cost")) $("cost").value = 0;
+  if ($("shipping")) $("shipping").value = 0;
+  if ($("paid")) $("paid").value = 0;
+}
+
+function editOrder(id) {
+  const o = orders.find(x => String(x.id) === String(id));
+  if (!o) return;
+
+  $("editId").value = o.id;
+  $("formTitle").textContent = "অর্ডার এডিট করুন";
+
+  [
+    "name", "phone", "category", "courier",
+    "price", "cost", "shipping", "paid",
+    "payment", "status", "address"
+  ].forEach(k => {
+    if ($(k)) $(k).value = o[k] ?? "";
+  });
+
+  showPage("neworder");
+}
+
+function deleteOrder(id) {
+  if (confirm("এই অর্ডারটি মুছে ফেলতে চাও?")) {
+    orders = orders.filter(o => String(o.id) !== String(id));
+    save();
+  }
+}
+
+function badge(s) {
+  return `<span class="status ${
+    s === "Delivery Done" ? "done" :
+    s === "Returned" ? "return" : "pending"
+  }">${esc(s)}</span>`;
+}
+
+/* অর্ডার লিস্ট এবং WhatsApp */
+
+function renderOrders() {
+  const q = ($("orderSearch")?.value || "").toLowerCase();
+  const f = $("statusFilter")?.value || "";
+
+  const list = orders.filter(o =>
+    (
+      String(o.name || "").toLowerCase().includes(q) ||
+      String(o.phone || "").includes(q)
+    ) &&
+    (!f || o.status === f)
+  );
+
+  if (!$("orderRows")) return;
+
+  $("orderRows").innerHTML = list.length
+    ? list.map(o => {
+        const msg = `আসসালামু আলাইকুম ${o.name}। আপনার অর্ডারের বিবরণ:
+
 পণ্য: ${o.category}
 মোট টাকা: ${money(total(o))}
 জমা: ${money(o.paid)}
 বাকি: ${money(due(o))}
 স্ট্যাটাস: ${o.status}
-ধন্যবাদ।`;
 
-  return `<tr>
-   <td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td>
-   <td>${esc(o.category)}</td>
-   <td>${money(total(o))}</td>
-   <td>${money(o.paid)}</td>
-   <td>${money(due(o))}</td>
-   <td>${badge(o.status)}</td>
-   <td>
-    ${waPhone?`<a class="btn secondary" href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:"নম্বর নেই"}
-    <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button>
-    <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button>
-   </td>
-  </tr>`;
- }).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
-   }
-function renderCustomers(){
- const q=($("customerSearch")?.value||"").toLowerCase(),map={};
+ধন্যবাদ।
+Rubaiya Garments`;
 
- orders.forEach(o=>{
-  let k=o.phone||o.name;
-  if(!map[k])map[k]={...o,count:0,total:0,balance:0};
-  map[k].count++;
-  map[k].total+=total(o);
-  map[k].balance+=due(o);
- });
+        const waLink = whatsappLink(o.phone, msg);
 
- const arr=Object.values(map).filter(c=>
-  String(c.name||"").toLowerCase().includes(q)||
-  String(c.phone||"").includes(q)
- );
+        return `
+          <tr>
+            <td>
+              <b>${esc(o.name)}</b>
+              <br>
+              <small>${esc(o.phone)}</small>
+            </td>
 
- $("customerRows").innerHTML=arr.length?arr.map(c=>{
-  const phone=String(c.phone||"").replace(/\D/g,"");
-  const waPhone=phone.startsWith("880")?phone:phone.startsWith("0")?"88"+phone:phone;
-  const msg=`আসসালামু আলাইকুম ${c.name}। আপনার কাছে আমাদের মোট ${money(c.balance)} টাকা বাকি রয়েছে। অনুগ্রহ করে সুবিধামতো বকেয়া টাকা পরিশোধ করবেন। ধন্যবাদ।`;
+            <td>${esc(o.category)}</td>
+            <td>${money(total(o))}</td>
+            <td>${money(o.paid)}</td>
+            <td>${money(due(o))}</td>
+            <td>${badge(o.status)}</td>
 
-  return `<div class="customer-row">
-   <div>
-    <b>${esc(c.name)}</b>
-    <small>${esc(c.phone)} · ${c.count}টি অর্ডার</small>
-    <small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small>
-   </div>
-   <div style="text-align:right">
-    মোট ${money(c.total)}
-    <small>বাকি ${money(c.balance)}</small>
-    ${c.balance>0&&waPhone?`<a class="btn secondary" style="display:inline-block;margin-top:8px" href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">বাকি রিমাইন্ডার</a>`:""}
-    <a class="btn secondary" style="display:inline-block;margin-top:8px;background:#1684ff;color:white" href="https://m.me/rubaiyag" target="_blank" rel="noopener">Messenger</a>
-   </div>
-  </div>`;
- }).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`;
+            <td>
+              ${
+                waLink
+                  ? `<a class="btn secondary"
+                       href="${waLink}"
+                       target="_blank"
+                       rel="noopener">
+                       WhatsApp
+                     </a>`
+                  : "নম্বর নেই"
+              }
+
+              <button class="btn secondary"
+                onclick="editOrder('${String(o.id)}')">✎</button>
+
+              <button class="btn danger"
+                onclick="deleteOrder('${String(o.id)}')">×</button>
+            </td>
+          </tr>
+        `;
+      }).join("")
+    : `<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`;
 }
-let chartRange="week";
-document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");chartRange=b.dataset.range;drawChart();
-}));
-function drawChart(){
- const c=$("chart");if(!c)return;
- const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;
- const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
- c.width=w;c.height=h;
- const ctx=c.getContext("2d");ctx.clearRect(0,0,w,h);
- const now=new Date();let labels=[],values=[];
- if(chartRange==="week"){
-  for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);labels.push(d.toLocaleDateString("bn-BD",{weekday:"short"}));values.push(orders.filter(o=>new Date(o.date).toDateString()===d.toDateString()&&o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0))}
- }else if(chartRange==="month"){
-  for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString("bn-BD",{month:"short"}));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&o.status==="Delivery Done"}).reduce((s,o)=>s+Number(o.price||0),0))}
- }else{
-  for(let i=4;i>=0;i--){let y=now.getFullYear()-i;labels.push(String(y));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===y&&o.status==="Delivery Done"}).reduce((s,o)=>s+Number(o.price||0),0))}
- }
- const max=Math.max(...values,100),left=42*dpr,right=12*dpr,top=13*dpr,bottom=31*dpr,plotW=w-left-right,plotH=h-top-bottom;
- ctx.font=`${11*dpr}px 'Hind Siliguri',sans-serif`;ctx.textBaseline="middle";
- for(let i=0;i<4;i++){
-  const y=top+(plotH/3)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.strokeStyle="rgba(174,207,255,.12)";ctx.lineWidth=1*dpr;ctx.stroke();
-  const v=Math.round(max*(1-i/3));ctx.fillStyle="#c2d5f0";ctx.textAlign="right";ctx.fillText(v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":String(v),left-8*dpr,y);
- }
- const points=values.map((v,i)=>({x:left+(values.length===1?plotW/2:(plotW/(values.length-1))*i),y:top+plotH-(v/max)*plotH}));
- const gradient=ctx.createLinearGradient(0,top,0,top+plotH);gradient.addColorStop(0,"rgba(0,170,255,.45)");gradient.addColorStop(1,"rgba(0,130,255,.015)");
- ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
- if(points.length){ctx.lineTo(points[points.length-1].x,top+plotH);ctx.lineTo(points[0].x,top+plotH);ctx.closePath();ctx.fillStyle=gradient;ctx.fill()}
- if(points.length>1){
-  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#13aaff";ctx.lineWidth=3*dpr;ctx.shadowColor="#009dff";ctx.shadowBlur=12*dpr;ctx.stroke();ctx.shadowBlur=0;
- }
- points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4.5*dpr,0,Math.PI*2);ctx.fillStyle="#45caff";ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle="#d8f5ff";ctx.stroke()});
- ctx.textAlign="center";ctx.fillStyle="#d2e3ff";ctx.font=`${11*dpr}px 'Hind Siliguri',sans-serif`;
- points.forEach((p,i)=>ctx.fillText(labels[i],p.x,h-13*dpr));
+
+/* কাস্টমার হিসাব, WhatsApp এবং Messenger */
+
+function renderCustomers() {
+  const q = ($("customerSearch")?.value || "").toLowerCase();
+  const map = {};
+
+  orders.forEach(o => {
+    const k = o.phone || o.name;
+
+    if (!map[k]) {
+      map[k] = {
+        ...o,
+        count: 0,
+        total: 0,
+        balance: 0
+      };
+    }
+
+    map[k].count++;
+    map[k].total += total(o);
+    map[k].balance += due(o);
+
+    if (o.address) map[k].address = o.address;
+  });
+
+  const arr = Object.values(map).filter(c =>
+    String(c.name || "").toLowerCase().includes(q) ||
+    String(c.phone || "").includes(q)
+  );
+
+  if (!$("customerRows")) return;
+
+  $("customerRows").innerHTML = arr.length
+    ? arr.map(c => {
+        const msg = `আসসালামু আলাইকুম ${c.name}।
+
+আপনার কাছে আমাদের মোট ${money(c.balance)} টাকা বাকি রয়েছে।
+
+অনুগ্রহ করে সুবিধামতো বকেয়া টাকা পরিশোধ করবেন।
+
+ধন্যবাদ।
+Rubaiya Garments`;
+
+        const waLink = whatsappLink(c.phone, msg);
+
+        return `
+          <div class="customer-row">
+
+            <div>
+              <b>${esc(c.name)}</b>
+              <small>${esc(c.phone)} · ${c.count}টি অর্ডার</small>
+              <small>${esc(c.address || "ঠিকানা দেওয়া হয়নি")}</small>
+            </div>
+
+            <div style="text-align:right">
+              মোট ${money(c.total)}
+              <small>বাকি ${money(c.balance)}</small>
+
+              ${
+                c.balance > 0 && waLink
+                  ? `<a class="btn secondary"
+                       style="display:inline-block;margin-top:8px"
+                       href="${waLink}"
+                       target="_blank"
+                       rel="noopener">
+                       বাকি রিমাইন্ডার
+                     </a>`
+                  : ""
+              }
+
+              <a class="btn secondary"
+                 style="display:inline-block;margin-top:8px;background:#1684ff;color:white"
+                 href="${MESSENGER_URL}"
+                 target="_blank"
+                 rel="noopener">
+                 Messenger
+              </a>
+
+            </div>
+          </div>
+        `;
+      }).join("")
+    : `<div class="empty">কাস্টমার পাওয়া যায়নি</div>`;
 }
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function downloadJSON(){download("smart-business-backup.json",JSON.stringify(orders,null,2),"application/json")}
-function downloadCSV(){
- const cols=["name","phone","category","courier","price","cost","shipping","paid","payment","status","address","date"];
- const rows=[cols.join(","),...orders.map(o=>cols.map(k=>'"'+String(o[k]??"").replace(/"/g,'""')+'"').join(","))];
- download("smart-business-orders.csv","\uFEFF"+rows.join("\n"),"text/csv;charset=utf-8");
+
+/* চার্ট */
+
+let chartRange = "week";
+
+document.querySelectorAll(".chart-tabs button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".chart-tabs button").forEach(x =>
+      x.classList.remove("active")
+    );
+
+    b.classList.add("active");
+    chartRange = b.dataset.range;
+    drawChart();
+  });
+});
+
+function drawChart() {
+  const c = $("chart");
+  if (!c) return;
+
+  const rect = c.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(rect.width * dpr);
+  const h = Math.round(rect.height * dpr);
+
+  c.width = w;
+  c.height = h;
+
+  const ctx = c.getContext("2d");
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const now = new Date();
+  let labels = [];
+  let values = [];
+
+  if (chartRange === "week") {
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+
+      labels.push(
+        d.toLocaleDateString("bn-BD", { weekday: "short" })
+      );
+
+      values.push(
+        orders.filter(o =>
+          new Date(o.date).toDateString() === d.toDateString() &&
+          o.status === "Delivery Done"
+        ).reduce((s, o) => s + Number(o.price || 0), 0)
+      );
+    }
+
+  } else if (chartRange === "month") {
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+
+      labels.push(
+        d.toLocaleDateString("bn-BD", { month: "short" })
+      );
+
+      values.push(
+        orders.filter(o => {
+          const x = new Date(o.date);
+
+          return x.getFullYear() === d.getFullYear() &&
+            x.getMonth() === d.getMonth() &&
+            o.status === "Delivery Done";
+        }).reduce((s, o) => s + Number(o.price || 0), 0)
+      );
+    }
+
+  } else {
+    for (let i = 4; i >= 0; i--) {
+      const y = now.getFullYear() - i;
+      labels.push(String(y));
+
+      values.push(
+        orders.filter(o => {
+          const x = new Date(o.date);
+
+          return x.getFullYear() === y &&
+            o.status === "Delivery Done";
+        }).reduce((s, o) => s + Number(o.price || 0), 0)
+      );
+    }
+  }
+
+  const max = Math.max(...values, 100);
+  const left = 42 * dpr;
+  const right = 12 * dpr;
+  const top = 13 * dpr;
+  const bottom = 31 * dpr;
+
+  const plotW = w - left - right;
+  const plotH = h - top - bottom;
+
+  ctx.font = `${11 * dpr}px sans-serif`;
+  ctx.textBaseline = "middle";
+
+  for (let i = 0; i < 4; i++) {
+    const y = top + (plotH / 3) * i;
+
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(w - right, y);
+    ctx.strokeStyle = "rgba(174,207,255,.12)";
+    ctx.lineWidth = 1 * dpr;
+    ctx.stroke();
+
+    const v = Math.round(max * (1 - i / 3));
+
+    ctx.fillStyle = "#c2d5f0";
+    ctx.textAlign = "right";
+
+    ctx.fillText(
+      v >= 1000
+        ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "k"
+        : String(v),
+      left - 8 * dpr,
+      y
+    );
+  }
+
+  const points = values.map((v, i) => ({
+    x: left + (
+      values.length === 1
+        ? plotW / 2
+        : (plotW / (values.length - 1)) * i
+    ),
+    y: top + plotH - (v / max) * plotH
+  }));
+
+  const gradient = ctx.createLinearGradient(0, top, 0, top + plotH);
+  gradient.addColorStop(0, "rgba(0,170,255,.45)");
+  gradient.addColorStop(1, "rgba(0,130,255,.015)");
+
+  if (points.length) {
+    ctx.beginPath();
+
+    points.forEach((p, i) =>
+      i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)
+    );
+
+    ctx.lineTo(points[points.length - 1].x, top + plotH);
+    ctx.lineTo(points[0].x, top + plotH);
+    ctx.closePath();
+
+    ctx.fillStyle = gradient;
+    ctx.fill();
+  }
+
+  if (points.length > 1) {
+    ctx.beginPath();
+
+    points.forEach((p, i) =>
+      i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)
+    );
+
+    ctx.strokeStyle = "#13aaff";
+    ctx.lineWidth = 3 * dpr;
+    ctx.shadowColor = "#009dff";
+    ctx.shadowBlur = 12 * dpr;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  points.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = "#45caff";
+    ctx.fill();
+
+    ctx.lineWidth = 2 * dpr;
+    ctx.strokeStyle = "#d8f5ff";
+    ctx.stroke();
+  });
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#d2e3ff";
+  ctx.font = `${11 * dpr}px sans-serif`;
+
+  points.forEach((p, i) =>
+    ctx.fillText(labels[i], p.x, h - 13 * dpr)
+  );
 }
-function restoreJSON(){
- const f=$("restoreFile").files[0];if(!f)return alert("আগে JSON ফাইল নির্বাচন করুন");
- const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw Error();if(confirm("ব্যাকআপের অর্ডারগুলো বর্তমান হিসাবের সঙ্গে যোগ হবে। চালাব?")){const ids=new Set(orders.map(o=>String(o.id)));orders=[...d.filter(o=>!ids.has(String(o.id))),...orders];save();alert("ব্যাকআপ Restore হয়েছে")}}catch(e){alert("সঠিক JSON ব্যাকআপ ফাইল নয়")}};r.readAsText(f);
+
+/* ড্যাশবোর্ড আপডেট */
+
+function renderAll() {
+  renderOrders();
+  renderCustomers();
+  drawChart();
+
+  const done = orders.filter(o => o.status === "Delivery Done");
+  const returned = orders.filter(o => o.status === "Returned");
+
+  const sales = done.reduce(
+    (s, o) => s + Number(o.price || 0), 0
+  );
+
+  const profit = done.reduce(
+    (s, o) => s + Number(o.price || 0) - Number(o.cost || 0), 0
+  );
+
+  const totalDue = orders.reduce((s, o) => s + due(o), 0);
+
+  const set = (id, value) => {
+    if ($(id)) $(id).textContent = value;
+  };
+
+  set("sSales", money(sales));
+  set("sProfit", money(profit));
+  set("sDue", money(totalDue));
+  set("sDone", done.length + " টি");
+
+  set("rOrders", orders.length);
+  set("rDone", done.length);
+  set("rReturn", returned.length);
+  set("rSales", money(sales));
+  set("rProfit", money(profit));
+  set("rDue", money(totalDue));
+
+  const customers = new Set(orders.map(o => o.phone || o.name));
+  set("customerCount", customers.size + " জন");
+
+  const recent = $("recentRows");
+
+  if (recent) {
+    const latest = orders.slice(0, 6);
+
+    recent.innerHTML = latest.length
+      ? latest.map(o => `
+          <tr>
+            <td>${esc(o.name)}</td>
+            <td>${esc(o.category)}</td>
+            <td>${money(total(o))}</td>
+            <td>${badge(o.status)}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;
+  }
 }
-function clearAll(){if(confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। নিশ্চিত?")){orders=[];save();alert("সব অর্ডার মুছে ফেলা হয়েছে")}}
-let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,100)});
-if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
+
+/* Backup এবং Download */
+
+function download(name, data, type) {
+  const blob = new Blob([data], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = name;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadJSON() {
+  download(
+    "smart-business-backup.json",
+    JSON.stringify(orders, null, 2),
+    "application/json"
+  );
+}
+
+function downloadCSV() {
+  const cols = [
+    "name", "phone", "category", "courier",
+    "price", "cost", "shipping", "paid",
+    "payment", "status", "address", "date"
+  ];
+
+  const rows = [
+    cols.join(","),
+    ...orders.map(o =>
+      cols.map(k =>
+        '"' + String(o[k] ?? "").replace(/"/g, '""') + '"'
+      ).join(",")
+    )
+  ];
+
+  download(
+    "smart-business-orders.csv",
+    "\uFEFF" + rows.join("\n"),
+    "text/csv;charset=utf-8"
+  );
+}
+
+function restoreJSON() {
+  const f = $("restoreFile")?.files?.[0];
+
+  if (!f) {
+    alert("আগে JSON ফাইল নির্বাচন করুন");
+    return;
+  }
+
+  const r = new FileReader();
+
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+
+      if (!Array.isArray(d)) throw Error();
+
+      if (confirm("ব্যাকআপের অর্ডারগুলো বর্তমান হিসাবের সঙ্গে যোগ হবে। চালাব?")) {
+        const ids = new Set(orders.map(o => String(o.id)));
+
+        orders = [
+          ...d.filter(o => !ids.has(String(o.id))),
+          ...orders
+        ];
+
+        save();
+        alert("ব্যাকআপ Restore হয়েছে");
+      }
+
+    } catch (e) {
+      alert("সঠিক JSON ব্যাকআপ ফাইল নয়");
+    }
+  };
+
+  r.readAsText(f);
+}
+
+function clearAll() {
+  if (confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। নিশ্চিত?")) {
+    orders = [];
+    save();
+    alert("সব অর্ডার মুছে ফেলা হয়েছে");
+  }
+}
+
+/* মোবাইল ও স্ক্রিন Resize */
+
+let resizeTimer;
+
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(drawChart, 100);
+});
+
+if ("ResizeObserver" in window && $("chart")?.parentElement) {
+  new ResizeObserver(() => drawChart()).observe(
+    $("chart").parentElement
+  );
+}
+
+/* প্রথমবার চালু */
+
 renderAll();
 </script>
 </body>
