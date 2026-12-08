@@ -450,6 +450,27 @@ tbody tr:hover{background:#ffffff08}
     animation:none !important;
   }
 }
+ /* FIXED BUTTONS - INTERNAL MOTION ONLY */
+
+.stat,
+.stat:hover,
+.stat:active {
+  animation:none !important;
+  transform:none !important;
+  transition:box-shadow .3s ease !important;
+}
+
+.stat::before {
+  animation:neonPulse 4s ease-in-out infinite;
+}
+
+.stat::after {
+  animation:neonPulse 5s ease-in-out infinite;
+}
+
+.stat:hover {
+  box-shadow:0 0 25px rgba(0,145,255,.25);
+}
 </style>
 </head>
 <body>
