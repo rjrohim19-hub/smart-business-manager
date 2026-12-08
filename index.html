@@ -751,9 +751,38 @@ function renderOrders(){
    }
 function renderCustomers(){
  const q=($("customerSearch")?.value||"").toLowerCase(),map={};
- orders.forEach(o=>{let k=o.phone||o.name;if(!map[k])map[k]={...o,count:0,total:0,balance:0};map[k].count++;map[k].total+=total(o);map[k].balance+=due(o)});
- const arr=Object.values(map).filter(c=>String(c.name||"").toLowerCase().includes(q)||String(c.phone||"").includes(q));
- $("customerRows").innerHTML=arr.length?arr.map(c=>`<div class="customer-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${c.count}টি অর্ডার</small><small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small></div><div style="text-align:right">মোট ${money(c.total)}<small>বাকি ${money(c.balance)}</small></div></div>`).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`;
+
+ orders.forEach(o=>{
+  let k=o.phone||o.name;
+  if(!map[k])map[k]={...o,count:0,total:0,balance:0};
+  map[k].count++;
+  map[k].total+=total(o);
+  map[k].balance+=due(o);
+ });
+
+ const arr=Object.values(map).filter(c=>
+  String(c.name||"").toLowerCase().includes(q)||
+  String(c.phone||"").includes(q)
+ );
+
+ $("customerRows").innerHTML=arr.length?arr.map(c=>{
+  const phone=String(c.phone||"").replace(/\D/g,"");
+  const waPhone=phone.startsWith("880")?phone:phone.startsWith("0")?"88"+phone:phone;
+  const msg=`আসসালামু আলাইকুম ${c.name}। আপনার কাছে আমাদের মোট ${money(c.balance)} টাকা বাকি রয়েছে। অনুগ্রহ করে সুবিধামতো বকেয়া টাকা পরিশোধ করবেন। ধন্যবাদ।`;
+
+  return `<div class="customer-row">
+   <div>
+    <b>${esc(c.name)}</b>
+    <small>${esc(c.phone)} · ${c.count}টি অর্ডার</small>
+    <small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small>
+   </div>
+   <div style="text-align:right">
+    মোট ${money(c.total)}
+    <small>বাকি ${money(c.balance)}</small>
+    ${c.balance>0&&waPhone?`<a class="btn secondary" style="display:inline-block;margin-top:8px" href="https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">বাকি রিমাইন্ডার</a>`:""}
+   </div>
+  </div>`;
+ }).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`;
 }
 function renderAll(){
  const done=orders.filter(o=>o.status==="Delivery Done"),ret=orders.filter(o=>o.status==="Returned");
