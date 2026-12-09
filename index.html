@@ -503,12 +503,12 @@ let chartRange="week",lastSaved=new Date(),firebaseReady=false,auth=null,db=null
 
 // Firebase console থেকে Web App config নিয়ে নিচের মানগুলো বসাও। ফাঁকা থাকলে Local Mode চলবে।
 const FIREBASE_CONFIG={
- apiKey:"PASTE_YOUR_FIREBASE_API_KEY",
- authDomain:"PASTE_YOUR_PROJECT.firebaseapp.com",
- projectId:"PASTE_YOUR_PROJECT_ID",
- storageBucket:"PASTE_YOUR_PROJECT.appspot.com",
- messagingSenderId:"PASTE_YOUR_MESSAGING_SENDER_ID",
- appId:"PASTE_YOUR_FIREBASE_APP_ID"
+ apiKey:"AIzaSyCglE3DRfcTJEkOIHWcPmFsCA9DerbTWx8",
+ authDomain:"smart-business-manager-96f1e.firebaseapp.com",
+ projectId:"smart-business-manager-96f1e",
+ storageBucket:"smart-business-manager-96f1e.firebasestorage.app",
+ messagingSenderId:"136230659468",
+ appId:"1:136230659468:web:7f2b37a273d9a4b1a7e2a9"
 };
 function firebaseConfigReady(){return FIREBASE_CONFIG.apiKey.startsWith("AIza")&&FIREBASE_CONFIG.projectId!=="PASTE_YOUR_PROJECT_ID"&&FIREBASE_CONFIG.appId!=="PASTE_YOUR_FIREBASE_APP_ID"}
 function initFirebase(){
