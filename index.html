@@ -625,6 +625,34 @@ function collectPayment(id){
  save();alert("পেমেন্ট জমা হয়েছে।\nনতুন বাকি: "+money(due(o)));
 }
 function phoneForWhatsApp(phone){let n=String(phone||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="88"+n;else if(n.length===10)n="880"+n;return n}
+function copyOrderDetails(id){
+ const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
+ const val=(v)=>String(v??"").trim()||"উল্লেখ নেই";
+ const msg=`আসসালামু আলাইকুম ${val(o.name)}।
+
+আপনার অর্ডারের বিস্তারিত:
+
+📦 প্রোডাক্টের নাম: ${val(o.productName||o.category)}
+💰 পণ্যের দাম: ${money(o.price)} টাকা
+🚚 ডেলিভারি চার্জ: ${money(o.shipping)} টাকা
+📏 সাইজ: ${val(o.size)}
+🎨 রং: ${val(o.color)}
+📱 মোবাইল নম্বর: ${val(o.phone)}
+📍 সম্পূর্ণ ঠিকানা: ${val(o.address)}
+📝 অন্যান্য বিস্তারিত: ${val(o.details)}
+
+অর্ডারের মোট: ${money(total(o))} টাকা
+জমা: ${money(o.paid)} টাকা
+বাকি: ${money(due(o))} টাকা
+
+ধন্যবাদ,
+Rubaiya Garments`;
+ try{
+   if(navigator.clipboard&&window.isSecureContext){
+     navigator.clipboard.writeText(msg).then(()=>alert("সম্পূর্ণ অর্ডারের তথ্য কপি হয়েছে।")).catch(()=>prompt("কপি করার জন্য নিচের লেখাটি সিলেক্ট করুন:",msg));
+   }else{prompt("কপি করার জন্য নিচের লেখাটি সিলেক্ট করুন:",msg)}
+ }catch(e){prompt("কপি করার জন্য নিচের লেখাটি সিলেক্ট করুন:",msg)}
+}
 function sendWhatsApp(id){
  const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
  const val=(v)=>String(v??"").trim()||"উল্লেখ নেই";
@@ -655,7 +683,7 @@ async function sendMessenger(id){const o=orders.find(x=>String(x.id)===String(id
 function showPaymentHistory(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const ledger=paymentLedger(o);$("paymentModalTitle").textContent=o.name+" — পেমেন্টের ইতিহাস";$("paymentModalBody").innerHTML=`<p class="note">অর্ডার মোট: <b>${money(total(o))}</b> · মোট জমা: <b>${money(o.paid)}</b> · বাকি: <b>${money(due(o))}</b></p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>পদ্ধতি</th><th>বিবরণ</th></tr></thead><tbody>${ledger.map(p=>`<tr><td>${new Date(p.date||o.date).toLocaleString("bn-BD")}</td><td>${money(p.amount)}</td><td>${esc(p.method||"—")}</td><td>${esc(p.note||"—")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">কোনো পেমেন্টের তথ্য নেই</td></tr>'}</tbody></table></div>`;$("paymentModal").classList.add("show")}
 function closePaymentHistory(){$("paymentModal").classList.remove("show")}
 function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
-function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="sendWhatsApp('${String(o.id).replace(/'/g,"")}')">WhatsApp</button> <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
+function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="sendWhatsApp('${String(o.id).replace(/'/g,"")}')">WhatsApp</button> <button class="btn secondary" onclick="copyOrderDetails('${String(o.id).replace(/'/g,"")}')">📋 কপি</button> <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
 function customerMap(){const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});return Array.from(map.values()).sort((a,b)=>b.balance-a.balance)}
 function renderCustomers(){const q=($("customerSearch")?.value||"").toLowerCase();const all=customerMap(),arr=all.filter(c=>c.name.toLowerCase().includes(q)||String(c.phone).includes(q));$("customerTotalCount").textContent=all.length;$("customerTotalDue").textContent=money(all.reduce((s,c)=>s+c.balance,0));$("customerTotalPaid").textContent=money(all.reduce((s,c)=>s+c.paid,0));$("customerRows").innerHTML=arr.length?arr.map(c=>`<div class="customer-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${c.count}টি অর্ডার</small><small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small></div><div class="customer-money">মোট ${money(c.total)}<small>জমা ${money(c.paid)} · বাকি ${money(c.balance)}</small></div><div class="customer-actions"><button class="btn secondary" onclick="viewCustomer('${encodeURIComponent(c.key)}')">বিস্তারিত</button><button class="btn" onclick="newOrderForCustomer('${encodeURIComponent(c.key)}')">নতুন অর্ডার</button></div></div>`).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`}
 function customerReminderText(c){return `আসসালামু আলাইকুম ${c.name},\nRubaiya garments থেকে বলছি। আপনার অর্ডারগুলোর মোট বাকি আছে ${money(c.balance)}। অনুগ্রহ করে সুবিধামতো বকেয়া টাকাটি পরিশোধ করবেন। টাকা পরিশোধ করে জানালে হিসাব আপডেট করে দেব।\nধন্যবাদ।`}
