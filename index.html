@@ -460,7 +460,7 @@ body.printing-report{background:#fff!important}
     <h3 style="font-size:16px">Gemini Free সংযোগ</h3>
     <p class="note">Firebase Console-এ AI Logic চালু করার পর, App Check-এ reCAPTCHA Enterprise সেটআপ করলে নিচের Site Key বসান। এটি Public Site Key—Secret Key নয়।</p>
     <div class="field"><label for="aiRecaptchaKey">reCAPTCHA Enterprise Site Key (Public)</label><input id="aiRecaptchaKey" placeholder="reCAPTCHA Enterprise-এর Public Site Key"></div>
-    <div class="form-actions"><button class="btn secondary" type="button" onclick="saveAIAppCheckKey()">Site Key সংরক্ষণ</button><button class="btn secondary" id="aiRetryBtn" type="button" onclick="(function(){var s=document.getElementById('aiStatus');if(s)s.textContent='বাটনে চাপ দেওয়া হয়েছে—AI সংযোগ পরীক্ষা হচ্ছে…';if(typeof window.retryBusinessAI==='function'){window.retryBusinessAI()}else{if(s)s.textContent='AI JavaScript মডিউল লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।';alert('AI মডিউল লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।')}})()">AI পুনরায় সংযোগ</button></div>
+    <div class="form-actions"><button class="btn secondary" type="button" onclick="saveAIAppCheckKey()">Site Key সংরক্ষণ</button><button class="btn secondary" id="aiRetryBtn" type="button" onclick="retryBusinessAI()">AI পুনরায় সংযোগ</button></div>
     <small class="note">কোনো Gemini API Key এই HTML ফাইলে রাখা হয়নি।</small>
    </div>
   </div>
@@ -544,9 +544,9 @@ body.printing-report{background:#fff!important}
 </div>
 
 <!-- Firebase SDK: কনফিগারেশন বসানোর পর Authentication ও Firestore চালু হবে -->
-<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>// Smart Business Manager - enhanced build
 const KEY="sbm_glass_orders_v1";
 const $=id=>document.getElementById(id);
@@ -578,7 +578,7 @@ async function initFirebase(){
   const siteKey=localStorage.getItem("sbm_ai_recaptcha_site_key_v1")||"";
   if(siteKey){
    window.__sbmAppCheckPromise=(async()=>{
-    const sdk=await import("https://www.gstatic.com/firebasejs/13.3.0/firebase-app-check.js");
+    const sdk=await import("https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js");
     return sdk.initializeAppCheck(firebase.app(),{provider:new sdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});
    })();
    await window.__sbmAppCheckPromise;
@@ -658,10 +658,34 @@ let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);
 renderAll();initFirebase();
 </script>
 
+<script>
+// Always provide an immediate, visible response even if the ES module fails to load.
+window.retryBusinessAI = function () {
+  const status = document.getElementById("aiStatus");
+  const button = document.getElementById("aiRetryBtn");
+  if (status) { status.textContent = "বাটনে ক্লিক কাজ করছে। AI মডিউল পরীক্ষা করা হচ্ছে…"; status.style.color = "#ffd580"; }
+  if (button) { button.disabled = true; button.textContent = "পরীক্ষা হচ্ছে…"; }
+  if (typeof window.__sbmRetryAI === "function") {
+    Promise.resolve(window.__sbmRetryAI()).catch(function (e) {
+      if (status) status.textContent = "AI পুনরায় সংযোগে সমস্যা: " + String(e && e.message || e).slice(0, 180);
+    }).finally(function () {
+      if (button) { button.disabled = false; button.textContent = "AI পুনরায় সংযোগ"; }
+    });
+  } else {
+    if (status) status.textContent = "বাটনের ক্লিক কাজ করছে, কিন্তু Firebase AI মডিউল লোড হয়নি। ইন্টারনেট/SDK লোড সমস্যা আছে।";
+    if (button) { button.disabled = false; button.textContent = "AI পুনরায় সংযোগ"; }
+  }
+};
+window.addEventListener("error", function (event) {
+  const status = document.getElementById("aiStatus");
+  if (status && event && event.message) status.textContent = "JavaScript সমস্যা: " + String(event.message).slice(0, 180);
+});
+</script>
+
 <script type="module">
-import { getApp } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js";
-import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-ai.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.3.0/firebase-app-check.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
 
 let businessAIModel=null;
 let businessAIReady=false;
@@ -697,13 +721,9 @@ function localInsightText(){
 window.runLocalBusinessInsight=function(){const out=document.getElementById("localInsight");if(out)out.textContent=localInsightText()};
 window.aiAskSuggestion=function(text){const input=document.getElementById("aiPrompt");if(input){input.value=text;window.aiSendMessage()}};
 window.saveAIAppCheckKey=function(){const input=document.getElementById("aiRecaptchaKey");const key=(input?.value||"").trim();if(!key){alert("Firebase App Check-এর জন্য তৈরি reCAPTCHA Enterprise Public Site Key লিখুন।");return}localStorage.setItem(aiKeyName,key);alert("Site Key এই ব্রাউজারে সংরক্ষিত হয়েছে। পেজ রিলোড করে AI পুনরায় সংযোগ দিন।");location.reload()};
-window.retryBusinessAI=async function(){
- const btn=document.getElementById("aiRetryBtn");
- if(btn){btn.disabled=true;btn.textContent="সংযোগ হচ্ছে…"}
+window.__sbmRetryAI=async function(){
  setAIStatus("Firebase AI Logic ও App Check সংযোগ পরীক্ষা হচ্ছে…");
- try{await setupBusinessAI(true)}
- catch(e){console.error("AI retry failed:",e);setAIStatus("AI পুনরায় সংযোগ ব্যর্থ: "+String(e?.message||e).slice(0,220))}
- finally{if(btn){btn.disabled=false;btn.textContent="AI পুনরায় সংযোগ"}}
+ await setupBusinessAI(true);
 };
 async function setupBusinessAI(force=false){
  const input=document.getElementById("aiRecaptchaKey");if(input)input.value=localStorage.getItem(aiKeyName)||"";
@@ -715,7 +735,7 @@ async function setupBusinessAI(force=false){
   if(window.__sbmAppCheckPromise){await window.__sbmAppCheckPromise;}
   else{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});}
   const ai=getAI(app,{backend:new GoogleAIBackend()});
-  businessAIModel=getGenerativeModel(ai,{model:"gemini-3.8-flash",generationConfig:{temperature:0.65,topP:0.9,maxOutputTokens:700}});
+  businessAIModel=getGenerativeModel(ai,{model:"gemini-2.5-flash",generationConfig:{temperature:0.65,topP:0.9,maxOutputTokens:700}});
   businessAIReady=true;
   setAIStatus("Gemini SDK লোড হয়েছে। AI Logic ও App Check সেটআপ সম্পন্ন থাকলে প্রশ্নের উত্তর দেবে।",false);
  }catch(e){
@@ -746,4 +766,4 @@ window.aiSendMessage=async function(){
 setupBusinessAI();
 </script>
 </body>
-                                                                                                                                                                                                           </html>
+ </html>
