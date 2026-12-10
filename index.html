@@ -291,22 +291,6 @@ body.printing-report{background:#fff!important}
  .report-box{padding:13px}
  .report-box h2{font-size:20px}
 }
-
-/* AI assistant */
-.ai-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:16px;align-items:start}
-.ai-chat{min-height:430px;display:flex;flex-direction:column;gap:12px}
-.ai-messages{display:flex;flex-direction:column;gap:10px;min-height:250px;max-height:480px;overflow:auto;padding:4px 2px}
-.ai-msg{max-width:92%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:'Hind Siliguri',sans-serif;font-size:14px;line-height:1.75}
-.ai-msg.bot{align-self:flex-start;background:linear-gradient(145deg,rgba(20,112,190,.25),rgba(27,44,70,.8));border:1px solid #36aaff44}
-.ai-msg.user{align-self:flex-end;background:linear-gradient(120deg,#087fff,#354fcb);border:1px solid #5dbaff66}
-.ai-input-row{display:flex;gap:9px;align-items:end}
-.ai-input-row textarea{flex:1;min-height:58px;max-height:130px;resize:vertical;padding:12px;border-radius:14px;border:1px solid rgba(135,185,255,.25);background:rgba(16,21,29,.92);color:#fff}
-.ai-suggestions{display:flex;gap:8px;flex-wrap:wrap}
-.ai-suggestions button{border:1px solid #168fff66;border-radius:22px;padding:8px 11px;background:#0d315d;color:#dceeff;font-family:'Hind Siliguri',sans-serif;font-size:12px}
-.ai-status{padding:10px 12px;border-radius:12px;background:#0c2d4a;border:1px solid #2a8fc966;color:#bfeaff;font-size:13px}
-@media(max-width:900px){.ai-layout{grid-template-columns:1fr}}
-@media(max-width:560px){.ai-chat{min-height:360px}.ai-messages{max-height:390px}.ai-msg{max-width:98%}.ai-input-row .btn{padding:10px 12px}}
-
 </style>
 </head>
 <body>
@@ -321,7 +305,6 @@ body.printing-report{background:#fff!important}
   <button data-page="neworder"><span class="ico">＋</span>নতুন অর্ডার</button>
   <button data-page="orders"><span class="ico">▣</span>অর্ডার লিস্ট</button>
   <button data-page="customers"><span class="ico">♟</span>কাস্টমার হিসাব</button>
-  <button data-page="aiassistant"><span class="ico">🤖</span>AI Assistant</button>
   <button data-page="reports"><span class="ico">▥</span>রিপোর্ট</button>
   <button data-page="backup"><span class="ico">⇩</span>ডাউনলোড & ব্যাকআপ</button>
   <button data-page="settings"><span class="ico">⚙</span>সেটিংস</button>
@@ -363,7 +346,7 @@ body.printing-report{background:#fff!important}
     <button class="quick-button" onclick="showPage('neworder')"><span class="qicon">＋</span><span>নতুন অর্ডার</span></button>
     <button class="quick-button" onclick="showPage('customers')"><span class="qicon">♟</span><span>কাস্টমার</span></button>
     <button class="quick-button" onclick="showPage('reports')"><span class="qicon">▥</span><span>রিপোর্ট দেখুন</span></button>
-    <button class="quick-button" onclick="showPage('backup')"><span class="qicon">⇩</span><span>রিপোর্ট ডাউনলোড</span></button><button class="quick-button" onclick="showPage('aiassistant')"><span class="qicon">🤖</span><span>AI Assistant</span></button>
+    <button class="quick-button" onclick="showPage('backup')"><span class="qicon">⇩</span><span>রিপোর্ট ডাউনলোড</span></button>
    </div>
   </div>
  </div>
@@ -431,42 +414,6 @@ body.printing-report{background:#fff!important}
  </div>
 </section>
 
-
-<section class="page" id="aiassistant">
- <div class="glass panel">
-  <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🤖</span><h3>AI Business Assistant</h3></div><span class="status done">Free Tier</span></div>
-  <p class="note">বাংলায় ব্যবসার হিসাব বুঝুন, বিক্রির পরামর্শ নিন, Facebook বিজ্ঞাপনের লেখা ও কাস্টমার রিমাইন্ডার তৈরি করুন। AI-কে অর্ডার বা পেমেন্ট পরিবর্তনের অনুমতি দেওয়া হয়নি।</p>
-  <div class="ai-layout">
-   <div class="glass panel ai-chat">
-    <div id="aiStatus" class="ai-status">AI সংযোগ প্রস্তুত হচ্ছে…</div>
-    <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-msg bot">আসসালামু আলাইকুম! আমি আপনার Smart Business Assistant।
-
-আপনার ব্যবসার মোট হিসাবের সারাংশ দিয়ে প্রশ্ন করতে পারেন। ব্যক্তিগত ফোন নম্বর বা ঠিকানা AI-তে পাঠানো হবে না।</div></div>
-    <div class="ai-suggestions">
-     <button type="button" onclick="aiAskSuggestion('আমার ব্যবসার বর্তমান অবস্থা বিশ্লেষণ করো')">📊 ব্যবসার অবস্থা</button>
-     <button type="button" onclick="aiAskSuggestion('এই মাসের বিক্রি ও লাভ বিশ্লেষণ করো')">💰 মাসের লাভ</button>
-     <button type="button" onclick="aiAskSuggestion('জ্যাকেট বিক্রির জন্য আকর্ষণীয় Facebook বিজ্ঞাপন লিখে দাও')">📣 বিজ্ঞাপন লিখুন</button>
-     <button type="button" onclick="aiAskSuggestion('কাস্টমারের বাকি টাকা চাওয়ার ভদ্র মেসেজ লিখে দাও')">💬 বাকি চাওয়ার মেসেজ</button>
-    </div>
-    <div class="ai-input-row"><textarea id="aiPrompt" placeholder="আপনার প্রশ্ন লিখুন…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSendMessage()}"></textarea><button class="btn" id="aiSendBtn" type="button" onclick="aiSendMessage()">পাঠান ➤</button></div>
-    <small class="note">Enter = পাঠান · Shift + Enter = নতুন লাইন</small>
-   </div>
-   <div class="glass panel">
-    <div class="panel-title"><h3>⚡ দ্রুত ব্যবসা বিশ্লেষণ</h3></div>
-    <p class="note">এটি সম্পূর্ণ লোকাল হিসাব। Gemini সংযোগ বা ইন্টারনেট ছাড়াও কাজ করবে।</p>
-    <button class="btn" style="width:100%" type="button" onclick="runLocalBusinessInsight()">📈 এখনই হিসাব বিশ্লেষণ</button>
-    <div id="localInsight" class="note" style="margin-top:14px">বিশ্লেষণ চালু করলে এখানে আপনার অর্ডার, বিক্রি, লাভ ও বাকি টাকার সারাংশ দেখাবে।</div>
-    <div style="height:1px;background:var(--line);margin:20px 0"></div>
-    <h3 style="font-size:16px">Gemini Free সংযোগ</h3>
-    <p class="note">Firebase Console-এ AI Logic চালু করার পর, App Check-এ reCAPTCHA Enterprise সেটআপ করলে নিচের Site Key বসান। এটি Public Site Key—Secret Key নয়।</p>
-    <div class="field"><label for="aiRecaptchaKey">reCAPTCHA Enterprise Site Key (Public)</label><input id="aiRecaptchaKey" placeholder="reCAPTCHA Enterprise-এর Public Site Key"></div>
-    <div class="form-actions"><button class="btn secondary" type="button" onclick="saveAIAppCheckKey()">Site Key সংরক্ষণ</button><button class="btn secondary" type="button" onclick="retryBusinessAI()">AI পুনরায় সংযোগ</button></div>
-    <small class="note">কোনো Gemini API Key এই HTML ফাইলে রাখা হয়নি।</small>
-   </div>
-  </div>
- </div>
-</section>
-
 <section class="page" id="reports">
  <div class="glass panel">
   <div class="panel-title"><h3>রিপোর্ট ও ব্যবসার সারসংক্ষেপ</h3><small>সময় অনুযায়ী বিস্তারিত হিসাব</small></div>
@@ -514,7 +461,6 @@ body.printing-report{background:#fff!important}
    <div class="report-box"><small>মোট অর্ডার</small><h2 id="settingsOrderCount">0</h2></div>
    <div class="report-box"><small>শেষ লোকাল সেভ</small><h2 id="lastSavedLabel">এইমাত্র</h2></div>
   </div>
-  <div class="report-box" style="margin-top:14px"><small>Firebase Admin UID (Store Order Rules-এর জন্য)</small><p id="adminUidValue" style="word-break:break-all;margin:8px 0;color:#fff">লগইন করলে এখানে দেখা যাবে</p><button class="btn secondary" type="button" onclick="copyAdminUid()">UID কপি করুন</button></div>
   <p class="note" style="margin-top:18px">Local Mode-এ তথ্য এই ব্রাউজারের Local Storage-এ থাকে; এটি একা প্রকৃত লগইন বা ক্লাউড নিরাপত্তা দেয় না। Firebase Authentication চালু করলে ইমেইল-পাসওয়ার্ড লগইন এবং ব্যক্তিগত Firestore ডেটা সিঙ্ক হবে। Firebase কনফিগারেশন ও Security Rules ঠিকভাবে বসানো আবশ্যক।</p>
   <div class="form-actions"><button class="btn secondary" onclick="downloadJSON()">আগে ব্যাকআপ নিন</button><button class="btn danger" onclick="clearAll()">সব অর্ডার মুছে ফেলুন</button></div>
  </div>
@@ -545,9 +491,9 @@ body.printing-report{background:#fff!important}
 </div>
 
 <!-- Firebase SDK: কনফিগারেশন বসানোর পর Authentication ও Firestore চালু হবে -->
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>// Smart Business Manager - enhanced build
 const KEY="sbm_glass_orders_v1";
 const $=id=>document.getElementById(id);
@@ -576,20 +522,19 @@ function initFirebase(){
  try{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();firebaseReady=true;
   auth.onAuthStateChanged(async user=>{
    currentUser=user||null;
-   if(user){$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent=user.email||"Account";const uidEl=$("adminUidValue");if(uidEl)uidEl.textContent=user.uid;setCloudStatus("Cloud Connected",true);await loadCloudOrders();}
+   if(user){$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent=user.email||"Account";setCloudStatus("Cloud Connected",true);await loadCloudOrders();}
    else{$("authGate").hidden=false;$ ("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
  }catch(e){console.error(e);setCloudStatus("Firebase setup error",false);}
 }
 function setCloudStatus(label,connected){const el=$("cloudStatus");if(el)el.textContent=(connected?"● ":"○ ")+label;const sm=$("storageModeLabel");if(sm)sm.textContent=connected?"Cloud":"Local"}
-function copyAdminUid(){const uid=currentUser?.uid||"";if(!uid){alert("আগে Smart Business Manager-এ লগইন করুন।");return}if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(uid).then(()=>alert("Admin UID কপি হয়েছে।")).catch(()=>prompt("Admin UID কপি করুন:",uid))}else prompt("Admin UID কপি করুন:",uid)}
 function authMessage(message,isError=false){const el=$("authMessage");if(el){el.textContent=message;el.style.color=isError?"#ff9cac":"#7af0c6"}}
 async function loginApp(){if(!auth)return authMessage("Firebase কনফিগারেশন বসানো হয়নি।",true);try{await auth.signInWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value);authMessage("লগইন সফল")}catch(e){authMessage(firebaseError(e),true)}}
 async function registerApp(){if(!auth)return authMessage("আগে Firebase কনফিগারেশন বসাতে হবে।",true);try{await auth.createUserWithEmailAndPassword($("authEmail").value.trim(),$("authPassword").value);authMessage("অ্যাকাউন্ট তৈরি হয়েছে")}catch(e){authMessage(firebaseError(e),true)}}
 async function resetAuthPassword(){if(!auth)return authMessage("Firebase কনফিগারেশন বসানো হয়নি।",true);const email=$("authEmail").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।",true);try{await auth.sendPasswordResetEmail(email);authMessage("পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে")}catch(e){authMessage(firebaseError(e),true)}}
 function firebaseError(e){const map={"auth/invalid-email":"ইমেইল সঠিক নয়","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়","auth/email-already-in-use":"এই ইমেইলে অ্যাকাউন্ট আছে","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, পরে চেষ্টা করুন"};return map[e.code]||e.message||"কাজটি সম্পন্ন হয়নি"}
 async function logoutApp(){if(!firebaseReady||!auth){alert("Local Mode-এ লগইন চালু নেই। Firebase কনফিগারেশন প্রয়োজন।");return}if(confirm("লগআউট করতে চান?")){try{await auth.signOut()}catch(e){alert(firebaseError(e))}}}
-async function loadCloudOrders(){if(!db||!currentUser)return;try{const snap=await db.collection("users").doc(currentUser.uid).collection("orders").get();const cloud=snap.docs.map(d=>d.data());const incomingSnap=await db.collection("storeOrders").get();const incoming=incomingSnap.docs.map(d=>({...d.data(),id:d.data().id||d.id})).filter(o=>o.source==="rubaiya-store");const map=new Map(orders.map(o=>[String(o.id),o]));cloud.forEach(o=>map.set(String(o.id),o));let imported=0;incoming.forEach(o=>{if(!map.has(String(o.id))){map.set(String(o.id),{id:o.id,name:o.name,phone:o.phone,category:o.category||"জ্যাকেট",courier:o.courier||"Steadfast",price:Number(o.price||0),cost:0,shipping:Number(o.shipping||0),courierCost:0,returnCost:0,paid:0,payment:"Cash on Delivery",status:"Pending",address:o.address||"",date:o.date||new Date().toISOString(),payments:[],storeOrder:true});imported++}});orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));localStorage.setItem(KEY,JSON.stringify(orders));renderAll();await syncCloudOrders();setCloudStatus(imported?`Cloud Synced · ${imported} নতুন Store Order`:"Cloud Synced",true)}catch(e){console.error(e);setCloudStatus("Cloud sync error",false);alert("Cloud ডেটা পড়া যায়নি। Firestore Rules পরীক্ষা করুন। storeOrders পড়ার অনুমতি আছে কি না দেখুন।")}}
+async function loadCloudOrders(){if(!db||!currentUser)return;try{const snap=await db.collection("users").doc(currentUser.uid).collection("orders").get();const cloud=snap.docs.map(d=>d.data());const map=new Map(orders.map(o=>[String(o.id),o]));cloud.forEach(o=>map.set(String(o.id),o));orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));localStorage.setItem(KEY,JSON.stringify(orders));renderAll();await syncCloudOrders();setCloudStatus("Cloud Synced",true)}catch(e){console.error(e);setCloudStatus("Cloud sync error",false);alert("Cloud ডেটা পড়া যায়নি। Firestore Rules পরীক্ষা করুন।")}}
 async function syncCloudOrders(){if(!db||!currentUser||cloudBusy)return;cloudBusy=true;try{const ref=db.collection("users").doc(currentUser.uid).collection("orders");const snap=await ref.get();const ids=new Set(orders.map(o=>String(o.id)));const ops=[];snap.docs.forEach(d=>{if(!ids.has(d.id))ops.push({type:"delete",ref:d.ref})});orders.forEach(o=>ops.push({type:"set",ref:ref.doc(String(o.id)),data:o}));for(let i=0;i<ops.length;i+=400){const batch=db.batch();ops.slice(i,i+400).forEach(op=>op.type==="delete"?batch.delete(op.ref):batch.set(op.ref,op.data));await batch.commit()}setCloudStatus("Cloud Synced",true)}catch(e){console.error(e);setCloudStatus("Cloud sync error",false)}finally{cloudBusy=false}}
 function save(){localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new Date();renderAll();if(currentUser)syncCloudOrders()}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("sidebar").classList.remove("open");if(id==="neworder"&&!$("editId").value)resetForm();renderAll()}
@@ -618,15 +563,10 @@ async function sendMessenger(id){const o=orders.find(x=>String(x.id)===String(id
 function showPaymentHistory(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const ledger=paymentLedger(o);$("paymentModalTitle").textContent=o.name+" — পেমেন্টের ইতিহাস";$("paymentModalBody").innerHTML=`<p class="note">অর্ডার মোট: <b>${money(total(o))}</b> · মোট জমা: <b>${money(o.paid)}</b> · বাকি: <b>${money(due(o))}</b></p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>পদ্ধতি</th><th>বিবরণ</th></tr></thead><tbody>${ledger.map(p=>`<tr><td>${new Date(p.date||o.date).toLocaleString("bn-BD")}</td><td>${money(p.amount)}</td><td>${esc(p.method||"—")}</td><td>${esc(p.note||"—")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">কোনো পেমেন্টের তথ্য নেই</td></tr>'}</tbody></table></div>`;$("paymentModal").classList.add("show")}
 function closePaymentHistory(){$("paymentModal").classList.remove("show")}
 function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
-function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
+function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn" onclick="collectPayment('${String(o.id).replace(/'/g,"")}')">৳ টাকা জমা</button> <button class="btn secondary" onclick="sendWhatsApp('${String(o.id).replace(/'/g,"")}')">WhatsApp</button> <button class="btn secondary" onclick="sendMessenger('${String(o.id).replace(/'/g,"")}')">Messenger</button> <button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">ইতিহাস</button> <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
 function customerMap(){const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});return Array.from(map.values()).sort((a,b)=>b.balance-a.balance)}
 function renderCustomers(){const q=($("customerSearch")?.value||"").toLowerCase();const all=customerMap(),arr=all.filter(c=>c.name.toLowerCase().includes(q)||String(c.phone).includes(q));$("customerTotalCount").textContent=all.length;$("customerTotalDue").textContent=money(all.reduce((s,c)=>s+c.balance,0));$("customerTotalPaid").textContent=money(all.reduce((s,c)=>s+c.paid,0));$("customerRows").innerHTML=arr.length?arr.map(c=>`<div class="customer-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${c.count}টি অর্ডার</small><small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small></div><div class="customer-money">মোট ${money(c.total)}<small>জমা ${money(c.paid)} · বাকি ${money(c.balance)}</small></div><div class="customer-actions"><button class="btn secondary" onclick="viewCustomer('${encodeURIComponent(c.key)}')">বিস্তারিত</button><button class="btn" onclick="newOrderForCustomer('${encodeURIComponent(c.key)}')">নতুন অর্ডার</button></div></div>`).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`}
-function customerReminderText(c){return `আসসালামু আলাইকুম ${c.name},\nRubaiya garments থেকে বলছি। আপনার অর্ডারগুলোর মোট বাকি আছে ${money(c.balance)}। অনুগ্রহ করে সুবিধামতো বকেয়া টাকাটি পরিশোধ করবেন। টাকা পরিশোধ করে জানালে হিসাব আপডেট করে দেব।\nধন্যবাদ।`}
-function sendCustomerWhatsApp(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;if(c.balance<=0){alert("এই কাস্টমারের কোনো বাকি নেই।");return}const phone=phoneForWhatsApp(c.phone);if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(customerReminderText(c)),"_blank")}
-async function sendCustomerMessenger(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;if(c.balance<=0){alert("এই কাস্টমারের কোনো বাকি নেই।");return}const msg=customerReminderText(c);try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(msg)}else{prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}}catch(e){prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}window.open("https://m.me/rubaiyag","_blank");alert("বাকি টাকার মেসেজ কপি করা হয়েছে। Messenger-এ কাস্টমারের চ্যাট খুলে Paste করে পাঠান।")}
-function collectCustomerPayment(id,encoded){collectPayment(id);viewCustomer(encoded)}
-function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;document.getElementById("customerModalTitle").textContent=c.name+" — কাস্টমার হিসাব";document.getElementById("customerModalBody").innerHTML=`<p class="note">ফোন: ${esc(c.phone)}<br>ঠিকানা: ${esc(c.address||"দেওয়া হয়নি")}</p><div class="modal-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট জমা</small><h2>${money(c.paid)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="customer-actions" style="margin:12px 0 18px"><button class="btn" onclick="sendCustomerWhatsApp('${encodeURIComponent(c.key)}')" ${c.balance<=0?'disabled':''}>WhatsApp-এ বাকি চাইুন</button><button class="btn secondary" onclick="sendCustomerMessenger('${encodeURIComponent(c.key)}')" ${c.balance<=0?'disabled':''}>Messenger-এ বাকি চাইুন</button></div><p class="note">নির্দিষ্ট অর্ডারের টাকা জমা নিতে সেই অর্ডারের পাশে “টাকা জমা” চাপুন।</p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস / কাজ</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${new Date(o.date).toLocaleDateString("bn-BD")}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}<div class="customer-actions"><button class="btn" onclick="collectCustomerPayment('${String(o.id).replace(/'/g,"")}', '${encodeURIComponent(c.key)}')" ${due(o)<=0?'disabled':''}>৳ টাকা জমা</button><button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট ইতিহাস</button></div></td></tr>`).join("")}</tbody></table></div>`;document.getElementById("customerModal").classList.add("show")}
-
+function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;$("customerModalTitle").textContent=c.name+" — কাস্টমার হিসাব";$("customerModalBody").innerHTML=`<p class="note">ফোন: ${esc(c.phone)}<br>ঠিকানা: ${esc(c.address||"দেওয়া হয়নি")}</p><div class="modal-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট জমা</small><h2>${money(c.paid)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${new Date(o.date).toLocaleDateString("bn-BD")}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)} <button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট</button></td></tr>`).join("")}</tbody></table></div>`;$("customerModal").classList.add("show")}
 function closeCustomerModal(){$("customerModal").classList.remove("show")}
 function newOrderForCustomer(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;showPage("neworder");$("name").value=c.name;$("phone").value=c.phone;$("address").value=c.address}
 function renderAll(){const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport()}
@@ -648,79 +588,5 @@ function clearAll(){if(confirm("সতর্কতা: সব অর্ডার
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,120)});if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
 renderAll();initFirebase();
 </script>
-
-<script type="module">
-import { getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
-
-let businessAIModel=null;
-let businessAIReady=false;
-let aiBusy=false;
-const aiChatHistory=[];
-const aiKeyName="sbm_ai_recaptcha_site_key_v1";
-const aiStatusEl=()=>document.getElementById("aiStatus");
-function setAIStatus(message,ok=false){const el=aiStatusEl();if(el){el.textContent=message;el.style.color=ok?"#8dffd6":"#bfeaff"}}
-function appendAIMessage(text,role="bot"){
- const host=document.getElementById("aiMessages");if(!host)return;
- const div=document.createElement("div");div.className="ai-msg "+(role==="user"?"user":"bot");div.textContent=text;host.appendChild(div);host.scrollTop=host.scrollHeight;
-}
-function businessSnapshot(){
- const all=Array.isArray(orders)?orders:[];
- const delivered=all.filter(o=>o.status==="Delivery Done");
- const returned=all.filter(o=>o.status==="Returned");
- const pending=all.filter(o=>o.status==="Pending");
- const sales=delivered.reduce((s,o)=>s+Number(o.price||0),0);
- const profit=all.reduce((s,o)=>s+orderProfit(o),0);
- const dueTotal=all.reduce((s,o)=>s+due(o),0);
- const paid=all.reduce((s,o)=>s+Number(o.paid||0),0);
- const byCategory={};all.forEach(o=>{const k=String(o.category||"অন্যান্য");byCategory[k]=(byCategory[k]||0)+1});
- const now=new Date();const monthOrders=all.filter(o=>{const d=new Date(o.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
- return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal,totalPaid:paid,monthOrders:monthOrders.length,monthSales:monthOrders.filter(o=>o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0),monthProfit:monthOrders.reduce((s,o)=>s+orderProfit(o),0),categories:byCategory};
-}
-function localInsightText(){
- const x=businessSnapshot();
- if(!x.totalOrders)return "এখনো কোনো অর্ডার সংরক্ষিত নেই। প্রথমে নতুন অর্ডার যোগ করুন, তারপর ব্যবসার বিশ্লেষণ দেখা যাবে।";
- const rate=x.totalOrders?Math.round(x.delivered/x.totalOrders*100):0;
- const top=Object.entries(x.categories).sort((a,b)=>b[1]-a[1])[0];
- return `📊 ব্যবসার সারাংশ\n\nমোট অর্ডার: ${x.totalOrders}টি\nডেলিভারি সম্পন্ন: ${x.delivered}টি (${rate}%)\nপেন্ডিং: ${x.pending}টি\nরিটার্ন: ${x.returned}টি\nমোট বিক্রি (ডেলিভারি সম্পন্ন): ${money(x.totalSales)}\nআনুমানিক লাভ: ${money(x.totalProfit)}\nকাস্টমারের মোট বাকি: ${money(x.totalDue)}\nমোট জমা: ${money(x.totalPaid)}\n\nএই মাসে: ${x.monthOrders}টি অর্ডার · বিক্রি ${money(x.monthSales)} · লাভ ${money(x.monthProfit)}\nসবচেয়ে বেশি অর্ডারের ক্যাটাগরি: ${top?top[0]+" ("+top[1]+"টি)":"তথ্য নেই"}\n\nপরামর্শ: পেন্ডিং অর্ডারগুলো নিয়মিত ফলোআপ করুন এবং বকেয়া টাকা কাস্টমার হিসাব থেকে মিলিয়ে নিন। লাভের অঙ্কটি অ্যাপের বর্তমান orderProfit নিয়ম অনুযায়ী।`;
-}
-window.runLocalBusinessInsight=function(){const out=document.getElementById("localInsight");if(out)out.textContent=localInsightText()};
-window.aiAskSuggestion=function(text){const input=document.getElementById("aiPrompt");if(input){input.value=text;window.aiSendMessage()}};
-window.saveAIAppCheckKey=function(){const input=document.getElementById("aiRecaptchaKey");const key=(input?.value||"").trim();if(!key){alert("Firebase App Check-এর জন্য তৈরি reCAPTCHA Enterprise Public Site Key লিখুন।");return}localStorage.setItem(aiKeyName,key);alert("Site Key এই ব্রাউজারে সংরক্ষিত হয়েছে। পেজ রিলোড করে AI পুনরায় সংযোগ দিন।");location.reload()};
-window.retryBusinessAI=async function(){await setupBusinessAI(true)};
-async function setupBusinessAI(force=false){
- const input=document.getElementById("aiRecaptchaKey");if(input)input.value=localStorage.getItem(aiKeyName)||"";
- if(businessAIReady&&!force){setAIStatus("Gemini Free সংযোগ প্রস্তুত। প্রশ্ন করতে পারেন।",true);return}
- try{
-  const app=getApp();
-  const siteKey=localStorage.getItem(aiKeyName)||"";
-  if(siteKey){try{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true})}catch(e){if(!String(e?.message||e).toLowerCase().includes("already"))console.warn("App Check:",e)}}
-  const ai=getAI(app,{backend:new GoogleAIBackend()});
-  businessAIModel=getGenerativeModel(ai,{model:"gemini-2.5-flash",generationConfig:{temperature:0.65,topP:0.9,maxOutputTokens:700}});
-  businessAIReady=true;
-  setAIStatus("Gemini SDK লোড হয়েছে। AI Logic ও App Check সেটআপ সম্পন্ন থাকলে প্রশ্নের উত্তর দেবে।",false);
- }catch(e){businessAIReady=false;console.warn("Business AI setup:",e);setAIStatus("Firebase AI Logic এখনো প্রস্তুত নয়। Firebase Console-এ AI Logic চালু করুন। লোকাল হিসাব বিশ্লেষণ নিচে কাজ করবে।")}
-}
-window.aiSendMessage=async function(){
- const input=document.getElementById("aiPrompt"),btn=document.getElementById("aiSendBtn");
- const question=(input?.value||"").trim();if(!question||aiBusy)return;
- if(question.length>1200){alert("প্রশ্নটি ১২০০ অক্ষরের মধ্যে রাখুন।");return}
- appendAIMessage(question,"user");input.value="";aiBusy=true;if(btn)btn.disabled=true;
- if(!businessAIReady){appendAIMessage("Gemini AI এখনো Firebase-এ চালু করা হয়নি। আপাতত ‘এখনই হিসাব বিশ্লেষণ’ বোতামটি ইন্টারনেট ছাড়াই ব্যবহার করতে পারবেন। Gemini চালু করতে Firebase Console → AI Services → AI Logic থেকে Get started করুন; Gemini Developer API (free tier) নির্বাচন করুন।");aiBusy=false;if(btn)btn.disabled=false;return}
- try{
-  const snapshot=businessSnapshot();
-  const context=`ব্যবসার সারাংশ (শুধু সামগ্রিক তথ্য; কোনো কাস্টমারের নাম, ফোন বা ঠিকানা নেই): ${JSON.stringify(snapshot)}. ব্যবসার নাম Rubaiya garments; প্রধান পণ্য পোশাক ও জ্যাকেট। মুদ্রা বাংলাদেশি টাকা (BDT)।`;
-  const prior=aiChatHistory.slice(-6).map(m=>(m.role==="user"?"ব্যবহারকারী: ":"সহকারী: ")+m.text).join("\n");
-  const prompt=`তুমি Smart Business Manager-এর বাংলা ব্যবসায়িক সহকারী। সহজ, পরিষ্কার বাংলায় উত্তর দাও। হিসাব সংক্রান্ত প্রশ্নে নিচের দেওয়া তথ্য ছাড়া কোনো সংখ্যা বানাবে না। তথ্য যথেষ্ট না হলে তা স্পষ্ট বলবে। বিনিয়োগ/ঋণ/আইনি/কর বিষয়ে চূড়ান্ত পেশাদার পরামর্শ দেবে না। কোনো অর্ডার, পেমেন্ট বা ডেটা পরিবর্তন করার দাবি করবে না।\n${context}\nআগের কথোপকথন:\n${prior}\nনতুন প্রশ্ন: ${question}`;
-  const result=await businessAIModel.generateContent(prompt);
-  const answer=result?.response?.text?.()||"দুঃখিত, এই মুহূর্তে উত্তর পাওয়া যায়নি।";
-  appendAIMessage(answer,"bot");setAIStatus("Gemini Free সক্রিয় — উত্তর পাওয়া গেছে।",true);aiChatHistory.push({role:"user",text:question},{role:"assistant",text:answer});
-  if(aiChatHistory.length>12)aiChatHistory.splice(0,aiChatHistory.length-12);
- }catch(e){console.error("Gemini request failed:",e);const msg=String(e?.message||e);let help="Gemini অনুরোধ সম্পন্ন হয়নি।";if(/app.?check|403|permission|unauthorized/i.test(msg))help+=" Firebase Console-এ AI Logic চালু আছে কি না এবং App Check-এর reCAPTCHA Enterprise Site Key সঠিকভাবে বসানো হয়েছে কি না পরীক্ষা করুন।";else if(/quota|429|resource_exhausted/i.test(msg))help+=" Free Tier-এর সাময়িক ব্যবহারসীমা শেষ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";else help+=" ইন্টারনেট, Firebase AI Logic সেটআপ ও মডেল অনুমতি পরীক্ষা করুন।";appendAIMessage(help,"bot");setAIStatus(help,false)}
- finally{aiBusy=false;if(btn)btn.disabled=false}
-};
-setupBusinessAI();
-</script>
 </body>
-     </html>
+</html>
