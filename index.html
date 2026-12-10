@@ -395,6 +395,10 @@ body.printing-report{background:#fff!important}
    <div class="form-grid">
     <div class="field"><label>কাস্টমারের নাম *</label><input id="name" required placeholder="নাম লিখুন"></div>
     <div class="field"><label>মোবাইল নম্বর *</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>প্রোডাক্টের নাম</label><input id="productName" placeholder="যেমন: ব্ল্যাক জ্যাকেট"></div>
+    <div class="field"><label>সাইজ</label><input id="size" placeholder="যেমন: M / L / XL"></div>
+    <div class="field"><label>রং</label><input id="color" placeholder="যেমন: কালো"></div>
+    <div class="field full"><label>প্রোডাক্টের অন্যান্য বিস্তারিত</label><textarea id="details" placeholder="যেমন: ডিজাইন, বিশেষ নির্দেশনা ইত্যাদি"></textarea></div>
     <div class="field"><label>প্রোডাক্ট ক্যাটাগরি</label><select id="category"><option>জ্যাকেট</option><option>হুডি</option><option>শার্ট</option><option>প্যান্ট</option><option>টি-শার্ট</option><option>অন্যান্য</option></select></div>
     <div class="field"><label>কুরিয়ার</label><select id="courier"><option>Steadfast</option><option>Sundarban</option><option>অন্যান্য</option></select></div>
     <div class="field"><label>বিক্রয় মূল্য (৳) *</label><input id="price" type="number" min="0" required placeholder="0"></div>
@@ -604,9 +608,9 @@ function save(){localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new D
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("sidebar").classList.remove("open");if(id==="neworder"&&!$("editId").value)resetForm();renderAll()}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-$("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),name:$("name").value.trim(),phone:$("phone").value.trim(),category:$("category").value,courier:$("courier").value,...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে")});
+$("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে")});
 function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("returnCost").value=0;$("paid").value=0}
-function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","category","courier","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");showPage("neworder")}
+function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","productName","size","color","details","category","courier","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");showPage("neworder")}
 function deleteOrder(id){if(confirm("এই অর্ডারটি মুছে ফেলতে চাও?")){orders=orders.filter(o=>String(o.id)!==String(id));save()}}
 function collectPayment(id){
  const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
@@ -621,13 +625,37 @@ function collectPayment(id){
  save();alert("পেমেন্ট জমা হয়েছে।\nনতুন বাকি: "+money(due(o)));
 }
 function phoneForWhatsApp(phone){let n=String(phone||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="88"+n;else if(n.length===10)n="880"+n;return n}
-function sendWhatsApp(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const msg=`আসসালামু আলাইকুম ${o.name}, আপনার অর্ডারের আপডেট:\nঅর্ডার মোট: ${money(total(o))}\nজমা: ${money(o.paid)}\nবাকি: ${money(due(o))}\nধন্যবাদ — Rubaiya garments`;const phone=phoneForWhatsApp(o.phone);if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank")}
+function sendWhatsApp(id){
+ const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
+ const val=(v)=>String(v??"").trim()||"উল্লেখ নেই";
+ const msg=`আসসালামু আলাইকুম ${val(o.name)}।
+
+আপনার অর্ডারের বিস্তারিত:
+
+📦 প্রোডাক্টের নাম: ${val(o.productName||o.category)}
+💰 পণ্যের দাম: ${money(o.price)} টাকা
+🚚 ডেলিভারি চার্জ: ${money(o.shipping)} টাকা
+📏 সাইজ: ${val(o.size)}
+🎨 রং: ${val(o.color)}
+📱 মোবাইল নম্বর: ${val(o.phone)}
+📍 সম্পূর্ণ ঠিকানা: ${val(o.address)}
+📝 অন্যান্য বিস্তারিত: ${val(o.details)}
+
+অর্ডারের মোট: ${money(total(o))} টাকা
+জমা: ${money(o.paid)} টাকা
+বাকি: ${money(due(o))} টাকা
+
+ধন্যবাদ,
+Rubaiya Garments`;
+ const phone=phoneForWhatsApp(o.phone);if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
+}
 async function sendMessenger(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const messengerWindow=window.open("https://m.me/rubaiyag","_blank");const msg=`আসসালামু আলাইকুম ${o.name}, আপনার অর্ডারের মোট ${money(total(o))}, জমা ${money(o.paid)}, বাকি ${money(due(o))}। ধন্যবাদ — Rubaiya garments`;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(msg);alert("মেসেজটি কপি হয়েছে। Messenger খুলে চ্যাটে Paste করে পাঠান।")}else{prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}}catch(e){prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}if(!messengerWindow)alert("Messenger খুলতে ব্রাউজারের pop-up অনুমতি দিন।") }
 
 function showPaymentHistory(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const ledger=paymentLedger(o);$("paymentModalTitle").textContent=o.name+" — পেমেন্টের ইতিহাস";$("paymentModalBody").innerHTML=`<p class="note">অর্ডার মোট: <b>${money(total(o))}</b> · মোট জমা: <b>${money(o.paid)}</b> · বাকি: <b>${money(due(o))}</b></p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>পদ্ধতি</th><th>বিবরণ</th></tr></thead><tbody>${ledger.map(p=>`<tr><td>${new Date(p.date||o.date).toLocaleString("bn-BD")}</td><td>${money(p.amount)}</td><td>${esc(p.method||"—")}</td><td>${esc(p.note||"—")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">কোনো পেমেন্টের তথ্য নেই</td></tr>'}</tbody></table></div>`;$("paymentModal").classList.add("show")}
 function closePaymentHistory(){$("paymentModal").classList.remove("show")}
 function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
-function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
+function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="sendWhatsApp('${String(o.id).replace(/'/g,"")}')">WhatsApp</button> <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
 function customerMap(){const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});return Array.from(map.values()).sort((a,b)=>b.balance-a.balance)}
 function renderCustomers(){const q=($("customerSearch")?.value||"").toLowerCase();const all=customerMap(),arr=all.filter(c=>c.name.toLowerCase().includes(q)||String(c.phone).includes(q));$("customerTotalCount").textContent=all.length;$("customerTotalDue").textContent=money(all.reduce((s,c)=>s+c.balance,0));$("customerTotalPaid").textContent=money(all.reduce((s,c)=>s+c.paid,0));$("customerRows").innerHTML=arr.length?arr.map(c=>`<div class="customer-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${c.count}টি অর্ডার</small><small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small></div><div class="customer-money">মোট ${money(c.total)}<small>জমা ${money(c.paid)} · বাকি ${money(c.balance)}</small></div><div class="customer-actions"><button class="btn secondary" onclick="viewCustomer('${encodeURIComponent(c.key)}')">বিস্তারিত</button><button class="btn" onclick="newOrderForCustomer('${encodeURIComponent(c.key)}')">নতুন অর্ডার</button></div></div>`).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`}
 function customerReminderText(c){return `আসসালামু আলাইকুম ${c.name},\nRubaiya garments থেকে বলছি। আপনার অর্ডারগুলোর মোট বাকি আছে ${money(c.balance)}। অনুগ্রহ করে সুবিধামতো বকেয়া টাকাটি পরিশোধ করবেন। টাকা পরিশোধ করে জানালে হিসাব আপডেট করে দেব।\nধন্যবাদ।`}
@@ -656,30 +684,6 @@ function restoreJSON(){const file=$("restoreFile").files[0];if(!file)return aler
 function clearAll(){if(confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। আগে JSON Backup নিয়েছেন তো?")){if(!confirm("শেষবার নিশ্চিত করুন—সব অর্ডার মুছে ফেলব?"))return;orders=[];save();alert("সব অর্ডার মুছে ফেলা হয়েছে")}}
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,120)});if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
 renderAll();initFirebase();
-</script>
-
-<script>
-// Always provide an immediate, visible response even if the ES module fails to load.
-window.retryBusinessAI = function () {
-  const status = document.getElementById("aiStatus");
-  const button = document.getElementById("aiRetryBtn");
-  if (status) { status.textContent = "বাটনে ক্লিক কাজ করছে। AI মডিউল পরীক্ষা করা হচ্ছে…"; status.style.color = "#ffd580"; }
-  if (button) { button.disabled = true; button.textContent = "পরীক্ষা হচ্ছে…"; }
-  if (typeof window.__sbmRetryAI === "function") {
-    Promise.resolve(window.__sbmRetryAI()).catch(function (e) {
-      if (status) status.textContent = "AI পুনরায় সংযোগে সমস্যা: " + String(e && e.message || e).slice(0, 180);
-    }).finally(function () {
-      if (button) { button.disabled = false; button.textContent = "AI পুনরায় সংযোগ"; }
-    });
-  } else {
-    if (status) status.textContent = "বাটনের ক্লিক কাজ করছে, কিন্তু Firebase AI মডিউল লোড হয়নি। ইন্টারনেট/SDK লোড সমস্যা আছে।";
-    if (button) { button.disabled = false; button.textContent = "AI পুনরায় সংযোগ"; }
-  }
-};
-window.addEventListener("error", function (event) {
-  const status = document.getElementById("aiStatus");
-  if (status && event && event.message) status.textContent = "JavaScript সমস্যা: " + String(event.message).slice(0, 180);
-});
 </script>
 
 <script type="module">
@@ -721,9 +725,12 @@ function localInsightText(){
 window.runLocalBusinessInsight=function(){const out=document.getElementById("localInsight");if(out)out.textContent=localInsightText()};
 window.aiAskSuggestion=function(text){const input=document.getElementById("aiPrompt");if(input){input.value=text;window.aiSendMessage()}};
 window.saveAIAppCheckKey=function(){const input=document.getElementById("aiRecaptchaKey");const key=(input?.value||"").trim();if(!key){alert("Firebase App Check-এর জন্য তৈরি reCAPTCHA Enterprise Public Site Key লিখুন।");return}localStorage.setItem(aiKeyName,key);alert("Site Key এই ব্রাউজারে সংরক্ষিত হয়েছে। পেজ রিলোড করে AI পুনরায় সংযোগ দিন।");location.reload()};
-window.__sbmRetryAI=async function(){
+window.retryBusinessAI=async function(){
+ const btn=document.getElementById("aiRetryBtn");
+ if(btn){btn.disabled=true;btn.textContent="সংযোগ হচ্ছে…"}
  setAIStatus("Firebase AI Logic ও App Check সংযোগ পরীক্ষা হচ্ছে…");
- await setupBusinessAI(true);
+ try{await setupBusinessAI(true)}
+ finally{if(btn){btn.disabled=false;btn.textContent="AI পুনরায় সংযোগ"}}
 };
 async function setupBusinessAI(force=false){
  const input=document.getElementById("aiRecaptchaKey");if(input)input.value=localStorage.getItem(aiKeyName)||"";
@@ -766,4 +773,4 @@ window.aiSendMessage=async function(){
 setupBusinessAI();
 </script>
 </body>
- </html>
+     </html>
