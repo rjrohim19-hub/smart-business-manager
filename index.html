@@ -547,6 +547,26 @@ body.printing-report{background:#fff!important}
  </div>
 </div>
 
+<script>
+window.__sbmBootErrors=[];
+window.addEventListener("error",function(event){
+ const message=String(event.message||"Unknown JavaScript error").slice(0,160);
+ window.__sbmBootErrors.push(message);
+ const status=document.getElementById("cloudStatus");
+ if(status)status.textContent="○ JavaScript Error";
+ const authMessage=document.getElementById("authMessage");
+ if(authMessage)authMessage.textContent="অ্যাপের JavaScript-এ সমস্যা: "+message;
+ console.error("Smart Business Manager boot error:",message,event.filename,event.lineno);
+});
+window.addEventListener("unhandledrejection",function(event){
+ const reason=String(event.reason?.message||event.reason||"Unknown promise error").slice(0,160);
+ const status=document.getElementById("cloudStatus");
+ if(status)status.textContent="○ JavaScript Error";
+ const authMessage=document.getElementById("authMessage");
+ if(authMessage)authMessage.textContent="অ্যাপের ব্যাকগ্রাউন্ড কাজ আটকে গেছে: "+reason;
+ console.error("Smart Business Manager promise error:",reason);
+});
+</script>
 <!-- Firebase SDK: লোড ব্যর্থ হলে কারণ স্ট্যাটাসে দেখাবে -->
 <script>window.__sbmFirebaseSdkErrors=[];window.__sbmFirebaseSdkLoaded=[];</script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" onload="window.__sbmFirebaseSdkLoaded.push('app')" onerror="window.__sbmFirebaseSdkErrors.push('firebase-app-compat.js')"></script>
