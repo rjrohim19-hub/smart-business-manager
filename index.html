@@ -629,11 +629,7 @@ async function syncCloudOrders(){
    const gone=new Set(deleted);
    orders=orders.filter(o=>!gone.has(String(o.id)));
    localStorage.setItem(KEY,JSON.stringify(orders));
-   for(let i=0;i<deleted.length;i+=400){
-    const batch=db.batch();
-    deleted.slice(i,i+400).forEach(id=>batch.delete(ref.doc(id)));
-    await batch.commit();
-   }
+   // Keep deletion markers permanently so stale browsers cannot resurrect orders.
   }
   for(let i=0;i<orders.length;i+=400){
    const batch=db.batch();
