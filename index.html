@@ -547,10 +547,11 @@ body.printing-report{background:#fff!important}
  </div>
 </div>
 
-<!-- Firebase SDK: কনফিগারেশন বসানোর পর Authentication ও Firestore চালু হবে -->
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<!-- Firebase SDK: লোড ব্যর্থ হলে কারণ স্ট্যাটাসে দেখাবে -->
+<script>window.__sbmFirebaseSdkErrors=[];window.__sbmFirebaseSdkLoaded=[];</script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" onload="window.__sbmFirebaseSdkLoaded.push('app')" onerror="window.__sbmFirebaseSdkErrors.push('firebase-app-compat.js')"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" onload="window.__sbmFirebaseSdkLoaded.push('auth')" onerror="window.__sbmFirebaseSdkErrors.push('firebase-auth-compat.js')"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" onload="window.__sbmFirebaseSdkLoaded.push('firestore')" onerror="window.__sbmFirebaseSdkErrors.push('firebase-firestore-compat.js')"></script>
 <script>// Smart Business Manager - enhanced build
 const KEY="sbm_glass_orders_v1";
 const $=id=>document.getElementById(id);
@@ -575,7 +576,15 @@ const FIREBASE_CONFIG={
 };
 function firebaseConfigReady(){return FIREBASE_CONFIG.apiKey.startsWith("AIza")&&FIREBASE_CONFIG.projectId!=="PASTE_YOUR_PROJECT_ID"&&FIREBASE_CONFIG.appId!=="PASTE_YOUR_FIREBASE_APP_ID"}
 async function initFirebase(){
- if(!firebaseConfigReady()||!window.firebase){setCloudStatus("Local Data Mode",false);return}
+ if(!firebaseConfigReady()){setCloudStatus("Firebase Config Missing",false);return}
+ if(!window.firebase){
+  const failed=(window.__sbmFirebaseSdkErrors||[]).join(", ");
+  const loaded=(window.__sbmFirebaseSdkLoaded||[]).join(", ")||"none";
+  console.error("Firebase compat SDK unavailable",{failed,loaded});
+  setCloudStatus(failed?"Firebase SDK Load Failed":"Firebase SDK Missing",false);
+  const msg=$("authMessage");if(msg)msg.textContent=failed?"Firebase SDK লোড হয়নি: "+failed+" — ইন্টারনেট/ব্রাউজার নেটওয়ার্ক পরীক্ষা করুন।":"Firebase SDK পাওয়া যায়নি (loaded: "+loaded+")।";
+  return
+ }
  try{
   // App Check initializes before Auth and Firestore services.
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -593,7 +602,12 @@ async function initFirebase(){
    if(user){$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent=user.email||"Account";setCloudStatus("Cloud Connected",true);await loadCloudOrders();}
    else{$("authGate").hidden=false;$ ("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
- }catch(e){console.error(e);setCloudStatus("Firebase setup error",false);}
+ }catch(e){
+  console.error("Firebase initialization failed:",e);
+  const code=e&&e.code?String(e.code):"unknown";
+  setCloudStatus("Firebase setup error ("+code+")",false);
+  const msg=$("authMessage");if(msg)msg.textContent="Firebase চালু হয়নি: "+code+" — কনফিগারেশন ও Firebase Console সেটিংস পরীক্ষা প্রয়োজন।";
+ }
 }
 function setCloudStatus(label,connected){const el=$("cloudStatus");if(el)el.textContent=(connected?"● ":"○ ")+label;const sm=$("storageModeLabel");if(sm)sm.textContent=connected?"Cloud":"Local"}
 function authMessage(message,isError=false){const el=$("authMessage");if(el){el.textContent=message;el.style.color=isError?"#ff9cac":"#7af0c6"}}
