@@ -307,6 +307,17 @@ body.printing-report{background:#fff!important}
 @media(max-width:900px){.ai-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.ai-chat{min-height:360px}.ai-messages{max-height:390px}.ai-msg{max-width:98%}.ai-input-row .btn{padding:10px 12px}}
 
+
+/* Mobile header overflow fix */
+@media(max-width:560px){
+ .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;width:100%;min-width:0}
+ .top-left{flex:1 1 100%;min-width:0}
+ .top-actions{display:flex;flex:1 1 100%;width:100%;min-width:0;max-width:100%;justify-content:space-between;align-items:center;gap:8px}
+ .top-pill{max-width:none;min-width:0;flex:1 1 auto;text-align:center;box-sizing:border-box}
+ .profile{flex:0 1 auto;min-width:0;max-width:48%;box-sizing:border-box;white-space:nowrap}
+ #profileLabel{display:block;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .date-pill{max-width:100%;height:auto;min-height:36px;line-height:1.2}
+}
 </style>
 </head>
 <body>
