@@ -318,6 +318,19 @@ body.printing-report{background:#fff!important}
  #profileLabel{display:block;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .date-pill{max-width:100%;height:auto;min-height:36px;line-height:1.2}
 }
+
+/* Keep mobile header controls on one horizontal row */
+@media(max-width:560px){
+ .topbar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:5px;width:100%;min-width:0}
+ .top-left{display:flex;flex:0 1 auto;align-items:center;gap:5px;min-width:0}
+ .mobile-menu{flex:0 0 32px;width:32px;min-width:32px;padding:5px}
+ .date-pill{display:flex;flex:0 1 auto;min-width:0;max-width:132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 7px;font-size:10px;line-height:1.15;min-height:32px}
+ .top-actions{display:flex;flex:0 1 auto;width:auto;min-width:0;max-width:none;justify-content:flex-end;align-items:center;gap:4px}
+ .top-pill{display:block;flex:0 1 auto;min-width:0;max-width:92px;padding:6px 7px;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ .profile{display:flex;flex:0 1 auto;min-width:0;max-width:86px;gap:4px;padding:3px 6px 3px 3px;font-size:10px;white-space:nowrap}
+ .avatar{width:26px;height:26px;min-width:26px;font-size:15px}
+ #profileLabel{max-width:43px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 </style>
 </head>
 <body>
