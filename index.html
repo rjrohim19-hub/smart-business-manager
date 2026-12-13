@@ -602,14 +602,39 @@ async function registerApp(){if(!auth)return authMessage("আগে Firebase ক
 async function resetAuthPassword(){if(!auth)return authMessage("Firebase কনফিগারেশন বসানো হয়নি।",true);const email=$("authEmail").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।",true);try{await auth.sendPasswordResetEmail(email);authMessage("পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে")}catch(e){authMessage(firebaseError(e),true)}}
 function firebaseError(e){const map={"auth/invalid-email":"ইমেইল সঠিক নয়","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়","auth/email-already-in-use":"এই ইমেইলে অ্যাকাউন্ট আছে","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, পরে চেষ্টা করুন"};return map[e.code]||e.message||"কাজটি সম্পন্ন হয়নি"}
 async function logoutApp(){if(!firebaseReady||!auth){alert("Local Mode-এ লগইন চালু নেই। Firebase কনফিগারেশন প্রয়োজন।");return}if(confirm("লগআউট করতে চান?")){try{await auth.signOut()}catch(e){alert(firebaseError(e))}}}
-async function loadCloudOrders(){if(!db||!currentUser)return;try{const snap=await db.collection("users").doc(currentUser.uid).collection("orders").get();const cloud=snap.docs.map(d=>d.data());const map=new Map(orders.map(o=>[String(o.id),o]));cloud.forEach(o=>map.set(String(o.id),o));orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));localStorage.setItem(KEY,JSON.stringify(orders));renderAll();await syncCloudOrders();setCloudStatus("Cloud Synced",true)}catch(e){console.error(e);setCloudStatus("Cloud sync error",false);alert("Cloud ডেটা পড়া যায়নি। Firestore Rules পরীক্ষা করুন।")}}
+async function loadCloudOrders(){
+ if(!db||!currentUser)return;
+ try{
+  const ref=db.collection("users").doc(currentUser.uid).collection("orders");
+  const snap=await ref.get();
+  const deleted=new Set(snap.docs.map(d=>d.data()).filter(x=>x&&x._sbmDeletedOrderId!==undefined).map(x=>String(x._sbmDeletedOrderId)));
+  const cloud=snap.docs.map(d=>d.data()).filter(o=>o&&o._sbmDeletedOrderId===undefined&&o.id!==undefined&&!deleted.has(String(o.id)));
+  const map=new Map(orders.filter(o=>!deleted.has(String(o.id))).map(o=>[String(o.id),o]));
+  cloud.forEach(o=>map.set(String(o.id),o));
+  orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new Date();renderAll();
+  await syncCloudOrders();setCloudStatus("Cloud Synced",true);
+ }catch(e){console.error(e);setCloudStatus("Cloud sync error",false);alert("Cloud ডেটা পড়া যায়নি। Firestore Rules পরীক্ষা করুন।")}
+}
 async function syncCloudOrders(){
  if(!db||!currentUser||cloudBusy)return;
  cloudBusy=true;
  try{
   const ref=db.collection("users").doc(currentUser.uid).collection("orders");
-  // Safety: sync writes/updates local orders to Firestore, but NEVER deletes
-  // cloud documents automatically. A missing local record is not proof of deletion.
+  // Deletion markers are stored in the same secured orders collection.
+  // Missing local data never triggers a cloud deletion.
+  const snap=await ref.get();
+  const deleted=snap.docs.map(d=>d.data()).filter(x=>x&&x._sbmDeletedOrderId!==undefined).map(x=>String(x._sbmDeletedOrderId));
+  if(deleted.length){
+   const gone=new Set(deleted);
+   orders=orders.filter(o=>!gone.has(String(o.id)));
+   localStorage.setItem(KEY,JSON.stringify(orders));
+   for(let i=0;i<deleted.length;i+=400){
+    const batch=db.batch();
+    deleted.slice(i,i+400).forEach(id=>batch.delete(ref.doc(id)));
+    await batch.commit();
+   }
+  }
   for(let i=0;i<orders.length;i+=400){
    const batch=db.batch();
    orders.slice(i,i+400).forEach(o=>{
@@ -620,8 +645,7 @@ async function syncCloudOrders(){
   }
   setCloudStatus("Cloud Synced",true);
  }catch(e){
-  console.error(e);
-  setCloudStatus("Cloud sync error",false);
+  console.error(e);setCloudStatus("Cloud sync error",false);
  }finally{cloudBusy=false}
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new Date();renderAll();if(currentUser)syncCloudOrders()}
@@ -631,7 +655,20 @@ $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",yea
 $("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে")});
 function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("returnCost").value=0;$("paid").value=0}
 function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","productName","size","color","details","category","courier","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");showPage("neworder")}
-function deleteOrder(id){if(confirm("এই অর্ডারটি মুছে ফেলতে চাও?")){orders=orders.filter(o=>String(o.id)!==String(id));save()}}
+async function deleteOrder(id){
+ if(!confirm("এই অর্ডারটি মুছে ফেলতে চাও?"))return;
+ const target=orders.find(o=>String(o.id)===String(id));if(!target)return;
+ if(db&&currentUser){
+  try{
+   const ref=db.collection("users").doc(currentUser.uid).collection("orders");
+   const batch=db.batch();
+   batch.set(ref.doc("__deleted__"+encodeURIComponent(String(id))),{_sbmDeletedOrderId:String(id),deletedAt:new Date().toISOString()});
+   batch.delete(ref.doc(String(id)));
+   await batch.commit();
+  }catch(e){console.error(e);alert("Cloud-এ মুছতে সমস্যা হয়েছে। ইন্টারনেট/Firestore Rules ঠিক না হওয়া পর্যন্ত অর্ডারটি রাখা হয়েছে।");return}
+ }
+ orders=orders.filter(o=>String(o.id)!==String(id));save();
+}
 function collectPayment(id){
  const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
  const remaining=due(o);if(remaining<=0){alert("এই অর্ডারের কোনো বাকি নেই।");return}
