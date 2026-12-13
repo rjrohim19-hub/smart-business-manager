@@ -331,6 +331,7 @@ body.printing-report{background:#fff!important}
 </aside>
 
 <main class="main">
+<div id="sbmErrorBanner" role="alert" aria-live="assertive" style="display:none;position:sticky;top:8px;z-index:9999;margin:8px 0;padding:12px 14px;border:1px solid #ef6464;border-radius:12px;background:#351719;color:#ffdede;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28)"><strong style="display:block;margin-bottom:4px">⚠️ অ্যাপের JavaScript সমস্যা</strong><span id="sbmErrorText"></span></div>
 <header class="topbar">
  <div class="top-left">
   <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="মেনু">☰</button>
@@ -556,6 +557,9 @@ window.addEventListener("error",function(event){
  if(status)status.textContent="○ JavaScript Error";
  const authMessage=document.getElementById("authMessage");
  if(authMessage)authMessage.textContent="অ্যাপের JavaScript-এ সমস্যা: "+message;
+ const banner=document.getElementById("sbmErrorBanner");
+ const bannerText=document.getElementById("sbmErrorText");
+ if(banner&&bannerText){bannerText.textContent=message+" (ফাইল: "+String(event.filename||"অজানা").split("/").pop()+", লাইন: "+(event.lineno||"অজানা")+")";banner.style.display="block";}
  console.error("Smart Business Manager boot error:",message,event.filename,event.lineno);
 });
 window.addEventListener("unhandledrejection",function(event){
@@ -564,6 +568,9 @@ window.addEventListener("unhandledrejection",function(event){
  if(status)status.textContent="○ JavaScript Error";
  const authMessage=document.getElementById("authMessage");
  if(authMessage)authMessage.textContent="অ্যাপের ব্যাকগ্রাউন্ড কাজ আটকে গেছে: "+reason;
+ const banner=document.getElementById("sbmErrorBanner");
+ const bannerText=document.getElementById("sbmErrorText");
+ if(banner&&bannerText){bannerText.textContent="ব্যাকগ্রাউন্ড কাজ: "+reason;banner.style.display="block";}
  console.error("Smart Business Manager promise error:",reason);
 });
 </script>
