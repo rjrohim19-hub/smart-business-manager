@@ -548,9 +548,9 @@ body.printing-report{background:#fff!important}
 </div>
 
 <!-- Firebase SDK: কনফিগারেশন বসানোর পর Authentication ও Firestore চালু হবে -->
-<script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
 <script>// Smart Business Manager - enhanced build
 const KEY="sbm_glass_orders_v1";
 const $=id=>document.getElementById(id);
@@ -582,7 +582,7 @@ async function initFirebase(){
   const siteKey=localStorage.getItem("sbm_ai_recaptcha_site_key_v1")||"";
   if(siteKey){
    window.__sbmAppCheckPromise=(async()=>{
-    const sdk=await import("https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js");
+    const sdk=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js");
     return sdk.initializeAppCheck(firebase.app(),{provider:new sdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});
    })();
    await window.__sbmAppCheckPromise;
@@ -768,9 +768,9 @@ renderAll();initFirebase();
 </script>
 
 <script type="module">
-import { getApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-ai.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app-check.js";
+import { getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 
 let businessAIModel=null;
 let businessAIReady=false;
