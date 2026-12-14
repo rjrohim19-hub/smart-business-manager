@@ -190,6 +190,26 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
  .bottom-nav .nav-icon{font-size:17px!important;line-height:1!important}
 }
 
+
+/* Floating AI-style shopping assistant */
+.shop-assist-launch{position:fixed;right:16px;bottom:104px;z-index:50;border:0;border-radius:28px;padding:11px 15px;background:linear-gradient(135deg,#1769f5,#0847bd);color:#fff;font-weight:800;box-shadow:0 9px 28px #174c9c44;display:flex;align-items:center;gap:8px;cursor:pointer}
+.shop-assist-launch .bot{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffffff28;font-size:17px}
+.shop-assist-panel{position:fixed;z-index:60;right:16px;bottom:164px;width:min(360px,calc(100vw - 28px));height:min(500px,calc(100dvh - 195px));background:#fff;border:1px solid #e1eafa;border-radius:22px;box-shadow:0 20px 65px #152d5540;display:none;overflow:hidden;color:#182947}
+.shop-assist-panel.open{display:flex;flex-direction:column}
+.shop-assist-head{padding:14px 16px;background:linear-gradient(120deg,#155eef,#397ff0);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.shop-assist-head strong{display:block;font-size:15px}.shop-assist-head small{display:block;font-size:11px;opacity:.85;margin-top:2px}
+.shop-assist-close{border:0;background:#ffffff25;color:#fff;border-radius:50%;width:32px;height:32px;font-size:20px}
+.shop-assist-messages{flex:1;overflow:auto;padding:13px;background:#f6f9ff;display:flex;flex-direction:column;gap:9px}
+.shop-assist-msg{max-width:88%;padding:10px 12px;border-radius:15px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.shop-assist-msg.botmsg{align-self:flex-start;background:#fff;border:1px solid #e5edf8;border-bottom-left-radius:5px}
+.shop-assist-msg.usermsg{align-self:flex-end;background:#1764e9;color:#fff;border-bottom-right-radius:5px}
+.shop-assist-quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px 11px 2px;background:#fff}
+.shop-assist-quick button{border:1px solid #dce8f8;background:#f5f8ff;color:#24549b;border-radius:20px;padding:6px 9px;font-size:11px}
+.shop-assist-form{display:flex;gap:7px;padding:10px;background:#fff;border-top:1px solid #e8eef7}
+.shop-assist-form input{min-width:0;flex:1;border-radius:22px;background:#f5f8fd;color:#1c2b45;padding:10px 13px}
+.shop-assist-form button{border:0;border-radius:50%;width:42px;background:#155eef;color:#fff;font-size:18px}
+@media(max-width:600px){.shop-assist-launch{right:12px;bottom:94px;padding:9px 12px;font-size:12px}.shop-assist-panel{right:10px;bottom:148px;width:calc(100vw - 20px);height:min(470px,calc(100dvh - 175px))}}
+
 </style>
 </head>
 <body>
@@ -258,5 +278,44 @@ $("filterToggle").onclick=()=>{$("categoryFilter").focus();$("categoryFilter").s
 
 document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{$("categoryFilter").value=b.dataset.category;render();document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));$("products").scrollIntoView({behavior:"smooth",block:"start"})}));
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const target=b.dataset.nav;if(target==="orders")$("ordersBtn").click();else if(target==="account")$("accountBtn").click();else if(target==="products")$("products").scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"})}));
+</script>
+
+<button class="shop-assist-launch" id="shopAssistLaunch" type="button" aria-label="AI Shop Assistant খুলুন"><span class="bot">✦</span> Shop Assistant</button>
+<section class="shop-assist-panel" id="shopAssistPanel" aria-label="Shop Assistant" aria-live="polite">
+ <header class="shop-assist-head"><div><strong>✦ Rubaiya Shop Assistant</strong><small>পণ্য ও অর্ডার বিষয়ে সাহায্য</small></div><button class="shop-assist-close" id="shopAssistClose" type="button" aria-label="বন্ধ">×</button></header>
+ <div class="shop-assist-messages" id="shopAssistMessages"><div class="shop-assist-msg botmsg">আসসালামু আলাইকুম! 😊 Rubaiya Garments-এ স্বাগতম। কোন পণ্য, দাম, সাইজ বা অর্ডার সম্পর্কে জানতে চান?</div></div>
+ <div class="shop-assist-quick"><button type="button" data-assist="পণ্যের দাম কত?">দাম জানতে চাই</button><button type="button" data-assist="জ্যাকেট দেখাও">জ্যাকেট দেখাও</button><button type="button" data-assist="ডেলিভারি চার্জ কত?">ডেলিভারি</button><button type="button" data-assist="কীভাবে অর্ডার করব?">অর্ডার</button></div>
+ <form class="shop-assist-form" id="shopAssistForm"><input id="shopAssistInput" placeholder="আপনার প্রশ্ন লিখুন..." maxlength="300" autocomplete="off" aria-label="আপনার প্রশ্ন"><button type="submit" aria-label="পাঠান">➤</button></form>
+</section>
+
+<script>
+
+/* Catalog-aware local shopping assistant. No external AI credentials required. */
+(()=>{
+ const panel=document.getElementById("shopAssistPanel"),launch=document.getElementById("shopAssistLaunch"),close=document.getElementById("shopAssistClose"),messages=document.getElementById("shopAssistMessages"),form=document.getElementById("shopAssistForm"),input=document.getElementById("shopAssistInput");
+ if(!panel||!launch||!messages||!form)return;
+ const add=(text,who="botmsg",html=false)=>{const el=document.createElement("div");el.className="shop-assist-msg "+who;if(html)el.innerHTML=text;else el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight};
+ const open=()=>{panel.classList.add("open");launch.style.display="none";input.focus()};
+ const shut=()=>{panel.classList.remove("open");launch.style.display="flex"};
+ launch.addEventListener("click",open);close.addEventListener("click",shut);
+ const answer=q=>{
+  const s=q.toLocaleLowerCase("bn");
+  const catalog=Array.isArray(items)?items:[];
+  const found=catalog.filter(p=>[p.name,p.category,p.description].some(v=>String(v||"").toLocaleLowerCase("bn").includes(s.replace(/দেখাও|দেখান|দাম|কত|আছে|চাই/g,"").trim())&&s.trim().length>1)).slice(0,4);
+  if(/হ্যালো|হাই|আসসালামু|সালাম|hello/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কীভাবে সাহায্য করতে পারি? পণ্যের নাম, দাম বা অর্ডার সম্পর্কে জিজ্ঞেস করুন।";
+  if(/ডেলিভারি|কুরিয়ার|চার্জ/.test(s)){const charges=catalog.map(p=>Number(p.deliveryCharge||0)).filter(n=>n>0);return charges.length?"পণ্যের বিস্তারিত অংশে নির্দিষ্ট ডেলিভারি চার্জ দেখা যাবে। কিছু পণ্যের চার্জ আলাদা হতে পারে। আপনার ঠিকানাসহ অর্ডার দিলে আমাদের টিম নিশ্চিত করবে।":"ডেলিভারি চার্জ ঠিকানা ও পণ্য অনুযায়ী নিশ্চিত করা হবে। অর্ডার জমা দিলে আমাদের টিম ফোনে জানাবে।";}
+  if(/অর্ডার|কিনব|কিনতে|বুকিং/.test(s))return "অর্ডার করতে পছন্দের পণ্যের নিচে ‘অর্ডার’ চাপুন। নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে ফর্ম জমা দিন। বর্তমানে Cash on Delivery অর্ডার নেওয়া হচ্ছে।";
+  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "বর্তমানে Cash on Delivery চালু আছে। bKash ও Nagad পেমেন্ট এখনো চালু হয়নি।";
+  if(/সাইজ|কালার|রং/.test(s)){const p=catalog.find(x=>(x.sizes||[]).length||(x.colors||[]).length);return p?"পণ্যের বিস্তারিত খুলে উপলভ্য সাইজ ও কালার দেখুন। পণ্যভেদে অপশন আলাদা।":"সাইজ ও কালারের তথ্য পণ্যভেদে আলাদা। পণ্যের বিস্তারিত অংশে দেখুন অথবা আমাদের সঙ্গে যোগাযোগ করুন।";}
+  if(/দাম|প্রাইস|মূল্য|কত/.test(s)){if(catalog.length)return "পণ্যের বর্তমান দাম দেখতে নিচের পণ্য তালিকা দেখুন। নির্দিষ্ট পণ্যের নাম লিখলে খুঁজে দিতে পারি।";return "দাম জানতে পণ্য প্রকাশিত হলে তালিকায় দেখা যাবে।";}
+  if(found.length)return "আপনার প্রশ্নের সঙ্গে মিলে যাওয়া পণ্য:\n"+found.map(p=>"• "+p.name+" — ৳"+Number(p.offerPrice??p.price??0).toLocaleString("en-US")).join("\n")+"\nপণ্যের বিস্তারিত বা অর্ডার বাটনে চাপুন।";
+  if(/জ্যাকেট|হুডি|শার্ট|প্যান্ট|টি-শার্ট/.test(s)){const matches=catalog.filter(p=>(p.category||"").includes(q.trim()));return matches.length?"এই ক্যাটাগরিতে "+matches.length+"টি পণ্য আছে। পণ্য তালিকায় দেখে অর্ডার করতে পারবেন।":"এই ক্যাটাগরির পণ্য এখন তালিকায় পাওয়া যাচ্ছে না।";}
+  return "আমি পণ্যের তথ্য, দাম, সাইজ, ডেলিভারি ও অর্ডার বিষয়ে সাহায্য করতে পারি। একটু নির্দিষ্ট করে প্রশ্ন করুন—যেমন ‘জ্যাকেটের দাম কত?’";
+ };
+ const send=q=>{q=q.trim();if(!q)return;add(q,"usermsg");input.value="";window.setTimeout(()=>add(answer(q)),120)};
+ form.addEventListener("submit",e=>{e.preventDefault();send(input.value)});
+ panel.querySelectorAll("[data-assist]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.assist)));
+})();
+
 </script>
 </body></html>
