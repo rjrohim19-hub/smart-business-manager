@@ -34,8 +34,17 @@ module.exports=async function(req,res){
     const id=clean(b.id,100)||("p_"+require("crypto").randomUUID());
     const name=clean(b.name,120),description=clean(b.description,1000),category=clean(b.category,40);
     const price=Number(b.price),offerPrice=Number(b.offerPrice||b.price),cost=Number(b.cost||0);
-    const imageUrl=clean(b.imageUrl,1500),published=b.published!==false;
+    let imageUrl=clean(b.imageUrl,1500);const published=b.published!==false;
     if(!name||!Number.isFinite(price)||price<=0||!Number.isFinite(offerPrice)||offerPrice<=0||offerPrice>price||!Number.isFinite(cost)||cost<0)return res.status(400).json({error:"পণ্যের নাম ও সঠিক দাম দিন। অফার মূল্য নিয়মিত দামের বেশি হতে পারবে না।"});
+    if(b.imageData){
+      const match=String(b.imageData).match(/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+      if(!match)return res.status(400).json({error:"JPG, PNG বা WebP ছবি নির্বাচন করুন।"});
+      const buffer=Buffer.from(match[2],"base64");
+      if(buffer.length>3*1024*1024)return res.status(400).json({error:"ছবির আকার ৩ MB-এর কম হতে হবে।"});
+      const bucket=admin.storage().bucket();const file=bucket.file("store-products/"+id+"."+({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[match[1]]));
+      await file.save(buffer,{resumable:false,metadata:{contentType:match[1],cacheControl:"public,max-age=31536000"}});
+      const [signedUrl]=await file.getSignedUrl({action:"read",expires:Date.now()+365*24*60*60*1000});imageUrl=signedUrl;
+    }
     if(imageUrl&&!/^https:\/\//i.test(imageUrl))return res.status(400).json({error:"ছবির HTTPS লিংক দিতে হবে।"});
     const safe={name,description,category,price,offerPrice,imageUrl,published,updatedAt:admin.firestore.FieldValue.serverTimestamp()};
     await store.runTransaction(async tx=>{
