@@ -112,12 +112,13 @@ module.exports = async function handler(req, res) {
 
       const now = new Date().toISOString();
       const totalPrice = Math.round(unitPrice * quantity * 100) / 100;
+      const shipping = Math.max(0, Number(product.deliveryCharge || 0));
       const order = {
         id: orderId, source: "seller-store", sourceStoreOrderId: orderId,
         name, phone, productName: clean(product.name, 120), size, color,
         details: note, category: clean(product.category || "অন্যান্য", 40),
         courier: "", price: totalPrice, cost: Math.round(unitCost * quantity * 100) / 100,
-        shipping: 0, courierCost: 0, returnCost: 0, paid: 0,
+        shipping, courierCost: 0, returnCost: 0, paid: 0,
         payment, status: "Pending", address: [district, upazila, address].join(", "),
         date: now, payments: [], quantity
       };
@@ -134,7 +135,7 @@ module.exports = async function handler(req, res) {
           createdAt: admin.firestore.FieldValue.serverTimestamp(), read: false
         });
       });
-      return { duplicate: false, total: totalPrice };
+      return { duplicate: false, total: totalPrice + shipping };
     });
 
     return res.status(200).json({ ok: true, orderId, duplicate: result.duplicate, total: result.total ?? null });
