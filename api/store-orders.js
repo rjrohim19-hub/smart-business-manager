@@ -1,0 +1,126 @@
+const admin = require("firebase-admin");
+
+function getDb() {
+  if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is not configured");
+  }
+  if (!admin.apps.length) {
+    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+  }
+  return admin.firestore();
+}
+
+function clean(value, max = 500) {
+  return String(value ?? "").trim().slice(0, max);
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  let db;
+  try {
+    db = getDb();
+  } catch (error) {
+    console.error("Store API setup:", error.message);
+    return res.status(503).json({ error: "অর্ডার সার্ভার এখনো কনফিগার করা হয়নি।" });
+  }
+
+  try {
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const orderId = clean(body.orderId, 80);
+    const productId = clean(body.productId, 120);
+    const name = clean(body.name, 80);
+    const phone = clean(body.phone, 20);
+    const district = clean(body.district, 60);
+    const upazila = clean(body.upazila, 60);
+    const address = clean(body.address, 500);
+    const size = clean(body.size, 30);
+    const color = clean(body.color, 40);
+    const note = clean(body.note, 300);
+    const quantity = Number(body.quantity);
+    const payment = clean(body.payment, 40);
+
+    if (!/^web_[a-f0-9-]{20,60}$/i.test(orderId) || !productId || !name || !phone || !district || !upazila || !address) {
+      return res.status(400).json({ error: "অর্ডারের তথ্য অসম্পূর্ণ বা সঠিক নয়।" });
+    }
+    if (!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
+      return res.status(400).json({ error: "সঠিক বাংলাদেশি মোবাইল নম্বর দিন।" });
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      return res.status(400).json({ error: "পরিমাণ ১ থেকে ১০-এর মধ্যে হতে হবে।" });
+    }
+    if (payment !== "Cash on Delivery") {
+      return res.status(400).json({ error: "bKash/Nagad পেমেন্ট গেটওয়ে চালু হওয়ার পর এই পদ্ধতি ব্যবহার করা যাবে। আপাতত Cash on Delivery নির্বাচন করুন।" });
+    }
+
+    const productRef = db.collection("publicProducts").doc(productId);
+    const internalRef = db.collection("internalProducts").doc(productId);
+    const adminsSnap = await db.collection("teamMembers").where("role", "==", "admin").get();
+    if (adminsSnap.empty) {
+      return res.status(503).json({ error: "Admin account configuration is incomplete." });
+    }
+    const [productSnap, internalSnap] = await Promise.all([productRef.get(), internalRef.get()]);
+    if (!productSnap.exists || !productSnap.data().published) {
+      return res.status(404).json({ error: "এই পণ্যটি এখন অর্ডারের জন্য উপলভ্য নয়।" });
+    }
+
+    const product = productSnap.data();
+    const internal = internalSnap.exists ? internalSnap.data() : {};
+    const unitPrice = Number(product.offerPrice ?? product.price);
+    const unitCost = Number(internal.cost ?? 0);
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(unitCost) || unitCost < 0) {
+      return res.status(400).json({ error: "পণ্যের মূল্য/ক্রয়মূল্য Admin-কে সম্পূর্ণ করতে হবে।" });
+    }
+
+    const orderRef = db.collection("storeOrders").doc(orderId);
+    const adminRefs = adminsSnap.docs.map(doc => ({
+      uid: doc.id,
+      orderRef: db.collection("users").doc(doc.id).collection("orders").doc(orderId),
+      notificationRef: db.collection("adminNotifications").doc(doc.id).collection("items").doc(orderId)
+    }));
+
+    const result = await db.runTransaction(async tx => {
+      const existing = await tx.get(orderRef);
+      if (existing.exists) return { duplicate: true };
+
+      const existingManagerOrders = await Promise.all(adminRefs.map(x => tx.get(x.orderRef)));
+      if (existingManagerOrders.some(x => x.exists)) return { duplicate: true };
+
+      const now = new Date().toISOString();
+      const totalPrice = Math.round(unitPrice * quantity * 100) / 100;
+      const order = {
+        id: orderId, source: "seller-store", sourceStoreOrderId: orderId,
+        name, phone, productName: clean(product.name, 120), size, color,
+        details: note, category: clean(product.category || "অন্যান্য", 40),
+        courier: "", price: totalPrice, cost: Math.round(unitCost * quantity * 100) / 100,
+        shipping: 0, courierCost: 0, returnCost: 0, paid: 0,
+        payment, status: "Pending", address: [district, upazila, address].join(", "),
+        date: now, payments: [], quantity
+      };
+      tx.create(orderRef, {
+        orderId, productId, name, phone, district, upazila, address,
+        productName: order.productName, quantity, size, color, note,
+        payment, status: "Pending", createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+      adminRefs.forEach((target, i) => {
+        tx.create(target.orderRef, order);
+        tx.create(target.notificationRef, {
+          type: "new-store-order", orderId, title: "নতুন অনলাইন অর্ডার",
+          message: name + " — " + order.productName,
+          createdAt: admin.firestore.FieldValue.serverTimestamp(), read: false
+        });
+      });
+      return { duplicate: false, total: totalPrice };
+    });
+
+    return res.status(200).json({ ok: true, orderId, duplicate: result.duplicate, total: result.total ?? null });
+  } catch (error) {
+    console.error("Store order error:", error);
+    return res.status(500).json({ error: "অর্ডার জমা করা যায়নি। পরে আবার চেষ্টা করুন।" });
+  }
+};
