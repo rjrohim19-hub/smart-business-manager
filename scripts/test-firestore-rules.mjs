@@ -86,7 +86,7 @@ try {
   await assertFails(getDoc(doc(customer, "internalProducts", "published")));
   await assertSucceeds(getDoc(doc(customer, "storeProducts", "legacy-public")));
   await assertFails(getDoc(doc(customer, "storeOrders", "web_order")));
-  await assertFails(getDoc(doc(anonymous, "publicProducts", "published")));
+  await assertSucceeds(getDoc(doc(anonymous, "publicProducts", "published")));
   await assertSucceeds(getDoc(doc(anonymous, "storeProducts", "legacy-public")));
   await assertFails(getDoc(doc(anonymous, "storeOrders", "web_order")));
 
