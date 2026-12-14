@@ -53,6 +53,10 @@ The product editor supports JPG/PNG/WebP uploads up to 3 MB through the trusted 
 - Steadfast: requires courier API credentials and account approval.
 - Meta Pixel / Conversion API: intentionally deferred.
 
+## Seller Admin order operations
+
+The Seller Admin page at `/store/admin.html` now includes an online-order panel. It reads orders only through the Admin-authenticated `/api/admin-store-orders` endpoint. Admins can update order status, courier name and tracking number through `/api/store-order-status`; the API mirrors those status fields to the existing Smart Business Manager order copies. Customer and guest tracking reads only the allowed public status fields. The Admin order list is limited to the latest 200 orders; the Manager remains the full business ledger.
+
 ## Test plan before production release
 
 1. Confirm the Admin UID and `teamMembers/{uid}.role == "admin"`.
