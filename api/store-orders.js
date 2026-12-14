@@ -1,4 +1,5 @@
 const admin = require("firebase-admin");
+const consumeRateLimit = require("./_rate-limit");
 
 function getDb() {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
@@ -50,6 +51,11 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    const rate = await consumeRateLimit(db, req, "store-order-create", 5, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfter));
+      return res.status(429).json({error:"অল্প সময়ে অনেক অর্ডার চেষ্টা করা হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন।"});
+    }
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const orderId = clean(body.orderId, 80);
     const productId = clean(body.productId, 120);
