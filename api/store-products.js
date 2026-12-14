@@ -57,3 +57,5 @@ module.exports=async function(req,res){
     return res.status(200).json({ok:true,id});
   }catch(e){console.error("Product API:",e);return res.status(500).json({error:"পণ্য সংরক্ষণ করা যায়নি।"})}
 };
+
+module.exports.config = { api: { bodyParser: { sizeLimit: "4.5mb" } } };
