@@ -33,6 +33,8 @@ module.exports=async function(req,res){
     const b=req.body&&typeof req.body==="object"?req.body:{};
     const id=clean(b.id,100)||("p_"+require("crypto").randomUUID());
     const name=clean(b.name,120),description=clean(b.description,1000),category=clean(b.category,40);
+    const sizes=Array.isArray(b.sizes)?b.sizes.map(x=>clean(x,20)).filter(Boolean).slice(0,20):String(b.sizes||"").split(",").map(x=>clean(x,20)).filter(Boolean).slice(0,20);
+    const colors=Array.isArray(b.colors)?b.colors.map(x=>clean(x,30)).filter(Boolean).slice(0,20):String(b.colors||"").split(",").map(x=>clean(x,30)).filter(Boolean).slice(0,20);
     const price=Number(b.price),offerPrice=Number(b.offerPrice||b.price),cost=Number(b.cost||0),deliveryCharge=Number(b.deliveryCharge||0);
     let imageUrl=clean(b.imageUrl,1500);const published=b.published!==false;
     if(!name||!Number.isFinite(price)||price<=0||!Number.isFinite(offerPrice)||offerPrice<=0||offerPrice>price||!Number.isFinite(cost)||cost<0||!Number.isFinite(deliveryCharge)||deliveryCharge<0)return res.status(400).json({error:"পণ্যের নাম ও সঠিক দাম দিন। অফার মূল্য নিয়মিত দামের বেশি হতে পারবে না।"});
@@ -47,7 +49,7 @@ module.exports=async function(req,res){
       imageUrl="https://firebasestorage.googleapis.com/v0/b/"+bucket.name+"/o/"+encodeURIComponent(file.name)+"?alt=media&token="+token;
     }
     if(imageUrl&&!/^https:\/\//i.test(imageUrl))return res.status(400).json({error:"ছবির HTTPS লিংক দিতে হবে।"});
-    const safe={name,description,category,price,offerPrice,deliveryCharge,imageUrl,published,updatedAt:admin.firestore.FieldValue.serverTimestamp()};
+    const safe={name,description,category,sizes,colors,price,offerPrice,deliveryCharge,imageUrl,published,updatedAt:admin.firestore.FieldValue.serverTimestamp()};
     await store.runTransaction(async tx=>{
       tx.set(store.collection("publicProducts").doc(id),safe,{merge:true});
       tx.set(store.collection("internalProducts").doc(id),{cost,updatedAt:admin.firestore.FieldValue.serverTimestamp()},{merge:true});
