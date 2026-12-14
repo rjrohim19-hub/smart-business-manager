@@ -30,6 +30,11 @@ module.exports = async function handler(req, res) {
     try {
       const header = String(req.headers.authorization || "");
       if (!header.startsWith("Bearer ")) {
+        const rate = await consumeRateLimit(db, req, "guest-order-tracking", 20, 10 * 60 * 1000);
+        if (!rate.allowed) {
+          res.setHeader("Retry-After", String(rate.retryAfter));
+          return res.status(429).json({error:"অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"});
+        }
         const orderId=clean(req.query?.orderId,80),phone=clean(req.query?.phone,20).replace(/[\s-]/g,"");
         if(!/^web_[a-f0-9-]{20,60}$/i.test(orderId)||!/^01[3-9]\d{8}$/.test(phone))return res.status(400).json({error:"অর্ডার নম্বর ও মোবাইল নম্বর দিন।"});
         const one=await db.collection("storeOrders").doc(orderId).get();
