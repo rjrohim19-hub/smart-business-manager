@@ -27,7 +27,7 @@ The current production Firestore rules were not present in this repository and w
 
 ## Product image handling
 
-The product editor supports JPG/PNG/WebP uploads up to 3 MB through the trusted Vercel API. The Firebase service account must also have permission to create objects in the configured Storage bucket. Images are stored under `store-products/` and served using time-limited signed URLs. Verify the bucket and service-account Storage IAM permissions before testing uploads.
+The product editor supports JPG/PNG/WebP uploads up to 3 MB through the trusted Vercel API. The Firebase service account must also have permission to create objects in the configured Storage bucket. Images are stored under `store-products/` and served using Firebase Storage download-token URLs. These token URLs are effectively bearer links: anyone who has the URL can view the image, so do not upload private/customer images there. Verify the bucket and service-account Storage IAM permissions before testing uploads.
 
 ## External services not yet connected
 
