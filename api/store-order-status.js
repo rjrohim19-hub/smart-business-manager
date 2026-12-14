@@ -29,9 +29,9 @@ module.exports=async function(req,res){
      storeOrderUpdatedAt:admin.firestore.FieldValue.serverTimestamp()
     });
    });
-   return true;
+   return managerOrders.filter(snap=>snap.exists).length;
   });
-  if(!updated)return res.status(404).json({error:"Store order not found"});
-  return res.status(200).json({ok:true,managerCopiesUpdated:managerRefs.length});
+  if(updated===false)return res.status(404).json({error:"Store order not found"});
+  return res.status(200).json({ok:true,managerCopiesUpdated:updated});
  }catch(e){console.error("Store order status API:",e);return res.status(500).json({error:"অর্ডারের অবস্থা আপডেট করা যায়নি।"})}
 };
