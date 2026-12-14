@@ -14,8 +14,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
       - run: npm install --ignore-scripts
       - name: Check API syntax
         run: for file in api/*.js; do node --check "$file"; done
       - name: Check inline browser JavaScript syntax
         run: node scripts/check-inline-js.cjs
+      - name: Test Firestore security rules in emulator
+        run: npx firebase emulators:exec --only firestore --project demo-smart-business-manager-rules "node scripts/test-firestore-rules.mjs"
