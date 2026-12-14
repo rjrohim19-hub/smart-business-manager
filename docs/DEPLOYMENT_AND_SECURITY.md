@@ -4,7 +4,7 @@ This feature branch is intentionally not production-ready until every item below
 
 ## Vercel environment variable
 
-Add `FIREBASE_SERVICE_ACCOUNT` to the Vercel project for Production, Preview and Development as appropriate. Its value must be the complete Firebase service-account JSON for the existing Firebase project. Keep it only in Vercel Environment Variables; never commit it or paste it into chat. The service account must have only the server permissions required for Firestore and Firebase Authentication token verification.
+Add `FIREBASE_SERVICE_ACCOUNT` to the Vercel project for Production, Preview and Development as appropriate. Its value must be the complete Firebase service-account JSON for the existing Firebase project. Keep it only in Vercel Environment Variables; never commit it or paste it into chat. The service account must have only the server permissions required for Firestore and Firebase Authentication token verification, plus Storage object creation for product image uploads.
 
 After changing environment variables, redeploy the Preview deployment.
 
@@ -16,14 +16,20 @@ The current implementation expects the existing Firestore collection:
 
 The existing admin's Firebase Auth UID must match the document ID and the role must be exactly `admin`. Do not grant this role to customer accounts. The public customer signup flow creates ordinary Firebase Auth users only.
 
-## Firestore rules are a production blocker
+## Firestore rules
 
-The current production Firestore rules were not present in this repository and were not read or changed. Before enabling the store:
-- Allow a signed-in user to read only their own `teamMembers/{uid}` membership document.
-- Allow only Admin members to read/write `publicProducts` and `internalProducts` from trusted admin surfaces.
-- Deny all direct client access to `storeOrders` and `adminNotifications`; the Vercel API uses Firebase Admin SDK and bypasses client rules.
-- Restrict `users/{uid}/orders` to the authorized Admin role. Do not rely only on hidden navigation or browser-side checks.
-- Preserve any existing team-management and Smart Business Manager rules after reviewing the actual current rules. Do not replace the live rules with a guessed file.
+A reviewed draft is now included at the repository root as `firestore.rules`. It is committed only to this feature branch; it has NOT been published to Firebase and production rules have NOT been changed.
+
+Important behavior:
+- A signed-in user can read only their own `teamMembers/{uid}` membership document. Client-side membership writes are denied.
+- Existing `businessData` read/write access remains available to Admin and Staff members.
+- `users/{uid}/orders` is accessible only to the Admin whose UID matches the path. This preserves the Manager's own-account cloud sync while preventing customer accounts from reading or changing business order records.
+- Direct client access to `storeOrders` is denied. The Vercel API uses Firebase Admin SDK, which bypasses Firestore client rules.
+- The Manager currently reads its own `adminNotifications/{uid}/items` and marks the `read` field. Therefore the draft allows only that Admin to read/update only the `read` field on their own notification items; client creation and deletion are denied. New notifications are created by the trusted Firebase Admin SDK.
+- Public visitors can read only published `publicProducts`; Admins can read/manage the catalog. `internalProducts` is Admin-only.
+- Legacy `storeProducts` remains publicly readable and Admin-writable to avoid unexpectedly breaking an older page that may still use it.
+
+Do not paste these rules into the live Firebase Console until the current production rules and the Admin UID/role have been checked, and the draft has passed a Firebase Rules Emulator test. Preserve any additional live rules or collections not represented here.
 
 ## Product image handling
 
@@ -38,12 +44,14 @@ The product editor supports JPG/PNG/WebP uploads up to 3 MB through the trusted 
 
 ## Test plan before production release
 
-1. Confirm the admin UID and `teamMembers/{uid}.role == "admin"`.
+1. Confirm the Admin UID and `teamMembers/{uid}.role == "admin"`.
 2. Set the Vercel service-account environment variable securely.
-3. Apply reviewed Firestore rules and verify unauthorized reads/writes are denied.
-4. Create and publish a product; verify the public catalog never exposes cost.
-5. Place a guest COD order and an account COD order.
-6. Verify each order appears exactly once in the Admin Smart Business Manager and an admin notification is created.
-7. Verify a customer can read only their own order history.
-8. Verify an ordinary customer cannot open the manager or read private costs, profit, customer balances, or other customers' orders.
-9. Test mobile layout and the full order lifecycle before promoting the branch to production.
+3. Test `firestore.rules` in the Firebase Emulator Suite, including allowed and denied access for Admin, Staff, and ordinary customer accounts.
+4. Verify a customer cannot read or write `teamMembers`, private products, Manager orders, notifications, or store orders directly.
+5. Verify an Admin can read their own Manager orders and notifications, mark only their own notification `read` field, and manage products.
+6. Create and publish a product; verify the public catalog never exposes cost.
+7. Place a guest COD order and an account COD order.
+8. Verify each order appears exactly once in the Admin Smart Business Manager and an Admin notification is created.
+9. Verify a customer can read only their own order history through the server API.
+10. Verify an ordinary customer cannot open the Manager or read private costs, profit, customer balances, or other customers' orders.
+11. Test mobile layout and the full order lifecycle before promoting the branch to production.
