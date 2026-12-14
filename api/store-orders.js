@@ -28,7 +28,13 @@ module.exports = async function handler(req, res) {
   if (req.method === "GET") {
     try {
       const header = String(req.headers.authorization || "");
-      if (!header.startsWith("Bearer ")) return res.status(401).json({ error: "Customer login required" });
+      if (!header.startsWith("Bearer ")) {
+        const orderId=clean(req.query?.orderId,80),phone=clean(req.query?.phone,20).replace(/[\\s-]/g,"");
+        if(!/^web_[a-f0-9-]{20,60}$/i.test(orderId)||!/^01[3-9]\\d{8}$/.test(phone))return res.status(400).json({error:"অর্ডার নম্বর ও মোবাইল নম্বর দিন।"});
+        const one=await db.collection("storeOrders").doc(orderId).get();
+        if(!one.exists||String(one.data().phone||"").replace(/[\\s-]/g,"")!==phone)return res.status(404).json({error:"অর্ডার পাওয়া যায়নি। তথ্য যাচাই করুন।"});
+        const x=one.data();return res.status(200).json({orderId,productName:x.productName,status:x.status,trackingNumber:x.trackingNumber||"",courier:x.courier||"",createdAt:x.createdAt||null});
+      }
       const decoded = await admin.auth().verifyIdToken(header.slice(7));
       const snap = await db.collection("storeOrders").where("customerUid", "==", decoded.uid).limit(50).get();
       const orders = snap.docs.map(d => ({ orderId: d.id, ...d.data() })).sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
