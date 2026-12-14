@@ -1,7 +1,7 @@
 const admin = require("firebase-admin");
 function db() {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) throw new Error("FIREBASE_SERVICE_ACCOUNT is not configured");
-  if (!admin.apps.length) admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))});
+  if (!admin.apps.length) admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),storageBucket:"smart-business-manager-96f1e.firebasestorage.app"});
   return admin.firestore();
 }
 function clean(v,n=500){return String(v??"").trim().slice(0,n)}
