@@ -111,7 +111,7 @@ module.exports = async function handler(req, res) {
 
     const result = await db.runTransaction(async tx => {
       const existing = await tx.get(orderRef);
-      if (existing.exists) return { duplicate: true };
+      if (existing.exists) return { duplicate: true, total: Number(existing.data().total || 0) };
 
       const existingManagerOrders = await Promise.all(adminRefs.map(x => tx.get(x.orderRef)));
       if (existingManagerOrders.some(x => x.exists)) return { duplicate: true };
@@ -130,7 +130,7 @@ module.exports = async function handler(req, res) {
       };
       tx.create(orderRef, {
         orderId, productId, name, phone, district, upazila, address,
-        productName: order.productName, quantity, size, color, note,
+        productName: order.productName, quantity, size, color, note, price: totalPrice, shipping, total: totalPrice + shipping,
         payment, status: "Pending", customerUid, createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
       adminRefs.forEach((target, i) => {
