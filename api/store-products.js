@@ -9,8 +9,19 @@ module.exports=async function(req,res){
   res.setHeader("Cache-Control","no-store");
   let store;try{store=db()}catch(e){return res.status(503).json({error:"সার্ভার কনফিগার করা হয়নি।"})}
   if(req.method==="GET"){
-    try{const snap=await store.collection("publicProducts").where("published","==",true).get();return res.status(200).json({products:snap.docs.map(d=>({id:d.id,...d.data()}))})}
-    catch(e){console.error(e);return res.status(500).json({error:"পণ্য লোড করা যায়নি।"})}
+    try{
+      const header=String(req.headers.authorization||"");
+      if(header.startsWith("Bearer ")){
+        const decoded=await admin.auth().verifyIdToken(header.slice(7));
+        const member=await store.collection("teamMembers").doc(decoded.uid).get();
+        if(!member.exists||member.data().role!=="admin")return res.status(403).json({error:"Admin access required"});
+        const snap=await store.collection("publicProducts").get();
+        const products=await Promise.all(snap.docs.map(async d=>{const internal=await store.collection("internalProducts").doc(d.id).get();return {id:d.id,...d.data(),cost:internal.exists?Number(internal.data().cost||0):0}}));
+        return res.status(200).json({products,admin:true});
+      }
+      const snap=await store.collection("publicProducts").where("published","==",true).get();
+      return res.status(200).json({products:snap.docs.map(d=>({id:d.id,...d.data()}))});
+    }catch(e){console.error(e);return res.status(500).json({error:"পণ্য লোড করা যায়নি।"})}
   }
   if(req.method!=="POST"){res.setHeader("Allow","GET, POST");return res.status(405).end()}
   try{
