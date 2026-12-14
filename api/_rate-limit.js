@@ -5,13 +5,20 @@ function clientIp(req) {
   return forwarded || String(req.socket?.remoteAddress || "unknown");
 }
 
-module.exports = async function consumeRateLimit(db, req, scope, limit, windowMs) {
-  const ipHash = crypto.createHash("sha256")
-    .update(clientIp(req))
+function privateHash(value) {
+  const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || "{}");
+  if (!serviceAccount.private_key) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT private key is required for rate-limit hashing");
+  }
+  return crypto.createHmac("sha256", serviceAccount.private_key)
+    .update(value)
     .digest("hex");
-  const ref = db.collection("apiRateLimits").doc(crypto.createHash("sha256")
-    .update(scope + ":" + ipHash)
-    .digest("hex"));
+}
+
+module.exports = async function consumeRateLimit(db, req, scope, limit, windowMs) {
+  const ref = db.collection("apiRateLimits").doc(
+    privateHash(scope + ":" + clientIp(req))
+  );
   const now = Date.now();
 
   return db.runTransaction(async tx => {
@@ -33,13 +40,8 @@ module.exports = async function consumeRateLimit(db, req, scope, limit, windowMs
     tx.set(ref, {
       windowStartedAt: nextStart,
       count: nextCount,
-      updatedAt: adminTimestamp()
+      updatedAt: require("firebase-admin").firestore.FieldValue.serverTimestamp()
     });
     return { allowed: true };
   });
 };
-
-function adminTimestamp() {
-  const admin = require("firebase-admin");
-  return admin.firestore.FieldValue.serverTimestamp();
-}
