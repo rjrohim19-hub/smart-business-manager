@@ -62,6 +62,11 @@ try {
   await assertFails(setDoc(doc(admin, "adminNotifications", adminUid, "items", "forged"), { read: false }));
   await assertFails(getDocs(collection(admin, "adminNotifications", otherUid, "items")));
 
+  // API rate-limit counters are never exposed to browser clients.
+  await assertFails(getDoc(doc(admin, "apiRateLimits", "ip-hash")));
+  await assertFails(setDoc(doc(admin, "apiRateLimits", "ip-hash"), { count: 1 }));
+  await assertFails(getDoc(doc(anonymous, "apiRateLimits", "ip-hash")));
+
   // Product permissions.
   await assertSucceeds(getDoc(doc(admin, "publicProducts", "hidden")));
   await assertSucceeds(getDoc(doc(admin, "internalProducts", "published")));
