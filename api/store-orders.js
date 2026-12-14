@@ -1,5 +1,5 @@
 const admin = require("firebase-admin");
-const consumeRateLimit = require("./_rate-limit");
+const consumeRateLimit = require("../lib/rate-limit");
 
 function getDb() {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
