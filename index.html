@@ -733,7 +733,8 @@ async function syncCloudOrders(){
   console.error(e);setCloudStatus("Cloud sync error",false);
  }finally{cloudBusy=false}
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new Date();try{renderAll()}catch(e){console.error("Dashboard refresh error after save:",e)}if(currentUser)syncCloudOrders()}
+async function syncStoreOrderStatuses(){if(!currentUser)return;try{const token=await currentUser.getIdToken();const list=orders.filter(o=>o.sourceStoreOrderId).slice(0,100);for(const o of list){const r=await fetch("/api/store-order-status",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({orderId:o.sourceStoreOrderId,status:o.status,courier:o.courier||"",trackingNumber:o.trackingNumber||""})});if(!r.ok)console.warn("Store status sync failed:",o.id,await r.text())}}catch(e){console.warn("Store status sync unavailable:",e)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new Date();try{renderAll()}catch(e){console.error("Dashboard refresh error after save:",e)}if(currentUser){syncCloudOrders();syncStoreOrderStatuses()}}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("sidebar").classList.remove("open");if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
