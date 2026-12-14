@@ -30,8 +30,9 @@ module.exports = async function handler(req, res) {
       const header = String(req.headers.authorization || "");
       if (!header.startsWith("Bearer ")) return res.status(401).json({ error: "Customer login required" });
       const decoded = await admin.auth().verifyIdToken(header.slice(7));
-      const snap = await db.collection("storeOrders").where("customerUid", "==", decoded.uid).orderBy("createdAt", "desc").limit(50).get();
-      return res.status(200).json({ orders: snap.docs.map(d => ({ orderId: d.id, ...d.data() })) });
+      const snap = await db.collection("storeOrders").where("customerUid", "==", decoded.uid).limit(50).get();
+      const orders = snap.docs.map(d => ({ orderId: d.id, ...d.data() })).sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      return res.status(200).json({ orders });
     } catch (error) {
       console.error("Customer order history:", error);
       return res.status(500).json({ error: "অর্ডারের ইতিহাস লোড করা যায়নি।" });
