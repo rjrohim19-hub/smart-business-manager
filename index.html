@@ -45,17 +45,82 @@ input:focus,textarea:focus,select:focus{border-color:#579bff;box-shadow:0 0 0 3p
 .catalog-count{font-size:12px;color:#aab6c8;white-space:nowrap}
 .product-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.product-actions .btn{width:100%;margin:0;padding:10px 8px;font-size:13px}.detail-photo{width:100%;max-height:330px;object-fit:contain;background:#101a28;border-radius:15px;margin:4px 0 12px}.detail-meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.detail-chip{font-size:12px;color:#c8d9ef;border:1px solid #ffffff20;background:#ffffff0b;border-radius:30px;padding:5px 10px}
 @media(max-width:560px){.catalog-tools{gap:8px}.catalog-tools input{flex-basis:100%;min-width:0}.catalog-tools select{flex:1;min-width:0}.catalog-count{width:100%}}
+
+/* Rubaiya storefront — reference-matched light shopping UI */
+:root{color-scheme:light;--bg:#f4f8ff;--panel:#fff;--line:#e5edf8;--text:#17233f;--muted:#71809a;--blue:#155eef}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% 0,#e0efff 0,transparent 42%),linear-gradient(180deg,#f6f9ff,#edf4ff 100%);color:#17233f;padding-bottom:105px}
+.wrap{max-width:1160px;padding:18px 24px 35px}
+.nav{position:sticky;top:0;z-index:4;margin:0 -24px 20px;padding:14px 24px;background:#f7faffed;backdrop-filter:blur(18px);border-bottom:1px solid #dce8f8}
+.brand{color:#1455bd}.brand small{color:#73819a}
+.btn{color:#20304d;background:#fff;border:1px solid #e2eaf6;border-radius:24px;box-shadow:0 5px 18px #244a8010}
+.btn:hover{background:#f3f7ff;border-color:#b9d0f4}
+.primary{color:#fff;background:linear-gradient(135deg,#1769f5,#0752d8);box-shadow:0 8px 20px #1769f533}
+.primary:hover{background:linear-gradient(135deg,#2878ff,#0752d8)}
+.hero{min-height:245px;padding:clamp(25px,5vw,52px);border:0;border-radius:28px;background:linear-gradient(110deg,#e4f1ff 0%,#d4e8ff 55%,#b9d8fb 100%);box-shadow:0 15px 38px #315b9214;color:#10254c}
+.hero:after{border-color:#3975c51c;box-shadow:0 0 0 28px #3975c510,0 0 0 58px #3975c508}
+.hero h1{max-width:560px;color:#10254c;font-size:clamp(27px,4.8vw,42px)}
+.hero p{color:#526987;max-width:520px}
+.bar{margin:25px 0 13px}.bar h2{font-size:22px;color:#17233f}
+#loadStatus{background:#e7f7ef;color:#168653;border:1px solid #cceedd}
+.catalog-tools{padding:4px 0 8px}
+.catalog-tools input,.catalog-tools select{background:#fff;color:#263653;border:1px solid #e3ebf7;box-shadow:0 5px 18px #244a8009}
+.catalog-tools input:focus,.catalog-tools select:focus{border-color:#7eafff;box-shadow:0 0 0 3px #1769f51c}
+.catalog-count{color:#71809a}
+.grid{gap:17px}
+.product{background:#fff;border:1px solid #e7edf7;border-radius:22px;box-shadow:0 9px 26px #294b7b0c}
+.product:hover{border-color:#b8d1fa;box-shadow:0 14px 30px #294b7b16}
+.photo{background:linear-gradient(145deg,#edf5ff,#dcecff);color:#8798b2}
+.photo img{object-fit:contain}
+.pbody{padding:15px}
+.pbody h3{color:#182947}.desc{color:#7a879b}
+.price{color:#1559ce;font-size:22px}.old{color:#98a3b4}
+.product-actions .btn{border-radius:13px}
+.empty{background:#fff;color:#71809a;border-color:#dce7f5}
+.modal{background:#13294b66;backdrop-filter:blur(8px)}
+.dialog{background:#fff;color:#17233f;border:1px solid #e3ebf7;box-shadow:0 25px 70px #18355c30}
+.dialog h2{color:#172b50}
+.field label{color:#667792}
+input,textarea,select{background:#f8faff;color:#20304d;border:1px solid #dce6f4}
+input:focus,textarea:focus,select:focus{border-color:#78aaff;box-shadow:0 0 0 3px #1769f51a}
+.notice{color:#71809a}
+.detail-photo{background:#edf5ff}
+.detail-chip{color:#315b91;border-color:#dce8f8;background:#f2f7ff}
+.status{color:#168653}
+.category-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0 25px}
+.category-shortcuts button{min-width:0;border:1px solid #e6edf8;border-radius:20px;background:#fff;padding:13px 8px;color:#263653;font-weight:700;box-shadow:0 7px 20px #294b7b0a;cursor:pointer;transition:.18s}
+.category-shortcuts button:hover,.category-shortcuts button.active{border-color:#a9c9fb;background:#eaf3ff;color:#1559ce;transform:translateY(-2px)}
+.category-shortcuts .cat-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 7px;border-radius:15px;background:#edf5ff;font-size:25px}
+.bottom-nav{position:fixed;z-index:30;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(590px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-around;gap:5px;padding:9px;background:#101d42;border-radius:35px;box-shadow:0 12px 35px #142a5540}
+.bottom-nav button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 9px;border:0;border-radius:28px;background:transparent;color:#dce8ff;font-weight:700;cursor:pointer}
+.bottom-nav button.active{background:#155eef;color:#fff;box-shadow:0 5px 15px #155eef55}
+.bottom-nav .nav-icon{font-size:20px;line-height:1}
+@media(max-width:760px){.wrap{padding:12px 14px 25px}.nav{margin:0 -14px 15px;padding:12px 14px}.hero{min-height:205px;border-radius:23px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.pbody{padding:11px}.pbody h3{font-size:15px}.price{font-size:19px}.category-shortcuts{gap:8px;margin:15px 0 20px}.category-shortcuts button{padding:10px 4px;border-radius:16px;font-size:12px}.category-shortcuts .cat-icon{width:45px;height:45px;font-size:22px}.bottom-nav{width:calc(100% - 24px);padding:8px}.bottom-nav button{font-size:11px;padding:11px 5px;flex-direction:column;gap:4px}.bottom-nav .nav-icon{font-size:19px}}
+@media(max-width:420px){.nav{align-items:center}.nav>div:last-child{gap:5px}.nav .btn{font-size:11px;padding:8px 9px}.brand{font-size:16px}.brand small{font-size:10px}.hero h1{font-size:25px}.hero p{font-size:13px}.category-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="nav"><div class="brand">🧥 Rubaiya Garments<small>স্টাইল ও মানের বিশ্বস্ত ঠিকানা</small></div><div><button class="btn" id="accountBtn">লগইন</button> <button class="btn" id="ordersBtn">আমার অর্ডার</button></div></header>
 <section class="hero"><h1>আপনার পছন্দের পোশাক, এখন অনলাইনে</h1><p>পছন্দের পণ্য বেছে নিন, সহজেই অর্ডার করুন। অ্যাকাউন্ট ছাড়াও অর্ডার করা যাবে।</p></section>
-<div class="bar"><h2>আমাদের পণ্য</h2><span class="status" id="loadStatus">পণ্য লোড হচ্ছে…</span></div>
+<div class="category-shortcuts" aria-label="পোশাকের ক্যাটাগরি">
+<button type="button" data-category="জ্যাকেট"><span class="cat-icon">🧥</span>জ্যাকেট</button>
+<button type="button" data-category="হুডি"><span class="cat-icon">👕</span>হুডি</button>
+<button type="button" data-category="শার্ট"><span class="cat-icon">👔</span>শার্ট</button>
+<button type="button" data-category="প্যান্ট"><span class="cat-icon">👖</span>প্যান্ট</button>
+</div>
+<div class="bar"><h2>জনপ্রিয় পণ্য</h2><span class="status" id="loadStatus">পণ্য লোড হচ্ছে…</span></div>
 <div class="catalog-tools"><input id="productSearch" type="search" placeholder="পণ্যের নাম দিয়ে খুঁজুন…" aria-label="পণ্য খুঁজুন"><select id="categoryFilter" aria-label="ক্যাটাগরি"><option value="">সব ক্যাটাগরি</option><option>জ্যাকেট</option><option>হুডি</option><option>শার্ট</option><option>প্যান্ট</option><option>টি-শার্ট</option><option>অন্যান্য</option></select><select id="sortProducts" aria-label="পণ্যের সাজানো"><option value="featured">সাজানো: ডিফল্ট</option><option value="price-low">দাম: কম থেকে বেশি</option><option value="price-high">দাম: বেশি থেকে কম</option><option value="name">নাম অনুযায়ী</option></select><span class="catalog-count" id="catalogCount"></span></div>
 <section class="grid" id="products"><div class="empty">পণ্য লোড হচ্ছে…</div></section>
 <p class="notice">অর্ডার করার জন্য অ্যাকাউন্ট বাধ্যতামূলক নয়। অনলাইন পেমেন্ট চালু হলে যাচাইকৃত পেমেন্ট গেটওয়ের মাধ্যমে নেওয়া হবে।</p>
 </div>
+<nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+<button type="button" class="active" data-nav="home"><span class="nav-icon">⌂</span>হোম</button>
+<button type="button" data-nav="products"><span class="nav-icon">▦</span>পণ্য</button>
+<button type="button" data-nav="orders"><span class="nav-icon">▣</span>অর্ডার</button>
+<button type="button" data-nav="account"><span class="nav-icon">♙</span>অ্যাকাউন্ট</button>
+</nav>
 <div class="modal" id="productDetails"><div class="dialog"><h2 id="detailName">পণ্যের বিবরণ</h2><div id="detailContent"></div><div class="actions"><button type="button" class="btn" id="closeDetails">বন্ধ</button><button type="button" class="btn primary" id="detailOrder">অর্ডার করুন</button></div></div></div>
 <div class="modal" id="checkout"><div class="dialog"><h2>অর্ডার সম্পন্ন করুন</h2><div id="selectedProduct" class="notice"></div>
 <form id="checkoutForm"><div class="fields">
@@ -90,5 +155,8 @@ if(auth)auth.onAuthStateChanged(user=>{$("accountBtn").textContent=user?"আম�
 async function boot(){try{const response=await fetch("/api/store-products");const data=await response.json();if(!response.ok)throw new Error(data.error||"load failed");items=Array.isArray(data.products)?data.products:[];$("loadStatus").textContent=items.length+"টি পণ্য";render()}catch(e){console.error(e);$("loadStatus").textContent="পণ্য লোড করা যায়নি";$("products").innerHTML='<div class="empty">পণ্য সার্ভার সংযোগ প্রস্তুত নয়।</div>'}}
 $("checkoutForm").addEventListener("submit",async e=>{e.preventDefault();if(!chosen){$("checkoutMsg").textContent="আগে একটি পণ্য নির্বাচন করুন।";return}const form=e.currentTarget,submit=form.querySelector('button[type="submit"]'),f=new FormData(form),v=Object.fromEntries(f.entries());const quantity=Math.max(1,Math.min(10,Number(v.quantity)||1));const orderId=getPendingOrderId();submit.disabled=true;submit.textContent="পাঠানো হচ্ছে…";try{const response=await fetch("/api/store-orders",{method:"POST",headers:{"Content-Type":"application/json",...(auth.currentUser?{"Authorization":"Bearer "+await auth.currentUser.getIdToken()}: {})},body:JSON.stringify({orderId,productId:chosen.id,name:v.name,phone:v.phone,division:v.division,district:v.district,upazila:v.upazila,address:v.address,size:v.size,color:v.color,quantity,payment:v.payment,note:v.note})});const result=await response.json();if(!response.ok)throw new Error(result.error||"অর্ডার জমা হয়নি");$("checkoutMsg").textContent="অর্ডার জমা হয়েছে! অর্ডার নম্বর: "+result.orderId+" · মোট: ৳"+Number(result.total||0).toLocaleString("en-US");form.reset();pendingOrderId=null;sessionStorage.removeItem("sbm_pending_store_order");}catch(err){$("checkoutMsg").textContent=err.message||"অর্ডার জমা হয়নি। পরে আবার চেষ্টা করুন।"}finally{submit.disabled=false;submit.textContent="অর্ডার পাঠান"}});
 boot();
+
+document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{$("categoryFilter").value=b.dataset.category;render();document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));$("products").scrollIntoView({behavior:"smooth",block:"start"})}));
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const target=b.dataset.nav;if(target==="orders")$("ordersBtn").click();else if(target==="account")$("accountBtn").click();else if(target==="products")$("products").scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"})}));
 </script>
 </body></html>
