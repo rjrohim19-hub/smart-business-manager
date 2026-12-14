@@ -46,7 +46,7 @@ The product editor supports JPG/PNG/WebP uploads up to 3 MB through the trusted 
 
 1. Confirm the Admin UID and `teamMembers/{uid}.role == "admin"`.
 2. Set the Vercel service-account environment variable securely.
-3. Test `firestore.rules` in the Firebase Emulator Suite, including allowed and denied access for Admin, Staff, and ordinary customer accounts.
+3. Run the automated Firestore Rules Emulator suite (`scripts/test-firestore-rules.mjs`) from GitHub Actions. It checks allowed and denied access for Admin, Staff, ordinary customers and anonymous visitors, including Manager orders, notifications, product visibility and private costs. Repeat the same suite locally before production release.
 4. Verify a customer cannot read or write `teamMembers`, private products, Manager orders, notifications, or store orders directly.
 5. Verify an Admin can read their own Manager orders and notifications, mark only their own notification `read` field, and manage products.
 6. Create and publish a product; verify the public catalog never exposes cost.
