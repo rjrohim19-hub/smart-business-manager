@@ -301,7 +301,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
  const answer=q=>{
   const s=q.toLocaleLowerCase("bn");
   const catalog=Array.isArray(items)?items:[];
-  const found=catalog.filter(p=>[p.name,p.category,p.description].some(v=>String(v||"").toLocaleLowerCase("bn").includes(s.replace(/দেখাও|দেখান|দাম|কত|আছে|চাই/g,"").trim())&&s.trim().length>1)).slice(0,4);
+  const keyword=s.replace(/দেখাও|দেখান|দাম|কত|আছে|চাই|পণ্য|দেখতে/g,"").trim();const found=keyword?catalog.filter(p=>[p.name,p.category,p.description].some(v=>String(v||"").toLocaleLowerCase("bn").includes(keyword))).slice(0,4):[];
   if(/হ্যালো|হাই|আসসালামু|সালাম|hello/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কীভাবে সাহায্য করতে পারি? পণ্যের নাম, দাম বা অর্ডার সম্পর্কে জিজ্ঞেস করুন।";
   if(/ডেলিভারি|কুরিয়ার|চার্জ/.test(s)){const charges=catalog.map(p=>Number(p.deliveryCharge||0)).filter(n=>n>0);return charges.length?"পণ্যের বিস্তারিত অংশে নির্দিষ্ট ডেলিভারি চার্জ দেখা যাবে। কিছু পণ্যের চার্জ আলাদা হতে পারে। আপনার ঠিকানাসহ অর্ডার দিলে আমাদের টিম নিশ্চিত করবে।":"ডেলিভারি চার্জ ঠিকানা ও পণ্য অনুযায়ী নিশ্চিত করা হবে। অর্ডার জমা দিলে আমাদের টিম ফোনে জানাবে।";}
   if(/অর্ডার|কিনব|কিনতে|বুকিং/.test(s))return "অর্ডার করতে পছন্দের পণ্যের নিচে ‘অর্ডার’ চাপুন। নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে ফর্ম জমা দিন। বর্তমানে Cash on Delivery অর্ডার নেওয়া হচ্ছে।";
