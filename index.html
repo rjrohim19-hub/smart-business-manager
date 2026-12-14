@@ -210,6 +210,21 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 .shop-assist-form button{border:0;border-radius:50%;width:42px;background:#155eef;color:#fff;font-size:18px}
 @media(max-width:600px){.shop-assist-launch{right:12px;bottom:94px;padding:9px 12px;font-size:12px}.shop-assist-panel{right:10px;bottom:148px;width:calc(100vw - 20px);height:min(470px,calc(100dvh - 175px))}}
 
+
+.shop-assist-voice{border:0;border-radius:50%;width:42px;height:42px;background:#e7f1ff;color:#155eef;font-size:18px;flex:0 0 42px}
+.shop-assist-voice.listening{background:#ffe5e9;color:#d71945;animation:assistPulse 1s infinite}
+@keyframes assistPulse{50%{box-shadow:0 0 0 7px #e52b4b22}}
+.shop-assist-status{font-size:11px;color:#60728e;padding:0 13px 7px;min-height:18px}
+.shop-assist-products{display:grid;gap:9px;margin-top:9px}
+.shop-assist-product{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:8px;border:1px solid #dce7f5;border-radius:13px;background:#fff;color:#20314c}
+.shop-assist-product img{width:66px;height:78px;object-fit:cover;border-radius:9px;background:#edf2f8}
+.shop-assist-product strong{display:block;font-size:13px;line-height:1.35}
+.shop-assist-product small{display:block;color:#62728a;margin:4px 0}
+.shop-assist-product .assist-price{font-weight:800;color:#125bd7;font-size:13px}
+.shop-assist-product button{border:0;border-radius:8px;padding:6px 9px;background:#155eef;color:white;font-size:11px;margin:5px 5px 0 0}
+.shop-assist-form{grid-template-columns:minmax(0,1fr) 42px 42px}
+.shop-assist-form input{min-width:0}
+
 </style>
 </head>
 <body>
@@ -285,37 +300,66 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
  <header class="shop-assist-head"><div><strong>✦ Rubaiya Shop Assistant</strong><small>পণ্য ও অর্ডার বিষয়ে সাহায্য</small></div><button class="shop-assist-close" id="shopAssistClose" type="button" aria-label="বন্ধ">×</button></header>
  <div class="shop-assist-messages" id="shopAssistMessages"><div class="shop-assist-msg botmsg">আসসালামু আলাইকুম! 😊 Rubaiya Garments-এ স্বাগতম। কোন পণ্য, দাম, সাইজ বা অর্ডার সম্পর্কে জানতে চান?</div></div>
  <div class="shop-assist-quick"><button type="button" data-assist="পণ্যের দাম কত?">দাম জানতে চাই</button><button type="button" data-assist="জ্যাকেট দেখাও">জ্যাকেট দেখাও</button><button type="button" data-assist="ডেলিভারি চার্জ কত?">ডেলিভারি</button><button type="button" data-assist="কীভাবে অর্ডার করব?">অর্ডার</button></div>
- <form class="shop-assist-form" id="shopAssistForm"><input id="shopAssistInput" placeholder="আপনার প্রশ্ন লিখুন..." maxlength="300" autocomplete="off" aria-label="আপনার প্রশ্ন"><button type="submit" aria-label="পাঠান">➤</button></form>
+ <div class="shop-assist-status" id="shopAssistStatus">মাইক্রোফোনে চাপ দিয়ে বাংলায় বলুন, অথবা লিখুন।</div><form class="shop-assist-form" id="shopAssistForm"><input id="shopAssistInput" placeholder="যেমন: একটা টি-শার্ট দেখাও..." maxlength="500" autocomplete="off" aria-label="আপনার প্রশ্ন"><button class="shop-assist-voice" id="shopAssistMic" type="button" aria-label="কথা বলুন">🎙</button><button type="submit" aria-label="পাঠান">➤</button></form>
 </section>
 
 <script>
 
-/* Catalog-aware local shopping assistant. No external AI credentials required. */
+/* Voice-enabled AI shopping assistant. AI responses and catalog matching are server-side. */
 (()=>{
- const panel=document.getElementById("shopAssistPanel"),launch=document.getElementById("shopAssistLaunch"),close=document.getElementById("shopAssistClose"),messages=document.getElementById("shopAssistMessages"),form=document.getElementById("shopAssistForm"),input=document.getElementById("shopAssistInput");
+ const panel=$("shopAssistPanel"),launch=$("shopAssistLaunch"),close=$("shopAssistClose"),messages=$("shopAssistMessages"),form=$("shopAssistForm"),input=$("shopAssistInput"),mic=$("shopAssistMic"),status=$("shopAssistStatus");
  if(!panel||!launch||!messages||!form)return;
- const add=(text,who="botmsg",html=false)=>{const el=document.createElement("div");el.className="shop-assist-msg "+who;if(html)el.innerHTML=text;else el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight};
- const open=()=>{panel.classList.add("open");launch.style.display="none";input.focus()};
- const shut=()=>{panel.classList.remove("open");launch.style.display="flex"};
- launch.addEventListener("click",open);close.addEventListener("click",shut);
- const answer=q=>{
-  const s=q.toLocaleLowerCase("bn");
-  const catalog=Array.isArray(items)?items:[];
-  const keyword=s.replace(/দেখাও|দেখান|দাম|কত|আছে|চাই|পণ্য|দেখতে/g,"").trim();const found=keyword?catalog.filter(p=>[p.name,p.category,p.description].some(v=>String(v||"").toLocaleLowerCase("bn").includes(keyword))).slice(0,4):[];
-  if(/হ্যালো|হাই|আসসালামু|সালাম|hello/.test(s))return "ওয়ালাইকুম আসসালাম! 😊 কীভাবে সাহায্য করতে পারি? পণ্যের নাম, দাম বা অর্ডার সম্পর্কে জিজ্ঞেস করুন।";
-  if(/ডেলিভারি|কুরিয়ার|চার্জ/.test(s)){const charges=catalog.map(p=>Number(p.deliveryCharge||0)).filter(n=>n>0);return charges.length?"পণ্যের বিস্তারিত অংশে নির্দিষ্ট ডেলিভারি চার্জ দেখা যাবে। কিছু পণ্যের চার্জ আলাদা হতে পারে। আপনার ঠিকানাসহ অর্ডার দিলে আমাদের টিম নিশ্চিত করবে।":"ডেলিভারি চার্জ ঠিকানা ও পণ্য অনুযায়ী নিশ্চিত করা হবে। অর্ডার জমা দিলে আমাদের টিম ফোনে জানাবে।";}
-  if(/অর্ডার|কিনব|কিনতে|বুকিং/.test(s))return "অর্ডার করতে পছন্দের পণ্যের নিচে ‘অর্ডার’ চাপুন। নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে ফর্ম জমা দিন। বর্তমানে Cash on Delivery অর্ডার নেওয়া হচ্ছে।";
-  if(/পেমেন্ট|বিকাশ|নগদ|টাকা/.test(s))return "বর্তমানে Cash on Delivery চালু আছে। bKash ও Nagad পেমেন্ট এখনো চালু হয়নি।";
-  if(/সাইজ|কালার|রং/.test(s)){const p=catalog.find(x=>(x.sizes||[]).length||(x.colors||[]).length);return p?"পণ্যের বিস্তারিত খুলে উপলভ্য সাইজ ও কালার দেখুন। পণ্যভেদে অপশন আলাদা।":"সাইজ ও কালারের তথ্য পণ্যভেদে আলাদা। পণ্যের বিস্তারিত অংশে দেখুন অথবা আমাদের সঙ্গে যোগাযোগ করুন।";}
-  if(/দাম|প্রাইস|মূল্য|কত/.test(s)){if(catalog.length)return "পণ্যের বর্তমান দাম দেখতে নিচের পণ্য তালিকা দেখুন। নির্দিষ্ট পণ্যের নাম লিখলে খুঁজে দিতে পারি।";return "দাম জানতে পণ্য প্রকাশিত হলে তালিকায় দেখা যাবে।";}
-  if(found.length)return "আপনার প্রশ্নের সঙ্গে মিলে যাওয়া পণ্য:\n"+found.map(p=>"• "+p.name+" — ৳"+Number(p.offerPrice??p.price??0).toLocaleString("en-US")).join("\n")+"\nপণ্যের বিস্তারিত বা অর্ডার বাটনে চাপুন।";
-  if(/জ্যাকেট|হুডি|শার্ট|প্যান্ট|টি-শার্ট/.test(s)){const matches=catalog.filter(p=>(p.category||"").includes(q.trim()));return matches.length?"এই ক্যাটাগরিতে "+matches.length+"টি পণ্য আছে। পণ্য তালিকায় দেখে অর্ডার করতে পারবেন।":"এই ক্যাটাগরির পণ্য এখন তালিকায় পাওয়া যাচ্ছে না।";}
-  return "আমি পণ্যের তথ্য, দাম, সাইজ, ডেলিভারি ও অর্ডার বিষয়ে সাহায্য করতে পারি। একটু নির্দিষ্ট করে প্রশ্ন করুন—যেমন ‘জ্যাকেটের দাম কত?’";
+ let recognition=null,listening=false;
+ const add=(text,who="botmsg",products=[])=>{
+   const el=document.createElement("div");el.className="shop-assist-msg "+who;
+   const p=document.createElement("div");p.textContent=text;el.appendChild(p);
+   if(products.length){
+     const wrap=document.createElement("div");wrap.className="shop-assist-products";
+     products.forEach(product=>{
+       const card=document.createElement("article");card.className="shop-assist-product";
+       const img=document.createElement("img");img.alt=product.name||"পণ্য";img.src=product.imageUrl||"";
+       if(!product.imageUrl)img.style.display="none";
+       const info=document.createElement("div"),name=document.createElement("strong");name.textContent=product.name||"পণ্য";
+       const meta=document.createElement("small");meta.textContent=[product.category,Array.isArray(product.sizes)&&product.sizes.length?"সাইজ: "+product.sizes.join(", "):""].filter(Boolean).join(" · ");
+       const price=document.createElement("div");price.className="assist-price";price.textContent="৳"+Number(product.offerPrice??product.price??0).toLocaleString("en-US");
+       const detail=document.createElement("button");detail.type="button";detail.textContent="বিস্তারিত";detail.addEventListener("click",()=>openDetails(items.find(x=>x.id===product.id)||product));
+       const order=document.createElement("button");order.type="button";order.textContent="অর্ডার";order.addEventListener("click",()=>openCheckout(items.find(x=>x.id===product.id)||product));
+       info.append(name,meta,price,detail,order);card.append(img,info);wrap.appendChild(card);
+     });el.appendChild(wrap);
+   }
+   messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;
  };
- const send=q=>{q=q.trim();if(!q)return;add(q,"usermsg");input.value="";window.setTimeout(()=>add(answer(q)),120)};
- form.addEventListener("submit",e=>{e.preventDefault();send(input.value)});
- panel.querySelectorAll("[data-assist]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.assist)));
+ const speak=text=>{
+   if(!("speechSynthesis" in window))return;
+   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="bn-BD";u.rate=1;const voices=speechSynthesis.getVoices();const v=voices.find(x=>/^bn(-|_)/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){console.warn("Speech output unavailable",e)}
+ };
+ const open=()=>{panel.classList.add("open");launch.style.display="none";input.focus()};
+ const shut=()=>{panel.classList.remove("open");launch.style.display="flex";if(recognition&&listening)recognition.stop();if("speechSynthesis" in window)speechSynthesis.cancel()};
+ launch.addEventListener("click",open);close.addEventListener("click",shut);
+ const ask=async q=>{
+   q=String(q||"").trim();if(!q)return;
+   add(q,"usermsg");input.value="";status.textContent="সহকারী উত্তর তৈরি করছে…";
+   const wait=add("একটু অপেক্ষা করুন…");
+   try{
+     const response=await fetch("/api/shop-assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q})});
+     const data=await response.json();if(!response.ok)throw new Error(data.error||"সহকারী পাওয়া যাচ্ছে না।");
+     wait.remove();add(data.reply||"আপনাকে কীভাবে সাহায্য করতে পারি?", "botmsg",Array.isArray(data.products)?data.products:[]);
+     status.textContent="প্রয়োজনে আবার বলুন বা লিখুন।";speak(data.reply||"আপনাকে কীভাবে সাহায্য করতে পারি?");
+   }catch(e){wait.remove();add(e.message||"AI সহকারী এখন কাজ করছে না।");status.textContent="সংযোগ সমস্যা হলে পরে আবার চেষ্টা করুন।";}
+ };
+ form.addEventListener("submit",e=>{e.preventDefault();ask(input.value)});
+ panel.querySelectorAll("[data-assist]").forEach(b=>b.addEventListener("click",()=>ask(b.dataset.assist)));
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SpeechRecognition){
+   recognition=new SpeechRecognition();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=false;
+   recognition.onstart=()=>{listening=true;mic.classList.add("listening");mic.textContent="■";status.textContent="শুনছি… এখন পণ্যের নাম বলুন।"};
+   recognition.onresult=e=>{let text="";for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;if(text)input.value=text;if(e.results[e.results.length-1].isFinal){recognition.stop();ask(text)}};
+   recognition.onerror=e=>{status.textContent=e.error==="not-allowed"?"মাইক্রোফোন ব্যবহারের অনুমতি দিন।":"কথা বোঝা যায়নি—আবার বলুন বা লিখুন।";};
+   recognition.onend=()=>{listening=false;mic.classList.remove("listening");mic.textContent="🎙";};
+   mic.addEventListener("click",()=>{if(listening){recognition.stop();return}try{recognition.start()}catch(e){status.textContent="মাইক্রোফোন আবার চালু করতে একটু অপেক্ষা করুন।"}});
+ }else{
+   mic.addEventListener("click",()=>{status.textContent="এই ব্রাউজারে ভয়েস ইনপুট নেই। Chrome-এর আপডেটেড ভার্সন ব্যবহার করুন বা লিখে পাঠান।"});
+ }
 })();
-
 </script>
 </body></html>
