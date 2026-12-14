@@ -43,10 +43,15 @@ module.exports=async function(req,res){
       if(!match)return res.status(400).json({error:"JPG, PNG বা WebP ছবি নির্বাচন করুন।"});
       const buffer=Buffer.from(match[2],"base64");
       if(buffer.length>3*1024*1024)return res.status(400).json({error:"ছবির আকার ৩ MB-এর কম হতে হবে।"});
-      const bucket=admin.storage().bucket();const file=bucket.file("store-products/"+id+"."+({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[match[1]]));
-      const token=require("crypto").randomUUID();
-      await file.save(buffer,{resumable:false,metadata:{contentType:match[1],cacheControl:"public,max-age=31536000",metadata:{firebaseStorageDownloadTokens:token}}});
-      imageUrl="https://firebasestorage.googleapis.com/v0/b/"+bucket.name+"/o/"+encodeURIComponent(file.name)+"?alt=media&token="+token;
+      try {
+        const bucket=admin.storage().bucket();const file=bucket.file("store-products/"+id+"."+({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[match[1]]));
+        const token=require("crypto").randomUUID();
+        await file.save(buffer,{resumable:false,metadata:{contentType:match[1],cacheControl:"public,max-age=31536000",metadata:{firebaseStorageDownloadTokens:token}}});
+        imageUrl="https://firebasestorage.googleapis.com/v0/b/"+bucket.name+"/o/"+encodeURIComponent(file.name)+"?alt=media&token="+token;
+      } catch (uploadError) {
+        console.error("Product image upload failed; saving product without image:", uploadError);
+        imageUrl="";
+      }
     }
     if(imageUrl&&!/^https:\/\//i.test(imageUrl))return res.status(400).json({error:"ছবির HTTPS লিংক দিতে হবে।"});
     const safe={name,description,category,sizes,colors,price,offerPrice,deliveryCharge,imageUrl,published,updatedAt:admin.firestore.FieldValue.serverTimestamp()};
@@ -54,7 +59,7 @@ module.exports=async function(req,res){
       tx.set(store.collection("publicProducts").doc(id),safe,{merge:true});
       tx.set(store.collection("internalProducts").doc(id),{cost,updatedAt:admin.firestore.FieldValue.serverTimestamp()},{merge:true});
     });
-    return res.status(200).json({ok:true,id});
+    return res.status(200).json({ok:true,id,imageWarning:Boolean(b.imageData&&!imageUrl)});
   }catch(e){console.error("Product API:",e);return res.status(500).json({error:"পণ্য সংরক্ষণ করা যায়নি।"})}
 };
 
