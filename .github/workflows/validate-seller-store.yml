@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install --ignore-scripts
+      - run: npm install --ignore-scripts --legacy-peer-deps
       - name: Check API syntax
         run: for file in api/*.js; do node --check "$file"; done
       - name: Check inline browser JavaScript syntax
