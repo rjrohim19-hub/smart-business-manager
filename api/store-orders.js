@@ -97,6 +97,14 @@ module.exports = async function handler(req, res) {
 
     const product = productSnap.data();
     const internal = internalSnap.exists ? internalSnap.data() : {};
+    const allowedSizes = Array.isArray(product.sizes) ? product.sizes.map(x => clean(x, 30)) : [];
+    const allowedColors = Array.isArray(product.colors) ? product.colors.map(x => clean(x, 40)) : [];
+    if ((allowedSizes.length && !size) || (size && !allowedSizes.includes(size))) {
+      return res.status(400).json({ error: "নির্বাচিত সাইজটি এই পণ্যের জন্য বৈধ নয়।" });
+    }
+    if ((allowedColors.length && !color) || (color && !allowedColors.includes(color))) {
+      return res.status(400).json({ error: "নির্বাচিত রংটি এই পণ্যের জন্য বৈধ নয়।" });
+    }
     const unitPrice = Number(product.offerPrice ?? product.price);
     const unitCost = Number(internal.cost ?? 0);
     if (!Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(unitCost) || unitCost < 0) {
