@@ -57,6 +57,7 @@ try {
   // Admin notifications: own read access and read-flag-only updates.
   await assertSucceeds(getDocs(collection(admin, "adminNotifications", adminUid, "items")));
   await assertSucceeds(updateDoc(doc(admin, "adminNotifications", adminUid, "items", "notice-1"), { read: true }));
+  await assertFails(updateDoc(doc(admin, "adminNotifications", adminUid, "items", "notice-1"), { read: false }));
   await assertFails(updateDoc(doc(admin, "adminNotifications", adminUid, "items", "notice-1"), { title: "Tampered" }));
   await assertFails(setDoc(doc(admin, "adminNotifications", adminUid, "items", "forged"), { read: false }));
   await assertFails(getDocs(collection(admin, "adminNotifications", otherUid, "items")));
