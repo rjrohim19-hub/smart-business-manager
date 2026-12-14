@@ -1,5 +1,5 @@
 const fs = require("fs");
-const files = ["index.html", "store/index.html", "store/admin.html"];
+const files = ["index.html", "manager/index.html", "store/index.html", "store/admin.html"];
 let failed = false;
 for (const file of files) {
   const html = fs.readFileSync(file, "utf8");
