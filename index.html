@@ -362,7 +362,7 @@ body.printing-report{background:#fff!important}
   <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="মেনু">☰</button>
   <div class="date-pill">▦ &nbsp;<span id="today"></span></div>
  </div>
- <div class="top-actions"><div class="top-pill" id="cloudStatus">● Local Data Mode</div><div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div></div>
+ <div class="top-actions"><button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button><div class="top-pill" id="cloudStatus">● Local Data Mode</div><div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div></div>
 </header>
 
 <section class="page active" id="dashboard">
@@ -657,7 +657,7 @@ async function initFirebase(){
      if(!member.exists||member.data().role!=="admin"){
       await auth.signOut();$("authMessage").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Admin Access Required",false);return;
      }
-     currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();
+     currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();await loadStoreNotifications();
     }catch(e){console.error("Admin authorization failed:",e);await auth.signOut();$("authMessage").textContent="Admin অনুমতি যাচাই করা যায়নি।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);}
    }else{$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
@@ -675,6 +675,22 @@ async function registerApp(){if(!auth)return authMessage("আগে Firebase ক
 async function resetAuthPassword(){if(!auth)return authMessage("Firebase কনফিগারেশন বসানো হয়নি।",true);const email=$("authEmail").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।",true);try{await auth.sendPasswordResetEmail(email);authMessage("পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে")}catch(e){authMessage(firebaseError(e),true)}}
 function firebaseError(e){const map={"auth/invalid-email":"ইমেইল সঠিক নয়","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই","auth/wrong-password":"পাসওয়ার্ড সঠিক নয়","auth/email-already-in-use":"এই ইমেইলে অ্যাকাউন্ট আছে","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে","auth/too-many-requests":"অনেকবার চেষ্টা হয়েছে, পরে চেষ্টা করুন"};return map[e.code]||e.message||"কাজটি সম্পন্ন হয়নি"}
 async function logoutApp(){if(!firebaseReady||!auth){alert("Local Mode-এ লগইন চালু নেই। Firebase কনফিগারেশন প্রয়োজন।");return}if(confirm("লগআউট করতে চান?")){try{await auth.signOut()}catch(e){alert(firebaseError(e))}}}
+async function loadStoreNotifications(){
+ if(!db||!currentUser)return;
+ try{const snap=await db.collection("adminNotifications").doc(currentUser.uid).collection("items").where("read","==",false).get();$("storeNotifyCount").textContent=String(snap.size);$("storeNotifyBtn").style.display=snap.size?"inline-flex":"none";}
+ catch(e){console.warn("Store notifications unavailable:",e)}
+}
+async function openStoreNotifications(){
+ if(!db||!currentUser)return;
+ try{
+  const ref=db.collection("adminNotifications").doc(currentUser.uid).collection("items");
+  const snap=await ref.orderBy("createdAt","desc").limit(10).get();
+  if(snap.empty){alert("নতুন কোনো অনলাইন অর্ডার নোটিফিকেশন নেই।");return}
+  const lines=snap.docs.map(d=>{const x=d.data();return (x.read?"":"● ")+(x.title||"নতুন অর্ডার")+" — "+(x.message||x.orderId||"")});
+  alert(lines.join("\\n"));
+  const batch=db.batch();snap.docs.filter(d=>!d.data().read).forEach(d=>batch.update(d.ref,{read:true}));await batch.commit();await loadStoreNotifications();
+ }catch(e){console.error(e);alert("নোটিফিকেশন লোড করা যায়নি।")}
+}
 async function loadCloudOrders(){
  if(!db||!currentUser)return;
  try{
