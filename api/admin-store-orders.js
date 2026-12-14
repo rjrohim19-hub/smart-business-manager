@@ -8,10 +8,11 @@ module.exports=async function(req,res){
  res.setHeader("Cache-Control","no-store");
  if(req.method!=="GET"){res.setHeader("Allow","GET");return res.status(405).end()}
  try{
+  const db=getDb();
   const header=String(req.headers.authorization||"");
   if(!header.startsWith("Bearer "))return res.status(401).json({error:"Admin login required"});
   const decoded=await admin.auth().verifyIdToken(header.slice(7));
-  const db=getDb(),member=await db.collection("teamMembers").doc(decoded.uid).get();
+  const member=await db.collection("teamMembers").doc(decoded.uid).get();
   if(!member.exists||member.data().role!=="admin")return res.status(403).json({error:"Admin access required"});
   const snap=await db.collection("storeOrders").limit(200).get();
   const orders=snap.docs.map(d=>({orderId:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
