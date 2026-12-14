@@ -17,17 +17,29 @@ function clean(value, max = 500) {
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed" });
-  }
-
   let db;
   try {
     db = getDb();
   } catch (error) {
     console.error("Store API setup:", error.message);
     return res.status(503).json({ error: "অর্ডার সার্ভার এখনো কনফিগার করা হয়নি।" });
+  }
+
+  if (req.method === "GET") {
+    try {
+      const header = String(req.headers.authorization || "");
+      if (!header.startsWith("Bearer ")) return res.status(401).json({ error: "Customer login required" });
+      const decoded = await admin.auth().verifyIdToken(header.slice(7));
+      const snap = await db.collection("storeOrders").where("customerUid", "==", decoded.uid).orderBy("createdAt", "desc").limit(50).get();
+      return res.status(200).json({ orders: snap.docs.map(d => ({ orderId: d.id, ...d.data() })) });
+    } catch (error) {
+      console.error("Customer order history:", error);
+      return res.status(500).json({ error: "অর্ডারের ইতিহাস লোড করা যায়নি।" });
+    }
+  }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
@@ -44,6 +56,12 @@ module.exports = async function handler(req, res) {
     const note = clean(body.note, 300);
     const quantity = Number(body.quantity);
     const payment = clean(body.payment, 40);
+    let customerUid = null;
+    const authHeader = String(req.headers.authorization || "");
+    if (authHeader.startsWith("Bearer ")) {
+      const customer = await admin.auth().verifyIdToken(authHeader.slice(7));
+      customerUid = customer.uid;
+    }
 
     if (!/^web_[a-f0-9-]{20,60}$/i.test(orderId) || !productId || !name || !phone || !district || !upazila || !address) {
       return res.status(400).json({ error: "অর্ডারের তথ্য অসম্পূর্ণ বা সঠিক নয়।" });
@@ -105,7 +123,7 @@ module.exports = async function handler(req, res) {
       tx.create(orderRef, {
         orderId, productId, name, phone, district, upazila, address,
         productName: order.productName, quantity, size, color, note,
-        payment, status: "Pending", createdAt: admin.firestore.FieldValue.serverTimestamp()
+        payment, status: "Pending", customerUid, createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
       adminRefs.forEach((target, i) => {
         tx.create(target.orderRef, order);
