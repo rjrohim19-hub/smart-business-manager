@@ -8,6 +8,12 @@ Add `FIREBASE_SERVICE_ACCOUNT` to the Vercel project for Production, Preview and
 
 After changing environment variables, redeploy the Preview deployment.
 
+## AI voice shopping assistant
+
+The public storefront now includes browser speech input (Bangla recognition where supported), spoken Bengali replies where a Bengali speech voice is installed, and live product cards selected by the AI from published products. Typed chat remains available as a fallback. AI requests are sent only to the server-side `/api/shop-assistant` route; the OpenAI key is never sent to the browser.
+
+Add `OPENAI_API_KEY` to the Vercel **Preview** environment only to test this feature. Optionally set `OPENAI_MODEL`; the default is `gpt-5.5`. Redeploy the Preview after adding the variable. API usage may incur OpenAI charges under the account that owns the key. If the key is absent, the assistant intentionally returns a setup message rather than pretending to be AI. Browser speech recognition depends on browser/device support and microphone permission; typed chat remains available.
+
 ## Admin membership
 
 The current implementation expects the existing Firestore collection:
