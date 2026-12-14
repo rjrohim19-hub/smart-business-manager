@@ -1,0 +1,75 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isTeamMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.role in ['admin', 'staff'];
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Membership: users can read only their own role document.
+    // Membership changes must be performed by a trusted Admin SDK process.
+    match /teamMembers/{userId} {
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list, create, update, delete: if false;
+    }
+
+    // Existing Smart Business Manager team data permissions.
+    match /businessData/{document=**} {
+      allow read, write: if isTeamMember();
+    }
+
+    // Manager cloud orders are scoped to the signed-in Admin's own account.
+    // Store orders mirrored here are written by the trusted Firebase Admin SDK.
+    match /users/{userId}/orders/{orderId} {
+      allow read, create, update, delete: if isAdmin()
+        && request.auth.uid == userId;
+    }
+
+    // Storefront orders are accessed only through authenticated server APIs.
+    // Firebase Admin SDK bypasses these client rules.
+    match /storeOrders/{orderId} {
+      allow read, write: if false;
+    }
+
+    // Admin-only notification inbox. The Manager listens and marks own items read.
+    // New notifications are created by the trusted Firebase Admin SDK.
+    match /adminNotifications/{userId}/items/{itemId} {
+      allow read: if isAdmin() && request.auth.uid == userId;
+      allow update: if isAdmin()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
+    }
+
+    // Public catalog: visitors can read published product documents only.
+    // Admins can read all catalog documents and manage the public fields.
+    match /publicProducts/{productId} {
+      allow get, list: if (resource.data.published == true) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Private product costs and internal data are Admin-only.
+    match /internalProducts/{productId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Legacy collection retained to avoid breaking any older store page.
+    match /storeProducts/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
