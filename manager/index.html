@@ -616,7 +616,7 @@ const orderProfit=o=>o.status==="Delivery Done"?Number(o.price||0)-Number(o.cost
 function paymentLedger(o){if(Array.isArray(o.payments)&&o.payments.length)return o.payments;const paid=Number(o.paid||0);return paid>0?[{amount:paid,method:o.payment||"পুরোনো জমা",date:o.date||new Date().toISOString(),note:"আগের অর্ডারের জমা (ইতিহাস স্বয়ংক্রিয়ভাবে তৈরি)"}]:[]}
 const due=o=>Math.max(0,total(o)-Number(o.paid||0));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let chartRange="week",lastSaved=new Date(),firebaseReady=false,auth=null,db=null,currentUser=null,cloudBusy=false;
+let chartRange="week",lastSaved=new Date(),firebaseReady=false,auth=null,db=null,currentUser=null,cloudBusy=false,storeNotificationUnsub=null;
 
 // Firebase console থেকে Web App config নিয়ে নিচের মানগুলো বসাও। ফাঁকা থাকলে Local Mode চলবে।
 const FIREBASE_CONFIG={
@@ -660,7 +660,7 @@ async function initFirebase(){
      }
      currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();await loadStoreNotifications();
     }catch(e){console.error("Admin authorization failed:",e);await auth.signOut();$("authMessage").textContent="Admin অনুমতি যাচাই করা যায়নি।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);}
-   }else{$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
+   }else{if(storeNotificationUnsub){storeNotificationUnsub();storeNotificationUnsub=null;} $("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
  }catch(e){
   console.error("Firebase initialization failed:",e);
@@ -678,8 +678,11 @@ function firebaseError(e){const map={"auth/invalid-email":"ইমেইল স�
 async function logoutApp(){if(!firebaseReady||!auth){alert("Local Mode-এ লগইন চালু নেই। Firebase কনফিগারেশন প্রয়োজন।");return}if(confirm("লগআউট করতে চান?")){try{await auth.signOut()}catch(e){alert(firebaseError(e))}}}
 async function loadStoreNotifications(){
  if(!db||!currentUser)return;
- try{const snap=await db.collection("adminNotifications").doc(currentUser.uid).collection("items").where("read","==",false).get();$("storeNotifyCount").textContent=String(snap.size);$("storeNotifyBtn").style.display=snap.size?"inline-flex":"none";}
- catch(e){console.warn("Store notifications unavailable:",e)}
+ try{
+  if(storeNotificationUnsub)storeNotificationUnsub();
+  const ref=db.collection("adminNotifications").doc(currentUser.uid).collection("items");
+  storeNotificationUnsub=ref.where("read","==",false).onSnapshot(snap=>{$("storeNotifyCount").textContent=String(snap.size);$("storeNotifyBtn").style.display=snap.size?"inline-flex":"none"},e=>console.warn("Store notifications unavailable:",e));
+ }catch(e){console.warn("Store notifications unavailable:",e)}
 }
 async function openStoreNotifications(){
  if(!db||!currentUser)return;
