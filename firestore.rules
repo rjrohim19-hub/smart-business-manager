@@ -38,6 +38,11 @@ service cloud.firestore {
         && request.auth.uid == userId;
     }
 
+    // API abuse counters are server-only; clients cannot inspect or alter limits.
+    match /apiRateLimits/{limitId} {
+      allow read, write: if false;
+    }
+
     // Storefront orders are accessed only through authenticated server APIs.
     // Firebase Admin SDK bypasses these client rules.
     match /storeOrders/{orderId} {
