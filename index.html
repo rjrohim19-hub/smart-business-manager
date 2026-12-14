@@ -349,6 +349,7 @@ body.printing-report{background:#fff!important}
   <button data-page="reports"><span class="ico">▥</span>রিপোর্ট</button>
   <button data-page="backup"><span class="ico">⇩</span>ডাউনলোড & ব্যাকআপ</button>
   <button data-page="settings"><span class="ico">⚙</span>সেটিংস</button>
+  <button type="button" onclick="location.href='/store/admin.html'"><span class="ico">🛍️</span>Seller Store Admin</button>
   <button type="button" onclick="logoutApp()"><span class="ico">⇥</span>লগআউট</button>
  </nav>
  <div class="side-bottom">🛡️ Local Data Storage<span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span></div>
@@ -566,7 +567,7 @@ body.printing-report{background:#fff!important}
   <p class="note">আপনার অ্যাকাউন্টে লগইন করুন</p>
   <div class="field"><label for="authEmail">ইমেইল</label><input id="authEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
   <div class="field" style="margin-top:12px"><label for="authPassword">পাসওয়ার্ড</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৬ অক্ষর"></div>
-  <div class="form-actions"><button class="btn" onclick="loginApp()">লগইন</button><button class="btn secondary" onclick="registerApp()">নতুন অ্যাকাউন্ট</button></div>
+  <div class="form-actions"><button class="btn" onclick="loginApp()">লগইন</button></div>
   <button class="text-button" onclick="resetAuthPassword()">পাসওয়ার্ড ভুলে গেছেন?</button>
   <p id="authMessage" class="note" aria-live="polite"></p>
  </div>
@@ -649,9 +650,16 @@ async function initFirebase(){
   }
   auth=firebase.auth();db=firebase.firestore();firebaseReady=true;
   auth.onAuthStateChanged(async user=>{
-   currentUser=user||null;
-   if(user){$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();}
-   else{$("authGate").hidden=false;$ ("authGate").classList.add("show");setCloudStatus("Login Required",false);}
+   currentUser=null;
+   if(user){
+    try{
+     const member=await db.collection("teamMembers").doc(user.uid).get();
+     if(!member.exists||member.data().role!=="admin"){
+      await auth.signOut();$("authMessage").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Admin Access Required",false);return;
+     }
+     currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();
+    }catch(e){console.error("Admin authorization failed:",e);await auth.signOut();$("authMessage").textContent="Admin অনুমতি যাচাই করা যায়নি।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);}
+   }else{$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
  }catch(e){
   console.error("Firebase initialization failed:",e);
