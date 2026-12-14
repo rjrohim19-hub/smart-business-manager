@@ -31,6 +31,17 @@ Important behavior:
 
 Do not paste these rules into the live Firebase Console until the current production rules and the Admin UID/role have been checked, and the draft has passed a Firebase Rules Emulator test. Preserve any additional live rules or collections not represented here.
 
+## Public API abuse protection
+
+The guest order API applies a Firestore-backed fixed-window limit per Vercel client IP:
+- Order submission: 5 attempts per 10 minutes.
+- Guest order tracking: 20 lookups per 10 minutes.
+- Rejected requests return HTTP 429 with a Retry-After header.
+- Client identifiers are HMAC-SHA256 hashed using the service-account private key; raw IP addresses are not stored in the rate-limit documents.
+- Browser clients are explicitly denied access to the `apiRateLimits` collection. Trusted Admin SDK API code alone updates these counters.
+
+Vercel documents that it overwrites `X-Forwarded-For` with the public client IP to prevent spoofing. This application-level limiter is a basic abuse guard, not a substitute for platform firewall/DDoS controls; distributed traffic from many IP addresses can still bypass per-IP limits. Rate-limit documents are reused per IP and API scope, so they do not need a new document for each request.
+
 ## Product image handling
 
 The product editor supports JPG/PNG/WebP uploads up to 3 MB through the trusted Vercel API. The Firebase service account must also have permission to create objects in the configured Storage bucket. Images are stored under `store-products/` and served using Firebase Storage download-token URLs. These token URLs are effectively bearer links: anyone who has the URL can view the image, so do not upload private/customer images there. Verify the bucket and service-account Storage IAM permissions before testing uploads.
