@@ -55,6 +55,7 @@ module.exports = async function handler(req, res) {
     const productId = clean(body.productId, 120);
     const name = clean(body.name, 80);
     const phone = clean(body.phone, 20);
+    const division = clean(body.division, 60);
     const district = clean(body.district, 60);
     const upazila = clean(body.upazila, 60);
     const address = clean(body.address, 500);
@@ -70,7 +71,7 @@ module.exports = async function handler(req, res) {
       customerUid = customer.uid;
     }
 
-    if (!/^web_[a-f0-9-]{20,60}$/i.test(orderId) || !productId || !name || !phone || !district || !upazila || !address) {
+    if (!/^web_[a-f0-9-]{20,60}$/i.test(orderId) || !productId || !name || !phone || !division || !district || !upazila || !address) {
       return res.status(400).json({ error: "অর্ডারের তথ্য অসম্পূর্ণ বা সঠিক নয়।" });
     }
     if (!/^01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
@@ -125,11 +126,11 @@ module.exports = async function handler(req, res) {
         details: note, category: clean(product.category || "অন্যান্য", 40),
         courier: "", price: totalPrice, cost: Math.round(unitCost * quantity * 100) / 100,
         shipping, courierCost: 0, returnCost: 0, paid: 0,
-        payment, status: "Pending", address: [district, upazila, address].join(", "),
+        payment, status: "Pending", address: [division, district, upazila, address].join(", "),
         date: now, payments: [], quantity
       };
       tx.create(orderRef, {
-        orderId, productId, name, phone, district, upazila, address,
+        orderId, productId, name, phone, division, district, upazila, address,
         productName: order.productName, quantity, size, color, note, price: totalPrice, shipping, total: totalPrice + shipping,
         payment, status: "Pending", customerUid, createdAt: admin.firestore.FieldValue.serverTimestamp()
       });
