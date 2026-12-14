@@ -42,8 +42,9 @@ module.exports=async function(req,res){
       const buffer=Buffer.from(match[2],"base64");
       if(buffer.length>3*1024*1024)return res.status(400).json({error:"ছবির আকার ৩ MB-এর কম হতে হবে।"});
       const bucket=admin.storage().bucket();const file=bucket.file("store-products/"+id+"."+({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[match[1]]));
-      await file.save(buffer,{resumable:false,metadata:{contentType:match[1],cacheControl:"public,max-age=31536000"}});
-      const [signedUrl]=await file.getSignedUrl({action:"read",expires:Date.now()+365*24*60*60*1000});imageUrl=signedUrl;
+      const token=require("crypto").randomUUID();
+      await file.save(buffer,{resumable:false,metadata:{contentType:match[1],cacheControl:"public,max-age=31536000",metadata:{firebaseStorageDownloadTokens:token}}});
+      imageUrl="https://firebasestorage.googleapis.com/v0/b/"+bucket.name+"/o/"+encodeURIComponent(file.name)+"?alt=media&token="+token;
     }
     if(imageUrl&&!/^https:\/\//i.test(imageUrl))return res.status(400).json({error:"ছবির HTTPS লিংক দিতে হবে।"});
     const safe={name,description,category,price,offerPrice,imageUrl,published,updatedAt:admin.firestore.FieldValue.serverTimestamp()};
