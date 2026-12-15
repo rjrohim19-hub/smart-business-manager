@@ -399,6 +399,35 @@ body[data-mood="dusk"] .mood-choice{color:#e7d8f4}
 body[data-mood="dusk"] .mood-choice[aria-checked="true"]{color:#fff}
 @media(max-width:520px){.mood-options{gap:3px;padding:5px}.mood-options:before{left:5px;top:5px;bottom:5px;width:calc((100% - 16px)/3)}body[data-mood="dusk"] .mood-options:before{transform:translateX(calc(100% + 5px))}body[data-mood="night"] .mood-options:before{transform:translateX(calc((100% + 5px)*2))}.mood-choice{min-height:72px;font-size:12px}.mood-choice span{font-size:22px!important}}
 
+
+/* DUSK: warm sunset sky, bright golden horizon fading into twilight */
+body[data-mood="dusk"]{
+ background:
+  radial-gradient(ellipse 68% 82% at 100% 72%,rgba(255,218,145,.98) 0%,rgba(255,177,105,.78) 16%,rgba(246,125,91,.48) 38%,transparent 72%),
+  radial-gradient(ellipse 52% 70% at 0% 100%,rgba(37,47,83,.92) 0%,rgba(66,57,91,.55) 48%,transparent 78%),
+  linear-gradient(112deg,#202943 0%,#51445f 27%,#a65e69 53%,#e58b70 76%,#ffc27e 100%);
+ background-attachment:fixed;
+ color:#fff8f0;
+}
+body[data-mood="dusk"] .sidebar{
+ background:linear-gradient(180deg,rgba(35,39,62,.97),rgba(104,57,69,.94),rgba(171,91,69,.92));
+ border-color:rgba(255,197,142,.35);
+}
+body[data-mood="dusk"] .glass,body[data-mood="dusk"] .stat,body[data-mood="dusk"] .report-box,body[data-mood="dusk"] .quick-button,body[data-mood="dusk"] .table-wrap{
+ background:linear-gradient(135deg,rgba(255,221,190,.15),rgba(48,43,67,.62));
+ border-color:rgba(255,205,160,.28);
+}
+body[data-mood="dusk"] .nav button.active{
+ background:linear-gradient(105deg,#f2a36f,#c96b63);
+ border-color:#ffd0a0;
+ box-shadow:0 0 22px rgba(255,164,104,.38);
+}
+body[data-mood="dusk"] .mood-options{background:rgba(38,37,58,.52);border-color:rgba(255,218,175,.38)}
+body[data-mood="dusk"] .mood-options:before{
+ background:linear-gradient(135deg,#ffe0a0,#f28a65 58%,#cf6470);
+ box-shadow:0 5px 22px rgba(255,164,105,.48),inset 0 1px 0 #ffffffaa;
+}
+
 </style>
 </head>
 <body>
