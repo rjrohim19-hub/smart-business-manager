@@ -494,7 +494,11 @@ body[data-mood="day"] .status.return{color:#a12c45}
 }
 
 /* Compact top-corner dropdown navigation on mobile */
+.menu-backdrop{display:none}
 @media(max-width:850px){
+ .menu-backdrop{position:fixed;inset:0;z-index:19;background:transparent;display:block;opacity:0;visibility:hidden;pointer-events:none}
+ .menu-backdrop.open{opacity:1;visibility:visible;pointer-events:auto}
+ body.menu-open{overflow:hidden;touch-action:none}
  .sidebar{
   position:fixed;inset:68px auto auto 12px;width:min(252px,calc(100vw - 24px));
   height:auto;max-height:calc(100dvh - 82px);padding:10px;
@@ -542,12 +546,13 @@ body[data-mood="day"] .status.return{color:#a12c45}
  </nav>
  <div class="side-bottom">🛡️ Local Data Storage<span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span></div>
 </aside>
+<div class="menu-backdrop" id="menuBackdrop" onclick="closeMobileMenu()" aria-hidden="true"></div>
 
 <main class="main">
 <div id="sbmErrorBanner" role="alert" aria-live="assertive" style="display:none;position:sticky;top:8px;z-index:9999;margin:8px 0;padding:12px 14px;border:1px solid #ef6464;border-radius:12px;background:#351719;color:#ffdede;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28)"><strong style="display:block;margin-bottom:4px">⚠️ অ্যাপের JavaScript সমস্যা</strong><span id="sbmErrorText"></span></div>
 <header class="topbar">
  <div class="top-left">
-  <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="মেনু">☰</button>
+  <button class="mobile-menu" onclick="toggleMobileMenu()" aria-label="মেনু" aria-expanded="false" aria-controls="sidebar">☰</button>
   <div class="date-pill">▦ &nbsp;<span id="today"></span></div>
  </div>
  <div class="top-actions"><button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button><div class="top-pill" id="cloudStatus">● Local Data Mode</div><div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div></div>
@@ -963,7 +968,10 @@ function initMoodTheme(){
   else if(event.key==="Home"||event.key==="End"){event.preventDefault();const next=event.key==="Home"?"day":"night";window.setMoodTheme(next);document.querySelector('[data-mood-choice="'+next+'"]').focus()}
  }));
 }
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("sidebar").classList.remove("open");if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
+function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
+function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
