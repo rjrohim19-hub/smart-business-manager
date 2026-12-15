@@ -1,0 +1,20 @@
+name: Validate SaaS core foundation
+on:
+  push:
+    branches:
+      - feature/saas-core
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate tenant schema invariants
+        run: node scripts/validate-saas-schema.mjs
+      - name: Check JSON syntax
+        run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
