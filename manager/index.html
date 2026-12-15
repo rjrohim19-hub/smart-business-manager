@@ -899,53 +899,85 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 <main class="main">
 <div id="sbmErrorBanner" role="alert" aria-live="assertive" style="display:none;position:sticky;top:8px;z-index:9999;margin:8px 0;padding:12px 14px;border:1px solid #ef6464;border-radius:12px;background:#351719;color:#ffdede;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28)"><strong style="display:block;margin-bottom:4px">⚠️ অ্যাপের JavaScript সমস্যা</strong><span id="sbmErrorText"></span></div>
 <style id="dashboard-topbar-design">
-/* Unified dashboard command header */
-.topbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";align-items:center;gap:15px 18px;margin:0 0 24px;padding:19px 21px;border:1px solid rgba(126,177,239,.2);border-radius:23px;background:linear-gradient(115deg,rgba(17,39,69,.96),rgba(12,25,45,.92) 58%,rgba(22,49,77,.92));box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
-.topbar:before{content:"";position:absolute;right:-55px;top:-100px;width:250px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(46,151,255,.2),transparent 68%);pointer-events:none}
-.topbar .top-left{grid-area:welcome;display:flex;align-items:center;gap:13px;min-width:0}
-.topbar .top-left:after{content:"BUSINESS OVERVIEW  /  CONTROL PANEL";display:block;color:#80b9ef;font:700 10px/1.4 Arial,sans-serif;letter-spacing:1.8px;position:absolute;left:77px;top:17px}
-.topbar .top-left{padding-top:13px}
-.topbar .mobile-menu{flex:0 0 42px;width:42px;height:42px;border-radius:14px}
-.topbar .date-pill{position:relative;display:flex;align-items:center;min-height:38px;padding:7px 12px;border-radius:12px;background:rgba(93,148,208,.13);border-color:rgba(133,190,245,.2);font-size:12px}
-.topbar .top-actions{grid-area:meta;display:flex;align-items:center;gap:9px;min-width:0;padding-top:12px;border-top:1px solid rgba(155,194,235,.13)}
-.topbar .top-actions:before{content:"সিস্টেম ও অ্যাকাউন্ট";margin-right:auto;color:#8faac8;font-size:11px;font-weight:600;white-space:nowrap}
-.topbar #storeNotifyBtn{min-height:36px;padding:7px 13px;border-radius:12px}
-.topbar .top-pill{padding:9px 12px;border-radius:12px;font-size:11px;background:rgba(24,153,118,.13);border-color:rgba(70,207,160,.22)}
-.topbar .profile{grid-area:profile;position:relative;z-index:1;justify-self:end;padding:7px 13px 7px 7px;border-radius:15px;background:rgba(255,255,255,.07)}
-.topbar .avatar{width:39px;height:39px}
-.topbar .profile:before{content:"SIGNED IN AS";display:block;color:#8faac8;font:700 9px/1.2 Arial,sans-serif;letter-spacing:1px;margin-right:4px}
-body[data-mood="day"] .topbar{background:linear-gradient(115deg,#f7fbff,#e8f1fc);border-color:#d1deed;box-shadow:0 10px 26px #28496b14}
-body[data-mood="day"] .topbar .top-left:after{color:#4779ad}
-body[data-mood="day"] .topbar .top-actions{border-color:#d5e0ed}
-body[data-mood="day"] .topbar .top-actions:before,body[data-mood="day"] .topbar .profile:before{color:#637b96}
-body[data-mood="day"] .topbar .date-pill{background:#fff;color:#28415e;border-color:#d3dfec}
-body[data-mood="day"] .topbar .profile{background:#fff;color:#263d58;border-color:#d3dfec}
-body[data-mood="dusk"] .topbar{background:linear-gradient(115deg,rgba(49,30,75,.97),rgba(30,25,54,.96) 60%,rgba(62,37,76,.94));border-color:#b87ae044}
-body[data-mood="dusk"] .topbar .top-left:after{color:#d9a8ff}
-body[data-mood="dusk"] .topbar .top-actions:before,body[data-mood="dusk"] .topbar .profile:before{color:#c2a6d9}
+/* Refined compact dashboard header */
+.topbar{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";align-items:center;gap:13px 18px;margin:0 0 23px;padding:16px 18px;border:1px solid rgba(137,166,198,.2);border-radius:20px;background:linear-gradient(118deg,rgba(29,37,49,.98),rgba(19,27,39,.97) 58%,rgba(27,39,52,.97));box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);overflow:visible}
+.topbar:before{content:"";position:absolute;z-index:-1;right:4%;top:-75px;width:210px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(82,157,207,.14),transparent 70%);pointer-events:none}
+.topbar .top-left{grid-area:welcome;display:flex;align-items:center;gap:9px;min-width:0}
+.topbar .mobile-menu{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(160,183,209,.17);border-radius:13px;background:rgba(255,255,255,.055);color:#e8f1fa;font-size:20px}
+.topbar .date-pill,.topbar .time-pill{display:flex;align-items:center;gap:7px;min-height:39px;box-sizing:border-box;padding:7px 11px;border:1px solid rgba(150,177,205,.16);border-radius:12px;background:rgba(255,255,255,.045);color:#dce7f2;font-size:12px;font-weight:600;white-space:nowrap}
+.topbar .date-pill{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .time-pill{color:#b8e5d4;font-variant-numeric:tabular-nums}
+.topbar .profile-tools{grid-area:profile;display:flex;align-items:center;justify-self:end;gap:8px;min-width:0}
+.topbar .profile{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border:1px solid rgba(150,177,205,.17);border-radius:14px;background:rgba(255,255,255,.055);color:#f0f5fb;font-size:12px}
+.topbar .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#d9e8f5,#8daec9);color:#1c3448;font-size:18px}
+.topbar .profile-label-wrap{display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.topbar .profile-label-wrap small{color:#8fa4b9;font-size:9px;font-weight:600;letter-spacing:.45px}
+.topbar #profileLabel{font-weight:700}
+.topbar .header-more-wrap{position:relative}
+.topbar .header-more-btn{display:grid;place-items:center;width:39px;height:39px;border:1px solid rgba(150,177,205,.18);border-radius:13px;background:rgba(255,255,255,.055);color:#e5edf6;font-size:23px;line-height:1;cursor:pointer}
+.topbar .header-more-btn:focus-visible,.topbar .mobile-menu:focus-visible{outline:2px solid #80c7ad;outline-offset:2px}
+.topbar .header-more-menu{position:absolute;z-index:100;top:calc(100% + 9px);right:0;width:190px;padding:7px;border:1px solid rgba(145,174,204,.22);border-radius:15px;background:#202b39;box-shadow:0 14px 34px rgba(0,0,0,.38)}
+.topbar .header-more-menu[hidden]{display:none}
+.topbar .header-more-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:10px;background:transparent;color:#e7eef6;text-align:left;font:600 12px 'Hind Siliguri',sans-serif;cursor:pointer}
+.topbar .header-more-menu button:hover{background:rgba(255,255,255,.08)}
+.topbar .header-more-menu button:last-child{color:#ffb5b5}
+.topbar .top-actions{grid-area:meta;display:flex;align-items:center;gap:8px;padding-top:11px;border-top:1px solid rgba(150,177,205,.13);min-width:0}
+.topbar #storeNotifyBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:6px 12px;border:1px solid rgba(107,181,221,.2);border-radius:11px;background:rgba(64,137,177,.13);color:#d9effb;font-size:12px}
+.topbar .top-pill{margin-left:auto;padding:8px 11px;border:1px solid rgba(93,192,151,.2);border-radius:11px;background:rgba(38,139,103,.1);color:#aee6ce;font-size:10px;white-space:nowrap}
+body[data-mood="day"] .topbar{background:linear-gradient(118deg,#f7fafc,#eaf0f5);border-color:#d5e0e9;box-shadow:0 9px 24px #25384b12}
+body[data-mood="day"] .topbar .mobile-menu,body[data-mood="day"] .topbar .date-pill,body[data-mood="day"] .topbar .time-pill,body[data-mood="day"] .topbar .profile,body[data-mood="day"] .topbar .header-more-btn{background:#fff;border-color:#d8e2eb;color:#263b50}
+body[data-mood="day"] .topbar .date-pill{color:#40576d}
+body[data-mood="day"] .topbar .time-pill{color:#267858}
+body[data-mood="day"] .topbar .profile-label-wrap small{color:#71869a}
+body[data-mood="day"] .topbar .top-actions{border-color:#d8e2eb}
+body[data-mood="day"] .topbar #storeNotifyBtn{background:#edf6fb;color:#315c73;border-color:#d5e6ef}
+body[data-mood="day"] .topbar .top-pill{background:#eaf7f0;color:#267858;border-color:#d1eadc}
+body[data-mood="day"] .topbar .header-more-menu{background:#fff;border-color:#d8e2eb}
+body[data-mood="day"] .topbar .header-more-menu button{color:#263b50}
+body[data-mood="dusk"] .topbar{background:linear-gradient(118deg,#30283d,#272638 60%,#382c42);border-color:#9c7cb344}
+body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color:#9c7cb355}
 @media(max-width:560px){
- .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";gap:10px 6px;padding:13px 11px;margin-bottom:17px;border-radius:18px}
- .topbar .top-left{gap:7px;padding-top:13px}
- .topbar .top-left:after{left:57px;top:10px;font-size:8px;letter-spacing:1.1px}
- .topbar .mobile-menu{width:34px;height:34px;flex-basis:34px;min-width:34px;padding:4px;font-size:19px;border-radius:11px}
- .topbar .date-pill{max-width:none;min-width:0;flex:1 1 auto;padding:6px 7px;font-size:10px;min-height:31px}
- .topbar .top-actions{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:9px}
- .topbar .top-actions:before{flex:1 0 100%;font-size:10px}
- .topbar #storeNotifyBtn{min-height:32px;padding:5px 9px;font-size:11px}
- .topbar .top-pill{flex:1 1 auto;min-width:0;max-width:none;padding:7px 8px;font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .topbar .profile{max-width:118px;gap:5px;padding:4px 7px 4px 4px;font-size:11px}
- .topbar .profile:before{font-size:7px;letter-spacing:.5px}
- .topbar .avatar{width:29px;height:29px;min-width:29px;font-size:16px}
- #profileLabel{max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";gap:10px 7px;padding:11px 10px;margin-bottom:17px;border-radius:17px}
+ .topbar .top-left{gap:5px}
+ .topbar .mobile-menu{width:34px;height:34px;flex-basis:34px;min-width:34px;border-radius:10px;font-size:18px}
+ .topbar .date-pill,.topbar .time-pill{min-height:33px;padding:5px 7px;font-size:10px;gap:4px;border-radius:10px}
+ .topbar .date-pill{flex:1 1 auto;max-width:145px}
+ .topbar .time-pill{flex:0 0 auto}
+ .topbar .profile-tools{gap:5px}
+ .topbar .profile{gap:5px;padding:3px 7px 3px 3px;border-radius:11px;font-size:10px}
+ .topbar .avatar{width:29px;height:29px;flex-basis:29px;border-radius:9px;font-size:15px}
+ .topbar .profile-label-wrap small{font-size:7px}
+ .topbar .header-more-btn{width:33px;height:33px;border-radius:10px;font-size:20px}
+ .topbar .top-actions{gap:6px;padding-top:8px}
+ .topbar #storeNotifyBtn{min-height:31px;padding:5px 9px;font-size:10px}
+ .topbar .top-pill{padding:7px 8px;font-size:9px;max-width:calc(100% - 85px);overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:370px){
+ .topbar .date-pill{max-width:112px}
+ .topbar .profile-label-wrap small{display:none}
+ .topbar .profile{padding-right:5px}
 }
 </style>
 <header class="topbar">
  <div class="top-left">
   <button class="mobile-menu" onclick="toggleMobileMenu()" aria-label="মেনু" aria-expanded="false" aria-controls="sidebar">☰</button>
-  <div class="date-pill">▦ &nbsp;<span id="today"></span></div>
+  <div class="date-pill"><span aria-hidden="true">▦</span><span id="today"></span></div>
+  <div class="time-pill"><span aria-hidden="true">◷</span><span id="headerClock">--:--:--</span></div>
  </div>
- <div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div>
- <div class="top-actions"><span style="display:none" aria-hidden="true"></span><button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button><div class="top-pill" id="cloudStatus">● Local Data Mode</div></div>
+ <div class="profile-tools">
+  <div class="profile"><div class="avatar">👤</div><span class="profile-label-wrap"><small>অ্যাকাউন্ট</small><span id="profileLabel">Admin</span></span></div>
+  <div class="header-more-wrap">
+   <button class="header-more-btn" id="headerMoreBtn" type="button" aria-label="আরও অপশন" aria-expanded="false" aria-controls="headerMoreMenu" onclick="toggleHeaderMore(event)">⋮</button>
+   <div class="header-more-menu" id="headerMoreMenu" hidden>
+    <button type="button" onclick="showPage('settings');closeHeaderMore()">⚙️ <span>সেটিংস</span></button>
+    <button type="button" onclick="logoutApp();closeHeaderMore()">⇥ <span>লগআউট</span></button>
+   </div>
+  </div>
+ </div>
+ <div class="top-actions">
+  <button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button>
+  <div class="top-pill" id="cloudStatus">● Local Data Mode</div>
+ </div>
 </header>
 
 <section class="page active" id="dashboard">
@@ -1455,7 +1487,12 @@ function showPage(id){const currentPage=document.querySelector(".page.active")?.
 function cancelOrderForm(){resetForm();showPage(previousPageId||"dashboard")}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
-$("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+$("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"short",month:"short",day:"numeric"});
+ function updateHeaderClock(){const clock=$("headerClock");if(clock)clock.textContent=new Date().toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
+ updateHeaderClock();setInterval(updateHeaderClock,1000);
+ function toggleHeaderMore(event){event?.stopPropagation();const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(!menu||!btn)return;const opening=menu.hidden;menu.hidden=!opening;btn.setAttribute("aria-expanded",String(opening))}
+ function closeHeaderMore(){const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(menu)menu.hidden=true;if(btn)btn.setAttribute("aria-expanded","false")}
+ document.addEventListener("click",event=>{if(!event.target.closest(".header-more-wrap"))closeHeaderMore()});
 $("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:savedSelectValue("category","categoryCustom"),courier:savedSelectValue("courier","courierCustom"),trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[],statusHistory:old?(old.statusHistory||[{status:old.status,date:old.date}]):[{status:o.status,date:new Date().toISOString()}]};if(old&&old.status!==o.status)o.statusHistory.push({status:o.status,date:new Date().toISOString()});if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");showSuccessToast(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার বুকিং সফল হয়েছে")});
 
 /* Build custom glass dropdowns while preserving native select values/events */
