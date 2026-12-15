@@ -1075,24 +1075,29 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 </section>
 
 <section class="page" id="settings">
- <div class="glass panel">
-  <div class="panel-title"><h3>সেটিংস ও নিরাপত্তা</h3><small>অ্যাকাউন্ট এবং ডেটা</small></div>
-  <div class="theme-settings glass" style="margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px">
-   <div class="panel-title"><div><h3 style="margin:0">🎨 ওয়েবসাইটের থিম</h3><small>পছন্দ অনুযায়ী পুরো ওয়েবসাইটের রং পরিবর্তন করুন</small></div><span id="moodThemeStatus" class="note">NIGHT</span></div>
-   <div class="mood-options" role="radiogroup" aria-label="ওয়েবসাইটের থিম নির্বাচন">
-    <button type="button" class="mood-choice" data-mood-choice="day" role="radio" aria-checked="false" onclick="setMoodTheme('day')"><span style="font-size:25px">☀️</span><strong>DAY</strong><small>উজ্জ্বল</small></button>
-    <button type="button" class="mood-choice" data-mood-choice="dusk" role="radio" aria-checked="false" onclick="setMoodTheme('dusk')"><span style="font-size:25px">🌇</span><strong>DUSK</strong><small>সন্ধ্যা</small></button>
-    <button type="button" class="mood-choice" data-mood-choice="night" role="radio" aria-checked="true" onclick="setMoodTheme('night')"><span style="font-size:25px">🌙</span><strong>NIGHT</strong><small>রাত</small></button>
-   </div>
-   <p class="note" style="margin:12px 0 0">আপনার পছন্দ এই ব্রাউজারে সংরক্ষিত থাকবে। অর্ডার বা ব্যবসার হিসাবের কোনো তথ্য পরিবর্তন হবে না।</p>
+ <div class="settings-hero">
+  <div class="settings-hero-copy"><span class="settings-eyebrow">CONTROL CENTER</span><h2>সেটিংস ও নিরাপত্তা</h2><p>আপনার অ্যাপের চেহারা, ডেটা ও সংরক্ষণের অবস্থা এক জায়গায় নিয়ন্ত্রণ করুন।</p></div>
+  <div class="settings-hero-icon" aria-hidden="true">⚙</div>
+  <div class="settings-hero-orbit" aria-hidden="true"></div>
+ </div>
+ <div class="settings-status-grid">
+  <div class="settings-status-card"><span class="settings-status-icon">☁</span><div><small>সংরক্ষণের অবস্থা</small><strong id="storageModeLabel">Local</strong></div></div>
+  <div class="settings-status-card"><span class="settings-status-icon">▣</span><div><small>মোট অর্ডার</small><strong id="settingsOrderCount">0</strong></div></div>
+  <div class="settings-status-card"><span class="settings-status-icon">◷</span><div><small>শেষ লোকাল সেভ</small><strong id="lastSavedLabel">এইমাত্র</strong></div></div>
+ </div>
+ <div class="settings-section-card theme-settings">
+  <div class="settings-section-heading"><div><span class="settings-kicker">APPEARANCE</span><h3>🎨 ওয়েবসাইটের থিম</h3><p>আপনার পছন্দ অনুযায়ী পুরো ওয়েবসাইটের রং বদলান।</p></div><span id="moodThemeStatus" class="settings-live-pill">NIGHT</span></div>
+  <div class="mood-options" role="radiogroup" aria-label="ওয়েবসাইটের থিম নির্বাচন">
+   <button type="button" class="mood-choice" data-mood-choice="day" role="radio" aria-checked="false" onclick="setMoodTheme('day')"><span style="font-size:25px">☀️</span><strong>DAY</strong><small>উজ্জ্বল</small></button>
+   <button type="button" class="mood-choice" data-mood-choice="dusk" role="radio" aria-checked="false" onclick="setMoodTheme('dusk')"><span style="font-size:25px">🌇</span><strong>DUSK</strong><small>সন্ধ্যা</small></button>
+   <button type="button" class="mood-choice" data-mood-choice="night" role="radio" aria-checked="true" onclick="setMoodTheme('night')"><span style="font-size:25px">🌙</span><strong>NIGHT</strong><small>রাত</small></button>
   </div>
-  <div class="report-grid">
-   <div class="report-box"><small>সংরক্ষণের অবস্থা</small><h2 id="storageModeLabel">Local</h2></div>
-   <div class="report-box"><small>মোট অর্ডার</small><h2 id="settingsOrderCount">0</h2></div>
-   <div class="report-box"><small>শেষ লোকাল সেভ</small><h2 id="lastSavedLabel">এইমাত্র</h2></div>
-  </div>
-  <p class="note" style="margin-top:18px">Local Mode-এ তথ্য এই ব্রাউজারের Local Storage-এ থাকে; এটি একা প্রকৃত লগইন বা ক্লাউড নিরাপত্তা দেয় না। Firebase Authentication চালু করলে ইমেইল-পাসওয়ার্ড লগইন এবং ব্যক্তিগত Firestore ডেটা সিঙ্ক হবে। Firebase কনফিগারেশন ও Security Rules ঠিকভাবে বসানো আবশ্যক।</p>
-  <div class="form-actions"><button class="btn secondary" onclick="downloadJSON()">আগে ব্যাকআপ নিন</button><button class="btn danger" onclick="clearAll()">সব অর্ডার মুছে ফেলুন</button></div>
+  <p class="settings-hint">আপনার পছন্দ এই ব্রাউজারে সংরক্ষিত থাকবে। অর্ডার বা ব্যবসার হিসাবের কোনো তথ্য পরিবর্তন হবে না।</p>
+ </div>
+ <div class="settings-section-card security-section">
+  <div class="settings-section-heading"><div><span class="settings-kicker">DATA & SECURITY</span><h3>🛡️ ডেটা ও নিরাপত্তা</h3><p>আপনার ব্যবসার তথ্য কীভাবে সংরক্ষিত হচ্ছে তা জেনে রাখুন।</p></div><span class="security-shield">✓</span></div>
+  <div class="security-info"><span class="security-info-icon">i</span><p>Local Mode-এ তথ্য এই ব্রাউজারের Local Storage-এ থাকে; এটি একা প্রকৃত লগইন বা ক্লাউড নিরাপত্তা দেয় না। Firebase Authentication চালু করলে ইমেইল-পাসওয়ার্ড লগইন এবং ব্যক্তিগত Firestore ডেটা সিঙ্ক হবে। Firebase কনফিগারেশন ও Security Rules ঠিকভাবে বসানো আবশ্যক।</p></div>
+  <div class="settings-actions"><button class="btn secondary" onclick="downloadJSON()">⇩ &nbsp; আগে ব্যাকআপ নিন</button><button class="btn danger" onclick="clearAll()">🗑 &nbsp; সব অর্ডার মুছে ফেলুন</button></div>
  </div>
 </section>
 </main>
@@ -1705,4 +1710,63 @@ setupBusinessAI();
  #dashboard .chart-wrap{height:86px!important;min-height:86px!important}
 }
 @media(max-width:390px){#dashboard .chart-panel{padding:7px 6px!important}#dashboard .chart-wrap{height:82px!important;min-height:82px!important}}
+</style>
+
+<style id="settings-control-center-design">
+#settings{display:flex;flex-direction:column;gap:15px}
+#settings:not(.active){display:none}
+#settings .settings-hero{position:relative;isolation:isolate;overflow:hidden;min-height:132px;padding:22px 24px;border-radius:22px;border:1px solid rgba(91,174,255,.28);background:linear-gradient(115deg,rgba(13,48,91,.96),rgba(19,91,145,.78) 58%,rgba(22,45,83,.92));box-shadow:0 14px 35px rgba(0,0,0,.18)}
+#settings .settings-hero-copy{position:relative;z-index:2;max-width:78%}
+#settings .settings-eyebrow,#settings .settings-kicker{display:block;font-size:9px;font-weight:800;letter-spacing:2px;color:#7bd4ff}
+#settings .settings-hero h2{font-size:23px;line-height:1.3;margin:7px 0 5px;color:#f4f9ff}
+#settings .settings-hero p{font-size:12px;line-height:1.6;color:#c7def5;margin:0}
+#settings .settings-hero-icon{position:absolute;z-index:1;right:35px;top:25px;font-size:68px;line-height:1;color:#b8e5ff;opacity:.88;filter:drop-shadow(0 0 18px #47baff88);transform:rotate(-12deg)}
+#settings .settings-hero-orbit{position:absolute;z-index:0;width:190px;height:190px;right:-25px;top:-65px;border:1px solid #b8e5ff25;border-radius:50%;box-shadow:0 0 0 18px #b8e5ff09,0 0 0 38px #b8e5ff07}
+#settings .settings-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#settings .settings-status-card{display:flex;align-items:center;gap:10px;min-width:0;padding:13px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 #ffffff0b}
+#settings .settings-status-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:rgba(46,155,255,.14);color:#69c8ff;font-size:19px}
+#settings .settings-status-card div{min-width:0}
+#settings .settings-status-card small{display:block;color:var(--muted,#aabbd0);font-size:10px;margin-bottom:4px}
+#settings .settings-status-card strong{display:block;color:var(--text,#f2f6ff);font-size:15px;overflow-wrap:anywhere}
+#settings .settings-section-card{padding:18px;border-radius:19px;border:1px solid var(--line);background:var(--panel);box-shadow:0 10px 28px #00000012}
+#settings .settings-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#settings .settings-section-heading h3{font-size:17px;margin:5px 0 3px;color:var(--text,#f2f6ff)}
+#settings .settings-section-heading p{font-size:11px;line-height:1.5;margin:0;color:var(--muted,#aabbd0)}
+#settings .settings-live-pill{padding:6px 11px;border-radius:30px;background:rgba(34,165,255,.14);border:1px solid rgba(65,177,255,.3);color:#70caff;font-size:10px;font-weight:800;letter-spacing:1px}
+#settings .mood-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#settings .mood-choice{min-width:0;border:1px solid var(--line);border-radius:15px;padding:12px 8px;background:rgba(255,255,255,.035);display:flex;align-items:center;justify-content:center;gap:5px;transition:.2s}
+#settings .mood-choice[aria-checked="true"]{border-color:#48baff;background:linear-gradient(145deg,rgba(25,139,235,.2),rgba(44,93,157,.13));box-shadow:0 0 0 2px rgba(56,170,255,.1),inset 0 1px 0 #ffffff20}
+#settings .mood-choice strong{font-size:12px;color:var(--text,#f2f6ff)}
+#settings .mood-choice small{font-size:10px;color:var(--muted,#aabbd0)}
+#settings .settings-hint{margin:12px 0 0;padding:10px 12px;border-radius:11px;background:rgba(59,151,230,.08);color:var(--muted,#aabbd0);font-size:10px;line-height:1.6}
+#settings .security-shield{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:rgba(26,194,143,.12);border:1px solid rgba(26,194,143,.25);color:#35d9a8;font-size:20px}
+#settings .security-info{display:flex;align-items:flex-start;gap:10px;padding:13px;border-radius:13px;background:rgba(255,174,56,.07);border:1px solid rgba(255,174,56,.18)}
+#settings .security-info-icon{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:rgba(255,174,56,.18);color:#ffc36b;font-weight:800;font-size:12px}
+#settings .security-info p{margin:0;color:var(--muted,#aabbd0);font-size:11px;line-height:1.7}
+#settings .settings-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:15px}
+@media(max-width:600px){
+ #settings{gap:10px}
+ #settings .settings-hero{min-height:112px;padding:16px;border-radius:17px}
+ #settings .settings-hero-copy{max-width:76%}
+ #settings .settings-hero h2{font-size:19px}
+ #settings .settings-hero p{font-size:10px}
+ #settings .settings-hero-icon{right:18px;top:28px;font-size:52px}
+ #settings .settings-status-grid{gap:6px}
+ #settings .settings-status-card{padding:8px 6px;gap:6px;border-radius:12px}
+ #settings .settings-status-icon{width:27px;height:27px;flex-basis:27px;border-radius:9px;font-size:14px}
+ #settings .settings-status-card small{font-size:8px}
+ #settings .settings-status-card strong{font-size:11px}
+ #settings .settings-section-card{padding:13px;border-radius:15px}
+ #settings .settings-section-heading h3{font-size:14px}
+ #settings .settings-section-heading p{font-size:9px}
+ #settings .mood-options{gap:6px}
+ #settings .mood-choice{padding:9px 4px;gap:3px;border-radius:12px}
+ #settings .mood-choice span{font-size:20px!important}
+ #settings .mood-choice strong{font-size:10px}
+ #settings .mood-choice small{font-size:9px}
+ #settings .security-info{padding:10px;gap:7px}
+ #settings .security-info p{font-size:10px}
+ #settings .settings-actions{justify-content:stretch}
+ #settings .settings-actions button{flex:1;min-width:0;padding:9px 7px;font-size:10px}
+}
 </style>
