@@ -106,6 +106,7 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 .shop-head{display:flex;align-items:center;justify-content:space-between;padding:8px 0 18px;gap:12px}
 .greeting span{display:block;color:#7c879a;font-size:14px}.greeting strong{display:block;color:#1559c9;font-size:23px;line-height:1.35}
 .head-actions{display:flex;align-items:center;gap:10px}
+.manager-shortcut{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid #cfe0fa;border-radius:24px;background:#eaf3ff;color:#1559ce;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 5px 18px #18345b12}.manager-shortcut[hidden]{display:none}@media(max-width:420px){.manager-shortcut{min-height:36px;padding:0 9px;font-size:10px}}
 .round-action,.avatar{width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 18px #18345b12}
 .round-action{background:#fff;color:#14254a;font-size:24px}.avatar{background:linear-gradient(145deg,#2679ed,#1049b8);color:white;font-weight:800}
 .search-row{display:flex;align-items:center;gap:12px;margin:4px 0 24px}
@@ -249,7 +250,7 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 <div class="wrap">
 <header class="shop-head">
 <div class="greeting"><span>স্বাগতম,</span><strong>Rubaiya Garments</strong></div>
-<div class="head-actions"><button class="round-action" id="accountBtn" aria-label="অ্যাকাউন্ট">♙</button><button class="avatar" id="ordersBtn" aria-label="আমার অর্ডার">RG</button></div>
+<div class="head-actions"><a class="manager-shortcut" id="managerShortcut" href="/manager/" hidden>⚙️ বিজনেস ম্যানেজার</a><button class="round-action" id="accountBtn" aria-label="অ্যাকাউন্ট">♙</button><button class="avatar" id="ordersBtn" aria-label="আমার অর্ডার">RG</button></div>
 </header>
 <div class="search-row"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="পণ্য খুঁজুন..." aria-label="পণ্য খুঁজুন"></label><button class="filter-round" type="button" id="filterToggle" aria-label="ফিল্টার">☷</button></div>
 <section class="hero"><div class="hero-copy"><small>RUBAIYA GARMENTS EXCLUSIVE</small><h1>নতুন কালেকশনে বিশেষ অফার</h1><p>পছন্দের পোশাক বেছে নিন, ঘরে বসেই অর্ডার করুন।</p><button class="shop-now" type="button" id="shopNow">এখনই কিনুন <span>➜</span></button></div><div class="hero-art" aria-hidden="true"><span>🧥</span><i>👕</i></div></section>
@@ -300,7 +301,22 @@ $("closeDetails").onclick=()=>$("productDetails").classList.remove("open");$("de
 function openCheckout(p){chosen=p;$("selectedProduct").textContent=p.name+" — পণ্যমূল্য ৳"+Number(p.offerPrice??p.price??0).toLocaleString("en-US")+" · ডেলিভারি ৳"+Number(p.deliveryCharge||0).toLocaleString("en-US");for(const [id,values] of [["orderSize",p.sizes||[]],["orderColor",p.colors||[]]]){const el=$(id);el.innerHTML='<option value="">প্রযোজ্য নয়</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("")} $("checkoutMsg").textContent="";$("checkout").classList.add("open")}
 $("closeCheckout").onclick=()=>$("checkout").classList.remove("open");$("ordersBtn").onclick=async()=>{if(!auth?.currentUser){$("accountModal").classList.add("open");$("accountMsg").textContent="অর্ডার দেখতে লগইন করুন।";return}$("ordersModal").classList.add("open");$("orderHistory").textContent="লোড হচ্ছে…";try{const token=await auth.currentUser.getIdToken();const r=await fetch("/api/store-orders",{headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok)throw Error(d.error||"লোড হয়নি");$("orderHistory").innerHTML=d.orders.length?d.orders.map(o=>esc(o.productName)+" · "+esc(o.status)+" · ৳"+Number(o.price||0).toLocaleString("en-US")+" · "+esc(o.orderId)).join("<br>"):"এখনো কোনো অর্ডার নেই।"}catch(e){$("orderHistory").textContent=e.message}};$("closeOrders").onclick=()=>$("ordersModal").classList.remove("open");$("trackGuest").onclick=async()=>{const id=$("trackOrderId").value.trim(),phone=$("trackPhone").value.trim();$("guestTrackResult").textContent="খোঁজা হচ্ছে…";try{const r=await fetch("/api/store-orders?orderId="+encodeURIComponent(id)+"&phone="+encodeURIComponent(phone));const d=await r.json();if(!r.ok)throw Error(d.error||"অর্ডার পাওয়া যায়নি");$("guestTrackResult").textContent="পণ্য: "+d.productName+" · অবস্থা: "+d.status+(d.courier?" · কুরিয়ার: "+d.courier:"")+(d.trackingNumber?" · ট্র্যাকিং: "+d.trackingNumber:"")}catch(e){$("guestTrackResult").textContent=e.message}};$("accountBtn").onclick=()=>$("accountModal").classList.add("open");$("closeAccount").onclick=()=>$("accountModal").classList.remove("open");$("customerLogout").onclick=async()=>{try{await auth.signOut();$("accountMsg").textContent="লগআউট হয়েছে।"}catch(e){$("accountMsg").textContent=e.message}};$("customerLogin").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("customerEmail").value.trim(),$("customerPassword").value);$("accountMsg").textContent="লগইন হয়েছে।";$("accountModal").classList.remove("open")}catch(e){$("accountMsg").textContent=e.message}};$("customerRegister").onclick=async()=>{try{await auth.createUserWithEmailAndPassword($("customerEmail").value.trim(),$("customerPassword").value);$("accountMsg").textContent="অ্যাকাউন্ট তৈরি হয়েছে।";$("accountModal").classList.remove("open")}catch(e){$("accountMsg").textContent=e.message}};
 try{firebase.initializeApp(CFG);auth=firebase.auth();}catch(e){console.error("Firebase Auth init:",e);$("accountBtn").textContent="অ্যাকাউন্ট অনুপলভ্য"}
-if(auth)auth.onAuthStateChanged(user=>{$("accountBtn").textContent=user?"আমার অ্যাকাউন্ট":"লগইন";$("customerLogout").style.display=user?"inline-block":"none"});
+async function updateManagerShortcut(user){
+ const shortcut=$("managerShortcut");if(!shortcut)return;
+ shortcut.hidden=true;
+ if(!user)return;
+ try{
+  const token=await user.getIdToken();
+  const response=await fetch("/api/admin-access",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
+  const result=await response.json();
+  if(response.ok&&result.isAdmin)shortcut.hidden=false;
+ }catch(error){console.warn("Admin shortcut check unavailable",error)}
+}
+if(auth)auth.onAuthStateChanged(user=>{
+ $("accountBtn").textContent=user?"আমার অ্যাকাউন্ট":"লগইন";
+ $("customerLogout").style.display=user?"inline-block":"none";
+ updateManagerShortcut(user);
+});
 async function boot(){try{const response=await fetch("/api/store-products");const data=await response.json();if(!response.ok)throw new Error(data.error||"load failed");items=Array.isArray(data.products)?data.products:[];$("loadStatus").textContent=items.length+"টি পণ্য";render()}catch(e){console.error(e);$("loadStatus").textContent="পণ্য লোড করা যায়নি";$("products").innerHTML='<div class="empty">পণ্য সার্ভার সংযোগ প্রস্তুত নয়।</div>'}}
 $("checkoutForm").addEventListener("submit",async e=>{e.preventDefault();if(!chosen){$("checkoutMsg").textContent="আগে একটি পণ্য নির্বাচন করুন।";return}const form=e.currentTarget,submit=form.querySelector('button[type="submit"]'),f=new FormData(form),v=Object.fromEntries(f.entries());const quantity=Math.max(1,Math.min(10,Number(v.quantity)||1));const orderId=getPendingOrderId();submit.disabled=true;submit.textContent="পাঠানো হচ্ছে…";try{const response=await fetch("/api/store-orders",{method:"POST",headers:{"Content-Type":"application/json",...(auth.currentUser?{"Authorization":"Bearer "+await auth.currentUser.getIdToken()}: {})},body:JSON.stringify({orderId,productId:chosen.id,name:v.name,phone:v.phone,division:v.division,district:v.district,upazila:v.upazila,address:v.address,size:v.size,color:v.color,quantity,payment:v.payment,note:v.note})});const result=await response.json();if(!response.ok)throw new Error(result.error||"অর্ডার জমা হয়নি");$("checkoutMsg").textContent="অর্ডার জমা হয়েছে! অর্ডার নম্বর: "+result.orderId+" · মোট: ৳"+Number(result.total||0).toLocaleString("en-US");form.reset();pendingOrderId=null;sessionStorage.removeItem("sbm_pending_store_order");}catch(err){$("checkoutMsg").textContent=err.message||"অর্ডার জমা হয়নি। পরে আবার চেষ্টা করুন।"}finally{submit.disabled=false;submit.textContent="অর্ডার পাঠান"}});
 boot();
