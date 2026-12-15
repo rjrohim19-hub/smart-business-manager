@@ -570,6 +570,32 @@ body[data-mood="dusk"] select option,body[data-mood="dusk"] select optgroup{back
 body[data-mood="day"] select{color-scheme:light}
 body[data-mood="day"] select option,body[data-mood="day"] select optgroup{background-color:#fff;color:#172033}
 
+
+/* Theme-aware custom dropdowns (native select values remain the source of truth) */
+.custom-select-wrap{position:relative;width:100%;min-width:0}
+.custom-select-trigger{width:100%;min-height:45px;padding:11px 42px 11px 13px;border-radius:13px;border:1px solid rgba(135,185,255,.28);background:linear-gradient(145deg,rgba(38,53,72,.94),rgba(17,25,37,.98));color:#f5f8ff;text-align:left;font-family:'Hind Siliguri',sans-serif;font-size:14px;font-weight:600;position:relative;box-shadow:inset 0 1px 0 #ffffff14;transition:border-color .2s,box-shadow .2s}
+.custom-select-trigger:after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.8}
+.custom-select-wrap.open .custom-select-trigger{border-color:#43baff;box-shadow:0 0 0 3px #168fff22,0 8px 24px #0003}
+.custom-select-source{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important;overflow:hidden!important}
+.custom-select-menu{position:absolute;z-index:160;left:0;right:0;top:calc(100% + 8px);max-height:min(280px,48vh);overflow:auto;padding:7px;border-radius:16px;border:1px solid rgba(104,178,255,.34);background:linear-gradient(145deg,rgba(31,43,59,.98),rgba(13,20,31,.99));box-shadow:0 18px 42px #0009,inset 0 1px 0 #ffffff1b;backdrop-filter:blur(24px);display:none;animation:customDropIn .16s ease}
+.custom-select-wrap.open .custom-select-menu{display:block}
+@keyframes customDropIn{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.custom-select-option{display:block;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#eaf3ff;text-align:left;font-family:'Hind Siliguri',sans-serif;font-size:14px;font-weight:500}
+.custom-select-option:hover{background:rgba(39,139,255,.2);border-color:#43aaff55}
+.custom-select-option[aria-selected="true"]{background:linear-gradient(110deg,rgba(0,139,255,.34),rgba(57,92,190,.22));border-color:rgba(65,177,255,.48);color:#fff;font-weight:700}
+body[data-mood="day"] .custom-select-trigger{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(231,242,255,.98));border-color:rgba(70,135,210,.3);color:#193653;box-shadow:0 5px 16px #386da018,inset 0 1px 0 #fff}
+body[data-mood="day"] .custom-select-menu{background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(232,243,255,.99));border-color:rgba(78,142,218,.32);box-shadow:0 18px 42px #244b7730,inset 0 1px 0 #fff}
+body[data-mood="day"] .custom-select-option{color:#203d5d}
+body[data-mood="day"] .custom-select-option:hover{background:rgba(53,143,237,.12);border-color:#438eea44}
+body[data-mood="day"] .custom-select-option[aria-selected="true"]{background:linear-gradient(110deg,#d7ebff,#e7e5ff);border-color:#83b9f2;color:#0754a0}
+body[data-mood="dusk"] .custom-select-trigger{background:linear-gradient(145deg,rgba(62,42,78,.96),rgba(37,29,53,.98));border-color:rgba(203,139,255,.4);color:#fff1ff}
+body[data-mood="dusk"] .custom-select-menu{background:linear-gradient(145deg,rgba(58,39,73,.99),rgba(31,24,45,.99));border-color:rgba(211,150,255,.45);box-shadow:0 18px 42px #160d22aa,inset 0 1px 0 #ffffff20}
+body[data-mood="dusk"] .custom-select-option{color:#fff0ff}
+body[data-mood="dusk"] .custom-select-option:hover{background:rgba(190,111,255,.18);border-color:#d18bff55}
+body[data-mood="dusk"] .custom-select-option[aria-selected="true"]{background:linear-gradient(110deg,rgba(177,104,235,.42),rgba(219,135,111,.2));border-color:#d69cff;color:#fff}
+.custom-select-wrap.toolbar-select{flex:0 1 260px}
+@media(max-width:560px){.custom-select-trigger{min-height:43px;padding:10px 38px 10px 11px;font-size:13px}.custom-select-menu{max-height:240px}.custom-select-option{padding:10px 11px;font-size:13px}}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
@@ -1103,8 +1129,49 @@ document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListene
 initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 $("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");showSuccessToast(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার বুকিং সফল হয়েছে")});
-function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("trackingNumber").value="";$("returnCost").value=0;$("paid").value=0}
-function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","productName","size","color","details","category","courier","trackingNumber","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");showPage("neworder")}
+
+/* Build custom glass dropdowns while preserving native select values/events */
+function syncCustomSelect(select){
+ if(!select)return;
+ const wrap=select.closest(".custom-select-wrap");if(!wrap)return;
+ const trigger=wrap.querySelector(".custom-select-trigger");
+ const current=select.options[select.selectedIndex];
+ if(trigger)trigger.textContent=current?current.textContent.trim():"নির্বাচন করুন";
+ wrap.querySelectorAll(".custom-select-option").forEach((button,index)=>button.setAttribute("aria-selected",String(index===select.selectedIndex)));
+}
+function closeCustomSelects(except=null){
+ document.querySelectorAll(".custom-select-wrap.open").forEach(w=>{if(w!==except){w.classList.remove("open");w.querySelector(".custom-select-trigger")?.setAttribute("aria-expanded","false")}});
+}
+function initCustomSelects(){
+ document.querySelectorAll("select:not([data-custom-ready])").forEach(select=>{
+  select.dataset.customReady="1";
+  const wrap=document.createElement("div");wrap.className="custom-select-wrap";
+  if(select.classList.contains("search"))wrap.classList.add("toolbar-select");
+  select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);select.classList.add("custom-select-source");
+  const trigger=document.createElement("button");trigger.type="button";trigger.className="custom-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+  const menu=document.createElement("div");menu.className="custom-select-menu";menu.setAttribute("role","listbox");
+  Array.from(select.options).forEach((option,index)=>{
+   const item=document.createElement("button");item.type="button";item.className="custom-select-option";item.textContent=option.textContent.trim();item.setAttribute("role","option");
+   item.addEventListener("click",()=>{
+    select.selectedIndex=index;select.dispatchEvent(new Event("change",{bubbles:true}));
+    syncCustomSelect(select);closeCustomSelects();
+   });
+   menu.appendChild(item);
+  });
+  trigger.addEventListener("click",()=>{
+   const opening=!wrap.classList.contains("open");closeCustomSelects();
+   if(opening){wrap.classList.add("open");trigger.setAttribute("aria-expanded","true")}
+  });
+  wrap.append(trigger,menu);
+  select.addEventListener("change",()=>syncCustomSelect(select));
+  syncCustomSelect(select);
+ });
+}
+document.addEventListener("click",event=>{if(!event.target.closest(".custom-select-wrap"))closeCustomSelects()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCustomSelects()});
+
+function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("trackingNumber").value="";$("returnCost").value=0;$("paid").value=0;document.querySelectorAll("#orderForm select").forEach(syncCustomSelect)}
+function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","productName","size","color","details","category","courier","trackingNumber","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");document.querySelectorAll("#orderForm select").forEach(syncCustomSelect);showPage("neworder")}
 let deleteConfirmResolver=null;
 function resolveDeleteConfirm(confirmed){const modal=$("deleteConfirmModal");if(modal)modal.classList.remove("show");if(deleteConfirmResolver){const done=deleteConfirmResolver;deleteConfirmResolver=null;done(confirmed)}}
 function themedDeleteConfirm(){const modal=$("deleteConfirmModal");if(!modal)return Promise.resolve(window.confirm("এই অর্ডারটি মুছে ফেলতে চান?"));modal.classList.add("show");return new Promise(resolve=>{deleteConfirmResolver=resolve;const cancel=()=>resolveDeleteConfirm(false);const onKey=e=>{if(e.key==="Escape"){e.preventDefault();cancel()}};document.addEventListener("keydown",onKey,{once:true});modal.querySelector(".confirm-delete")?.focus()})}
@@ -1241,6 +1308,7 @@ function downloadCustomersCSV(){const cols=["name","phone","address","orders","t
 function restoreJSON(){const file=$("restoreFile").files[0];if(!file)return alert("আগে JSON ফাইল নির্বাচন করুন");const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),incoming=Array.isArray(parsed)?parsed:parsed?.orders;if(!Array.isArray(incoming))throw new Error("invalid");const valid=incoming.filter(o=>o&&typeof o==="object"&&o.id!==undefined&&o.name!==undefined);if(!valid.length&&incoming.length)throw new Error("invalid");if(!confirm(`${valid.length}টি বৈধ অর্ডার ব্যাকআপে আছে। একই ID থাকলে বর্তমান অর্ডারটি রাখা হবে। Restore করবেন?`))return;const map=new Map(valid.map(o=>[String(o.id),o]));orders.forEach(o=>map.set(String(o.id),o));orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));save();alert("ব্যাকআপ সফলভাবে Restore হয়েছে") }catch(e){alert("এই JSON ব্যাকআপটি সঠিক নয় বা পড়া যাচ্ছে না")}};reader.readAsText(file)}
 function clearAll(){if(confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। আগে JSON Backup নিয়েছেন তো?")){if(!confirm("শেষবার নিশ্চিত করুন—সব অর্ডার মুছে ফেলব?"))return;orders=[];save();alert("সব অর্ডার মুছে ফেলা হয়েছে")}}
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,120)});if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
+initCustomSelects();
 renderAll();initFirebase();
 </script>
 
