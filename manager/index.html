@@ -492,6 +492,32 @@ body[data-mood="day"] .status.return{color:#a12c45}
  .nav button .ico{width:30px;height:30px;flex:0 0 30px;font-size:18px;border-radius:9px}
  .logo{padding-bottom:20px}
 }
+
+/* Compact top-corner dropdown navigation on mobile */
+@media(max-width:850px){
+ .sidebar{
+  position:fixed;inset:68px auto auto 12px;width:min(252px,calc(100vw - 24px));
+  height:auto;max-height:calc(100dvh - 82px);padding:10px;
+  border:1px solid rgba(86,164,255,.3);border-radius:18px;
+  box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
+  transform:translateY(-8px) scale(.97);transform-origin:top left;
+  opacity:0;visibility:hidden;pointer-events:none;overflow-y:auto;
+  transition:transform .2s ease,opacity .2s ease,visibility .2s ease;
+ }
+ .sidebar.open{
+  transform:translateY(0) scale(1);opacity:1;visibility:visible;pointer-events:auto;
+ }
+ .sidebar .logo,.sidebar .side-bottom{display:none}
+ .sidebar .nav{gap:3px}
+ .sidebar .nav button{
+  min-height:41px;padding:6px 9px;gap:9px;border-radius:11px;
+  font-size:14px;line-height:1.2;
+ }
+ .sidebar .nav button .ico{
+  width:27px;height:27px;flex:0 0 27px;border-radius:8px;font-size:16px;
+ }
+}
+
 </style>
 <!-- GitHub Pages redeploy trigger: project-site path compatibility -->
 </head>
