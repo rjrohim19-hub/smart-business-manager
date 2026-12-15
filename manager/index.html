@@ -331,6 +331,37 @@ body.printing-report{background:#fff!important}
  .avatar{width:26px;height:26px;min-width:26px;font-size:15px}
  #profileLabel{max-width:43px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* DAY / DUSK / NIGHT theme selector */
+.mood-choice{min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.06);color:var(--text);transition:transform .22s,border-color .22s,background .22s;cursor:pointer}
+.mood-choice:hover{transform:translateY(-2px);border-color:#48baff}
+.mood-choice[aria-checked="true"]{border:2px solid #38baff;background:linear-gradient(145deg,rgba(20,145,255,.25),rgba(30,70,150,.22));box-shadow:0 0 18px rgba(35,145,255,.18)}
+.mood-choice small{opacity:.72}
+body[data-mood="night"]{background:radial-gradient(ellipse at 78% 8%,rgba(0,105,255,.18),transparent 34%),linear-gradient(145deg,#090c11 0%,#171d26 52%,#202a36 100%);color:#f5f8ff}
+body[data-mood="night"] .sidebar{background:linear-gradient(180deg,rgba(10,13,18,.98),rgba(24,31,41,.96))}
+body[data-mood="dusk"]{background:radial-gradient(ellipse at 15% 0,rgba(174,93,255,.28),transparent 42%),linear-gradient(145deg,#160e25 0%,#302044 52%,#24152f 100%);color:#fff5ff}
+body[data-mood="dusk"] .sidebar{background:linear-gradient(180deg,rgba(24,13,39,.98),rgba(47,29,62,.97));border-color:#b17be855}
+body[data-mood="dusk"] .glass,body[data-mood="dusk"] .stat,body[data-mood="dusk"] .report-box{background:linear-gradient(145deg,rgba(89,54,117,.55),rgba(38,26,55,.78));border-color:#d0a0ff35}
+body[data-mood="dusk"] .nav button.active{background:linear-gradient(105deg,#a45be8,#6936a8);border-color:#d4a1ff;box-shadow:0 0 22px #a45be855}
+body[data-mood="day"]{background:radial-gradient(ellipse at 80% 0,rgba(67,139,255,.12),transparent 38%),linear-gradient(145deg,#f7f9fd 0%,#eaf0f8 55%,#e3eaf3 100%);color:#172033;color-scheme:light}
+body[data-mood="day"] .sidebar{background:linear-gradient(180deg,#ffffff,#eaf0f8);border-right-color:#b9c9df;box-shadow:5px 0 24px #17203310}
+body[data-mood="day"] .logo strong,body[data-mood="day"] .nav button{color:#24344c}
+body[data-mood="day"] .logo small{color:#52647d}
+body[data-mood="day"] .nav button:hover{background:#dce9fa;border-color:#b8d3f4}
+body[data-mood="day"] .nav button.active{color:#fff;background:linear-gradient(105deg,#1688ef,#2361c9);border-color:#5caeff}
+body[data-mood="day"] .side-bottom{background:linear-gradient(135deg,#e0efff,#f7fbff);color:#176c4b;border-color:#b5d3f4}
+body[data-mood="day"] .side-bottom span{color:#815400}
+body[data-mood="day"] .glass,body[data-mood="day"] .stat,body[data-mood="day"] .report-box,body[data-mood="day"] .quick-button,body[data-mood="day"] .table-wrap{background:rgba(255,255,255,.88);color:#172033;border-color:#cbd7e6;box-shadow:0 8px 24px rgba(28,54,88,.07)}
+body[data-mood="day"] .panel-title h3,body[data-mood="day"] .stat-label,body[data-mood="day"] .stat h2,body[data-mood="day"] .report-box h2,body[data-mood="day"] .quick-button,body[data-mood="day"] .note,body[data-mood="day"] .page h2,body[data-mood="day"] .page h3{color:#172033}
+body[data-mood="day"] .note,body[data-mood="day"] .panel-title small,body[data-mood="day"] .stat-foot{color:#5b6b80}
+body[data-mood="day"] .date-pill,body[data-mood="day"] .top-pill,body[data-mood="day"] .profile{background:#fff;color:#24344c;border-color:#cbd7e6}
+body[data-mood="day"] table th{background:#eaf1fa;color:#34445a}
+body[data-mood="day"] table td{color:#24344c;border-color:#d8e1ec}
+body[data-mood="day"] input,body[data-mood="day"] select,body[data-mood="day"] textarea{background:#fff;color:#172033;border-color:#c6d3e3}
+body[data-mood="day"] .mood-choice{background:#fff;color:#24344c;border-color:#cbd7e6}
+body[data-mood="day"] .mood-choice[aria-checked="true"]{background:#e6f2ff;border-color:#2588ed}
+@media(max-width:520px){.mood-options{gap:7px!important}.mood-choice{min-height:92px;font-size:12px}.mood-choice span{font-size:22px!important}}
+
 </style>
 </head>
 <body>
@@ -540,6 +571,15 @@ body.printing-report{background:#fff!important}
 <section class="page" id="settings">
  <div class="glass panel">
   <div class="panel-title"><h3>সেটিংস ও নিরাপত্তা</h3><small>অ্যাকাউন্ট এবং ডেটা</small></div>
+  <div class="theme-settings glass" style="margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px">
+   <div class="panel-title"><div><h3 style="margin:0">🎨 ওয়েবসাইটের থিম</h3><small>পছন্দ অনুযায়ী পুরো ওয়েবসাইটের রং পরিবর্তন করুন</small></div><span id="moodThemeStatus" class="note">NIGHT</span></div>
+   <div class="mood-options" role="radiogroup" aria-label="ওয়েবসাইটের থিম নির্বাচন" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px">
+    <button type="button" class="mood-choice" data-mood-choice="day" role="radio" aria-checked="false" onclick="setMoodTheme('day')"><span style="font-size:25px">☀️</span><strong>DAY</strong><small>উজ্জ্বল</small></button>
+    <button type="button" class="mood-choice" data-mood-choice="dusk" role="radio" aria-checked="false" onclick="setMoodTheme('dusk')"><span style="font-size:25px">🌇</span><strong>DUSK</strong><small>সন্ধ্যা</small></button>
+    <button type="button" class="mood-choice" data-mood-choice="night" role="radio" aria-checked="true" onclick="setMoodTheme('night')"><span style="font-size:25px">🌙</span><strong>NIGHT</strong><small>রাত</small></button>
+   </div>
+   <p class="note" style="margin:12px 0 0">আপনার পছন্দ এই ব্রাউজারে সংরক্ষিত থাকবে। অর্ডার বা ব্যবসার হিসাবের কোনো তথ্য পরিবর্তন হবে না।</p>
+  </div>
   <div class="report-grid">
    <div class="report-box"><small>সংরক্ষণের অবস্থা</small><h2 id="storageModeLabel">Local</h2></div>
    <div class="report-box"><small>মোট অর্ডার</small><h2 id="settingsOrderCount">0</h2></div>
@@ -741,8 +781,34 @@ async function syncCloudOrders(){
 }
 async function syncStoreOrderStatuses(){if(!currentUser)return;try{const token=await currentUser.getIdToken();const list=orders.filter(o=>o.sourceStoreOrderId).slice(0,100);for(const o of list){const r=await fetch("/api/store-order-status",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({orderId:o.sourceStoreOrderId,status:o.status,courier:o.courier||"",trackingNumber:o.trackingNumber||""})});if(!r.ok)console.warn("Store status sync failed:",o.id,await r.text())}}catch(e){console.warn("Store status sync unavailable:",e)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(orders));lastSaved=new Date();try{renderAll()}catch(e){console.error("Dashboard refresh error after save:",e)}if(currentUser){syncCloudOrders();syncStoreOrderStatuses()}}
+const MOOD_THEME_KEY="sbm_mood_theme_v1";
+function applyMoodTheme(mood){
+ const allowed=["day","dusk","night"],selected=allowed.includes(mood)?mood:"night";
+ document.body.dataset.mood=selected;
+ document.querySelectorAll("[data-mood-choice]").forEach(button=>{
+  const active=button.dataset.moodChoice===selected;
+  button.setAttribute("aria-checked",String(active));
+  button.tabIndex=active?0:-1;
+ });
+ const status=$("moodThemeStatus");if(status)status.textContent=selected.toUpperCase();
+}
+window.setMoodTheme=function(mood){
+ if(!["day","dusk","night"].includes(mood))return;
+ try{localStorage.setItem(MOOD_THEME_KEY,mood)}catch(e){console.warn("Theme preference could not be saved:",e)}
+ applyMoodTheme(mood);
+};
+function initMoodTheme(){
+ let mood="night";try{mood=localStorage.getItem(MOOD_THEME_KEY)||"night"}catch(e){}
+ applyMoodTheme(mood);
+ document.querySelectorAll("[data-mood-choice]").forEach(button=>button.addEventListener("keydown",event=>{
+  const keys=["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"];
+  if(keys.includes(event.key)){event.preventDefault();const list=["day","dusk","night"],i=list.indexOf(document.body.dataset.mood),step=(event.key==="ArrowLeft"||event.key==="ArrowUp")?-1:1,next=list[(i+step+list.length)%list.length];window.setMoodTheme(next);document.querySelector('[data-mood-choice="'+next+'"]').focus()}
+  else if(event.key==="Home"||event.key==="End"){event.preventDefault();const next=event.key==="Home"?"day":"night";window.setMoodTheme(next);document.querySelector('[data-mood-choice="'+next+'"]').focus()}
+ }));
+}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("sidebar").classList.remove("open");if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 $("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে")});
 function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("trackingNumber").value="";$("returnCost").value=0;$("paid").value=0}
