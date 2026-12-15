@@ -921,6 +921,18 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 .topbar .header-more-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:10px;background:transparent;color:#e7eef6;text-align:left;font:600 12px 'Hind Siliguri',sans-serif;cursor:pointer}
 .topbar .header-more-menu button:hover{background:rgba(255,255,255,.08)}
 .topbar .header-more-menu button:last-child{color:#ffb5b5}
+.topbar .header-more-menu{width:218px}
+.topbar .header-theme-title{display:flex;align-items:center;gap:8px;padding:8px 9px 7px;color:#a9bfd5;font:700 11px 'Hind Siliguri',sans-serif;letter-spacing:.2px}
+.topbar .header-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 3px 8px}
+.topbar .header-more-menu .header-theme-choice{min-width:0;min-height:59px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;border:1px solid rgba(145,174,204,.16);border-radius:11px;background:rgba(255,255,255,.045);color:#e7eef6;text-align:center}
+.topbar .header-more-menu .header-theme-choice:hover{background:rgba(66,158,224,.18);border-color:rgba(93,184,245,.45)}
+.topbar .header-theme-choice span{font-size:19px;line-height:1}
+.topbar .header-theme-choice small{font:700 10px 'Inter','Hind Siliguri',sans-serif}
+.topbar .header-menu-divider{height:1px;margin:2px 5px 5px;background:rgba(145,174,204,.16)}
+body[data-mood="day"] .topbar .header-theme-title{color:#637b91}
+body[data-mood="day"] .topbar .header-more-menu .header-theme-choice{color:#263b50;background:#f3f7fa;border-color:#dce5ed}
+body[data-mood="dusk"] .topbar .header-more-menu .header-theme-choice{color:#f0e4fb;border-color:#9c7cb344}
+
 .topbar .top-actions{grid-area:meta;display:flex;align-items:center;gap:8px;padding-top:11px;border-top:1px solid rgba(150,177,205,.13);min-width:0}
 .topbar #storeNotifyBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:35px;padding:6px 12px;border:1px solid rgba(107,181,221,.2);border-radius:11px;background:rgba(64,137,177,.13);color:#d9effb;font-size:12px}
 .topbar .top-pill{margin-left:auto;padding:8px 11px;border:1px solid rgba(93,192,151,.2);border-radius:11px;background:rgba(38,139,103,.1);color:#aee6ce;font-size:10px;white-space:nowrap}
@@ -969,6 +981,13 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <div class="header-more-wrap">
    <button class="header-more-btn" id="headerMoreBtn" type="button" aria-label="আরও অপশন" aria-expanded="false" aria-controls="headerMoreMenu" onclick="toggleHeaderMore(event)">⋮</button>
    <div class="header-more-menu" id="headerMoreMenu" hidden>
+    <div class="header-theme-title">🎨 <span>থিম পরিবর্তন</span></div>
+    <div class="header-theme-options" role="group" aria-label="থিম নির্বাচন">
+     <button type="button" class="header-theme-choice" onclick="setMoodTheme('day');closeHeaderMore()" aria-label="Day Mode"><span>☀️</span><small>Day</small></button>
+     <button type="button" class="header-theme-choice" onclick="setMoodTheme('dusk');closeHeaderMore()" aria-label="Dusk Mode"><span>🌇</span><small>Dusk</small></button>
+     <button type="button" class="header-theme-choice" onclick="setMoodTheme('night');closeHeaderMore()" aria-label="Night Mode"><span>🌙</span><small>Night</small></button>
+    </div>
+    <div class="header-menu-divider"></div>
     <button type="button" onclick="showPage('settings');closeHeaderMore()">⚙️ <span>সেটিংস</span></button>
     <button type="button" onclick="logoutApp();closeHeaderMore()">⇥ <span>লগআউট</span></button>
    </div>
