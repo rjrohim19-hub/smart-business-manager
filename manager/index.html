@@ -777,7 +777,7 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 <div class="field"><label>কুরিয়ার/ডেলিভারি খরচ (৳)</label><input id="courierCost" type="number" min="0" value="0" placeholder="প্রকৃত খরচ"></div>
 <div class="field"><label>রিটার্ন খরচ (৳)</label><input id="returnCost" type="number" min="0" value="0" placeholder="ফেরত এলে খরচ"></div>
 </div></details></div>
-   <div class="form-actions"><button class="btn" type="submit">💾 অর্ডার সংরক্ষণ করুন</button><button class="btn secondary" type="button" onclick="resetForm()">বাতিল</button></div>
+   <div class="form-actions"><button class="btn" type="submit">💾 অর্ডার সংরক্ষণ করুন</button><button class="btn secondary" type="button" onclick="cancelOrderForm()">বাতিল</button></div>
   </form>
  </div>
 </section>
@@ -1132,7 +1132,9 @@ function showSuccessToast(message){const toast=$("sbmToast");if(!toast)return;to
 function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
+let previousPageId="dashboard";
+function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
+function cancelOrderForm(){resetForm();showPage(previousPageId||"dashboard")}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
