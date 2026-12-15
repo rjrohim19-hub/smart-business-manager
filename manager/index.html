@@ -333,6 +333,24 @@ body.printing-report{background:#fff!important}
 }
 
 /* DAY / DUSK / NIGHT theme selector */
+/* Animated three-position liquid mood selector */
+.mood-options{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:15px;padding:6px;border:1px solid var(--line);border-radius:18px;background:rgba(8,15,28,.34);overflow:hidden}
+.mood-options:before{content:"";position:absolute;z-index:-1;left:6px;top:6px;bottom:6px;width:calc((100% - 12px - 8px)/3);border-radius:13px;background:linear-gradient(135deg,#55baff,#1769e8);box-shadow:0 5px 18px #167be866,inset 0 1px 0 #ffffff88;transform:translateX(0);transition:transform .62s cubic-bezier(.2,1.45,.45,1),border-radius .3s,filter .3s}
+body[data-mood="dusk"] .mood-options:before{transform:translateX(calc(100% + 4px));background:linear-gradient(135deg,#d18bff,#8342c8);box-shadow:0 5px 18px #a85be866,inset 0 1px 0 #ffffff88}
+body[data-mood="night"] .mood-options:before{transform:translateX(calc((100% + 4px)*2));background:linear-gradient(135deg,#60738f,#303d54);box-shadow:0 5px 18px #111a2b88,inset 0 1px 0 #ffffff66}
+.mood-options:active:before{filter:brightness(1.14);border-radius:18px 11px 18px 11px}
+.mood-choice{position:relative;z-index:1;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;background:transparent;color:var(--text);transition:transform .24s cubic-bezier(.2,1.5,.45,1),color .25s;cursor:pointer}
+.mood-choice:hover{transform:scale(1.035)}
+.mood-choice[aria-checked="true"]{color:#fff;background:transparent;box-shadow:none}
+.mood-choice small{opacity:.78}
+body[data-mood="day"] .mood-options{background:#e1eaf5;border-color:#c6d4e5}
+body[data-mood="day"] .mood-choice{color:#53647b}
+body[data-mood="day"] .mood-choice[aria-checked="true"]{color:#fff}
+body[data-mood="dusk"] .mood-options{background:#1d122a}
+body[data-mood="dusk"] .mood-choice{color:#e7d8f4}
+body[data-mood="dusk"] .mood-choice[aria-checked="true"]{color:#fff}
+@media(max-width:520px){.mood-options{gap:3px;padding:5px}.mood-options:before{left:5px;top:5px;bottom:5px;width:calc((100% - 10px - 6px)/3)}body[data-mood="dusk"] .mood-options:before{transform:translateX(calc(100% + 3px))}body[data-mood="night"] .mood-options:before{transform:translateX(calc((100% + 3px)*2))}.mood-choice{min-height:72px;font-size:12px}.mood-choice span{font-size:22px!important}}
+
 .mood-choice{min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.06);color:var(--text);transition:transform .22s,border-color .22s,background .22s;cursor:pointer}
 .mood-choice:hover{transform:translateY(-2px);border-color:#48baff}
 .mood-choice[aria-checked="true"]{border:2px solid #38baff;background:linear-gradient(145deg,rgba(20,145,255,.25),rgba(30,70,150,.22));box-shadow:0 0 18px rgba(35,145,255,.18)}
@@ -573,7 +591,7 @@ body[data-mood="day"] .mood-choice[aria-checked="true"]{background:#e6f2ff;borde
   <div class="panel-title"><h3>সেটিংস ও নিরাপত্তা</h3><small>অ্যাকাউন্ট এবং ডেটা</small></div>
   <div class="theme-settings glass" style="margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:18px">
    <div class="panel-title"><div><h3 style="margin:0">🎨 ওয়েবসাইটের থিম</h3><small>পছন্দ অনুযায়ী পুরো ওয়েবসাইটের রং পরিবর্তন করুন</small></div><span id="moodThemeStatus" class="note">NIGHT</span></div>
-   <div class="mood-options" role="radiogroup" aria-label="ওয়েবসাইটের থিম নির্বাচন" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px">
+   <div class="mood-options" role="radiogroup" aria-label="ওয়েবসাইটের থিম নির্বাচন">
     <button type="button" class="mood-choice" data-mood-choice="day" role="radio" aria-checked="false" onclick="setMoodTheme('day')"><span style="font-size:25px">☀️</span><strong>DAY</strong><small>উজ্জ্বল</small></button>
     <button type="button" class="mood-choice" data-mood-choice="dusk" role="radio" aria-checked="false" onclick="setMoodTheme('dusk')"><span style="font-size:25px">🌇</span><strong>DUSK</strong><small>সন্ধ্যা</small></button>
     <button type="button" class="mood-choice" data-mood-choice="night" role="radio" aria-checked="true" onclick="setMoodTheme('night')"><span style="font-size:25px">🌙</span><strong>NIGHT</strong><small>রাত</small></button>
