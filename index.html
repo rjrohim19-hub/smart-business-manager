@@ -225,6 +225,24 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 .shop-assist-form{grid-template-columns:minmax(0,1fr) 42px 42px}
 .shop-assist-form input{min-width:0}
 
+
+/* Compact mobile checkout: keep the booking form usable within the phone viewport. */
+#checkout.modal{padding:8px;align-items:center;overflow:hidden}
+#checkout .dialog{width:min(540px,100%);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 12px;border-radius:18px}
+#checkout .dialog h2{font-size:19px;margin:0 0 6px}
+#checkout #selectedProduct{font-size:12px;line-height:1.45;margin:0 0 5px}
+#checkout .fields{grid-template-columns:1fr 1fr;gap:6px 9px}
+#checkout .field{gap:4px;margin:3px 0}
+#checkout .field label{font-size:12px}
+#checkout input,#checkout select{min-height:39px;padding:8px 10px;font-size:14px}
+#checkout textarea{min-height:52px;height:52px;padding:8px 10px;font-size:14px}
+#checkout .notice{font-size:11px;line-height:1.45;margin:7px 0}
+#checkout .actions{position:sticky;bottom:-12px;background:#182333;padding:9px 0 4px;margin:6px 0 0;z-index:2}
+#checkout .actions .btn{min-height:40px;padding:9px 15px}
+#checkout #checkoutMsg{overflow-wrap:anywhere}
+@media(max-width:560px){#checkout.modal{padding:6px}#checkout .dialog{max-height:calc(100dvh - 12px);padding:12px 12px 9px}#checkout .fields{grid-template-columns:1fr 1fr;gap:5px 8px}#checkout .field.full{grid-column:1/-1}#checkout .field label{font-size:11px}#checkout input,#checkout select{min-height:36px;padding:7px 8px;font-size:13px}#checkout textarea{min-height:44px;height:44px}#checkout .notice{font-size:10px;margin:5px 0}}
+@media(max-width:360px){#checkout .fields{grid-template-columns:1fr}#checkout .field.full{grid-column:auto}}
+
 </style>
 </head>
 <body>
