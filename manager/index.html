@@ -428,6 +428,51 @@ body[data-mood="dusk"] .mood-options:before{
  box-shadow:0 5px 22px rgba(255,164,105,.48),inset 0 1px 0 #ffffffaa;
 }
 
+
+/* DAY theme: improve contrast for utility icons, overflow menus and secondary text */
+body[data-mood="day"] button:not(.btn):not(.link-btn):not(.nav button):not(.mobile-menu):not(.mood-choice):not(#storeNotifyBtn){
+ color:#24344c;
+}
+body[data-mood="day"] .btn.secondary{
+ color:#24344c;background:linear-gradient(145deg,#ffffff,#e8f0fa);
+ border-color:#b9c9dc;box-shadow:0 2px 8px rgba(28,54,88,.08);
+}
+body[data-mood="day"] .field label,
+body[data-mood="day"] .customer-row,
+body[data-mood="day"] .customer-row small,
+body[data-mood="day"] .toolbar,
+body[data-mood="day"] .toolbar label,
+body[data-mood="day"] .report-box small,
+body[data-mood="day"] .legend-row,
+body[data-mood="day"] .legend-total,
+body[data-mood="day"] .empty{
+ color:#42536b;
+}
+body[data-mood="day"] .ai-msg.bot{
+ color:#edf6ff;background:linear-gradient(145deg,#174d7b,#233c60);
+ border-color:#8bbce8;
+}
+body[data-mood="day"] .ai-msg.user{
+ color:#fff;
+}
+body[data-mood="day"] .icon-btn,
+body[data-mood="day"] .more-btn,
+body[data-mood="day"] .dots-btn,
+body[data-mood="day"] .menu-dots,
+body[data-mood="day"] .action-btn,
+body[data-mood="day"] .row-action,
+body[data-mood="day"] .order-actions button,
+body[data-mood="day"] .customer-actions button{
+ color:#24344c!important;background:#edf3fa;border-color:#bdcde0;
+}
+body[data-mood="day"] input::placeholder,
+body[data-mood="day"] textarea::placeholder{
+ color:#718096;opacity:1;
+}
+body[data-mood="day"] .status.done{color:#087653}
+body[data-mood="day"] .status.pending{color:#855300}
+body[data-mood="day"] .status.return{color:#a12c45}
+
 </style>
 </head>
 <body>
