@@ -46,7 +46,7 @@ module.exports = async function(req, res) {
     }
 
     const params = {
-      folder: "rubaiya-garments/products",
+      asset_folder: "rubaiya-garments/products",
       public_id: "product_" + crypto.randomUUID(),
       timestamp: String(Math.floor(Date.now() / 1000))
     };
@@ -55,7 +55,7 @@ module.exports = async function(req, res) {
     form.append("file", new Blob([buffer], { type: match[1] }), params.public_id);
     form.append("api_key", apiKey);
     form.append("timestamp", params.timestamp);
-    form.append("folder", params.folder);
+    form.append("asset_folder", params.asset_folder);
     form.append("public_id", params.public_id);
     form.append("signature", signature);
 
