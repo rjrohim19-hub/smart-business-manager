@@ -482,6 +482,32 @@ body[data-mood="day"] .status.done{color:#087653}
 body[data-mood="day"] .status.pending{color:#855300}
 body[data-mood="day"] .status.return{color:#a12c45}
 
+
+/* Premium theme-aware delete confirmation */
+.confirm-backdrop{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(3,8,18,.56);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.confirm-backdrop.show{display:flex;animation:confirmFade .18s ease}
+.confirm-card{width:min(390px,100%);padding:25px 22px 20px;border-radius:25px;text-align:center;background:linear-gradient(145deg,rgba(31,43,61,.97),rgba(13,23,39,.98));border:1px solid rgba(105,173,255,.38);box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.13);animation:confirmPop .24s cubic-bezier(.2,1.35,.45,1)}
+.confirm-icon{width:62px;height:62px;margin:0 auto 14px;display:grid;place-items:center;border-radius:20px;font-size:29px;color:#ff9eae;background:linear-gradient(145deg,rgba(255,91,119,.24),rgba(143,34,66,.22));border:1px solid rgba(255,119,145,.42);box-shadow:0 0 25px rgba(255,69,111,.16)}
+.confirm-card h3{margin:0 0 8px;color:#f5f8ff;font-size:21px}
+.confirm-card p{margin:0;color:#c4d1e3;font-family:'Hind Siliguri',sans-serif;font-size:14px;line-height:1.7}
+.confirm-actions{display:flex;gap:10px;margin-top:22px}
+.confirm-actions button{flex:1;min-height:45px;border-radius:13px;font-family:'Hind Siliguri',sans-serif;font-weight:700}
+.confirm-cancel{color:#e4efff;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2)}
+.confirm-delete{color:#fff;background:linear-gradient(120deg,#f05b75,#b8204d);border:1px solid #ff9aac;box-shadow:0 6px 18px rgba(221,44,83,.28)}
+.confirm-actions button:active{transform:scale(.97)}
+@keyframes confirmFade{from{opacity:0}to{opacity:1}}
+@keyframes confirmPop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+body[data-mood="day"] .confirm-backdrop{background:rgba(31,49,73,.28)}
+body[data-mood="day"] .confirm-card{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(232,241,252,.98));border-color:#bfd2e9;box-shadow:0 24px 65px rgba(31,57,91,.2),inset 0 1px 0 #fff}
+body[data-mood="day"] .confirm-card h3{color:#1d2d43}
+body[data-mood="day"] .confirm-card p{color:#596b82}
+body[data-mood="day"] .confirm-cancel{color:#31445d;background:linear-gradient(145deg,#fff,#e8f0fa);border-color:#c4d2e2}
+body[data-mood="dusk"] .confirm-card{background:linear-gradient(145deg,rgba(83,55,72,.98),rgba(43,35,59,.98));border-color:rgba(255,198,158,.45);box-shadow:0 24px 70px rgba(32,17,35,.4),inset 0 1px 0 rgba(255,255,255,.16)}
+body[data-mood="dusk"] .confirm-card h3{color:#fff5ed}
+body[data-mood="dusk"] .confirm-card p{color:#f1d7ce}
+body[data-mood="dusk"] .confirm-icon{color:#ffd0b4;background:linear-gradient(145deg,rgba(255,180,128,.26),rgba(190,82,91,.25));border-color:rgba(255,202,157,.48)}
+body[data-mood="dusk"] .confirm-cancel{color:#fff0e9;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,218,192,.28)}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
@@ -775,6 +801,19 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 
 <div class="modal-backdrop" id="paymentModal" onclick="if(event.target===this)closePaymentHistory()"><div class="glass modal-card"><div class="panel-title"><h3 id="paymentModalTitle">পেমেন্টের ইতিহাস</h3><button class="btn secondary" onclick="closePaymentHistory()">বন্ধ করুন ✕</button></div><div id="paymentModalBody"></div></div></div>
 
+
+<div class="confirm-backdrop" id="deleteConfirmModal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" onclick="if(event.target===this)resolveDeleteConfirm(false)">
+ <div class="confirm-card">
+  <div class="confirm-icon">🗑️</div>
+  <h3 id="deleteConfirmTitle">অর্ডারটি ডিলিট করবেন?</h3>
+  <p id="deleteConfirmMessage">এই অর্ডারটি তালিকা থেকে মুছে যাবে। কাজটি নিশ্চিত করার আগে একবার ভেবে নিন।</p>
+  <div class="confirm-actions">
+   <button type="button" class="confirm-cancel" onclick="resolveDeleteConfirm(false)">বাতিল</button>
+   <button type="button" class="confirm-delete" onclick="resolveDeleteConfirm(true)">হ্যাঁ, ডিলিট করুন</button>
+  </div>
+ </div>
+</div>
+
 <div class="auth-backdrop" id="authGate" hidden>
  <div class="glass auth-card">
   <div class="logo-icon auth-logo">📈</div>
@@ -992,8 +1031,11 @@ $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",yea
 $("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");showSuccessToast(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার বুকিং সফল হয়েছে")});
 function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("trackingNumber").value="";$("returnCost").value=0;$("paid").value=0}
 function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","productName","size","color","details","category","courier","trackingNumber","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");showPage("neworder")}
+let deleteConfirmResolver=null;
+function resolveDeleteConfirm(confirmed){const modal=$("deleteConfirmModal");if(modal)modal.classList.remove("show");if(deleteConfirmResolver){const done=deleteConfirmResolver;deleteConfirmResolver=null;done(confirmed)}}
+function themedDeleteConfirm(){const modal=$("deleteConfirmModal");if(!modal)return Promise.resolve(window.confirm("এই অর্ডারটি মুছে ফেলতে চান?"));modal.classList.add("show");return new Promise(resolve=>{deleteConfirmResolver=resolve;const cancel=()=>resolveDeleteConfirm(false);const onKey=e=>{if(e.key==="Escape"){e.preventDefault();cancel()}};document.addEventListener("keydown",onKey,{once:true});modal.querySelector(".confirm-delete")?.focus()})}
 async function deleteOrder(id){
- if(!confirm("এই অর্ডারটি মুছে ফেলতে চাও?"))return;
+ if(!(await themedDeleteConfirm()))return;
  const target=orders.find(o=>String(o.id)===String(id));if(!target)return;
  if(db&&currentUser){
   try{
