@@ -665,6 +665,20 @@ body[data-mood="day"] .backup-hero{background:radial-gradient(circle at 78% 48%,
  .backup-file-picker .btn{width:auto;font-size:10px;padding:8px}
 }
 
+
+/* Modern business report dashboard */
+#reports{display:flex;flex-direction:column;gap:16px}
+.report-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:142px;padding:23px 27px;border:1px solid rgba(116,174,255,.2);border-radius:22px;background:radial-gradient(circle at 82% 20%,rgba(67,139,255,.27),transparent 34%),linear-gradient(115deg,rgba(18,48,91,.96),rgba(9,22,43,.94));box-shadow:0 15px 36px rgba(0,0,0,.12)}
+.report-hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(132,184,255,.13);border-radius:50%;right:35px;top:-95px;box-shadow:0 0 0 24px rgba(132,184,255,.035),0 0 0 48px rgba(132,184,255,.025)}
+.report-hero-copy{position:relative;z-index:1}.report-eyebrow,.report-step{display:block;font-size:10px;font-weight:800;letter-spacing:1.6px;color:#82b8ff}.report-eyebrow i{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#48d6bd;box-shadow:0 0 10px #48d6bd}.report-hero h2{margin:7px 0 3px;font-size:25px;color:#f4f8ff}.report-hero p{margin:0;color:#b6c9e5;font-size:13px}.report-hero-mark{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border:1px solid #8bbaff40;border-radius:20px;background:#ffffff0c;color:#9bc5ff;font-size:34px;box-shadow:inset 0 1px #ffffff20}
+.report-control-panel,.report-details-panel{padding:18px 20px;border-radius:20px}.report-control-heading,.report-details-heading,.report-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.report-control-heading h3,.report-details-heading h3,.report-summary-heading h3{margin:4px 0 0;font-size:17px}.report-live-dot,.report-count-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid rgba(72,214,189,.24);border-radius:30px;background:rgba(72,214,189,.09);color:#62d9c0;font-size:11px;font-weight:700;white-space:nowrap}.report-live-dot:before{content:"";width:6px;height:6px;border-radius:50%;background:#48d6bd}.report-filter{margin:13px 0 0;gap:12px;align-items:end}.report-filter .field{min-width:0}.report-filter .btn,.report-export-btn{width:100%;min-height:43px}.report-range{margin:10px 0 0;padding:8px 11px;border-radius:10px;background:rgba(108,158,226,.08);font-size:12px}
+.report-summary-heading{padding:1px 2px 0}.report-summary-heading>span{font-size:11px;color:var(--muted,#9eb1ca)}.report-modern-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.report-modern-grid .report-box{position:relative;min-width:0;min-height:126px;padding:15px 16px;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.1);overflow:hidden}.report-metric-icon{display:grid;place-items:center;position:absolute;right:14px;top:13px;width:31px;height:31px;border-radius:10px;background:rgba(95,153,255,.14);color:#86b7ff;font-size:17px;font-weight:800}.report-metric small{display:block;padding-right:35px;color:#aebfd7;font-size:12px}.report-metric h2{margin:13px 0 3px;font-size:24px;line-height:1.15;overflow-wrap:anywhere}.report-metric-foot{font-size:10px;color:#8ea3bf}.metric-done .report-metric-icon,.metric-profit .report-metric-icon{background:rgba(63,211,166,.13);color:#55d7ad}.metric-return .report-metric-icon,.metric-due .report-metric-icon{background:rgba(255,177,92,.13);color:#ffbd77}.metric-sales .report-metric-icon{background:rgba(93,177,255,.14);color:#72c1ff}.metric-profit h2{color:#55d7ad}.metric-due h2{color:#ffbd77}
+.report-details-heading{margin-bottom:14px}.report-count-pill{border-color:rgba(112,164,255,.24);background:rgba(92,145,236,.1);color:#9bc2ff}.report-table{min-width:680px}.report-table thead th{padding:13px 12px;font-size:11px;letter-spacing:.25px;color:#9fb4d2;background:rgba(87,139,211,.09)}.report-table tbody td{padding:12px;font-size:12px}.report-table tbody tr{border-bottom:1px solid rgba(255,255,255,.06)}.report-table tbody tr:hover{background:rgba(95,153,255,.055)}
+body[data-mood="day"] .report-hero{background:radial-gradient(circle at 82% 20%,rgba(67,139,255,.2),transparent 34%),linear-gradient(115deg,#e5f0ff,#f7faff);border-color:#c8dcf6;box-shadow:0 12px 28px rgba(28,54,88,.07)}body[data-mood="day"] .report-hero h2{color:#172b49}body[data-mood="day"] .report-hero p{color:#5e718d}body[data-mood="day"] .report-eyebrow,body[data-mood="day"] .report-step{color:#3975c4}body[data-mood="day"] .report-hero-mark{color:#3975c4;background:#ffffffa8;border-color:#b9d2f1}body[data-mood="day"] .report-metric small{color:#52647e}body[data-mood="day"] .report-metric-foot{color:#7b8ba2}body[data-mood="day"] .report-modern-grid .report-box{background:linear-gradient(145deg,#fff,#f4f8ff);border-color:#d8e3f1;box-shadow:0 7px 20px rgba(28,54,88,.045)}body[data-mood="day"] .report-table thead th{color:#536783;background:#edf4fd}body[data-mood="day"] .report-table tbody tr{border-color:#e5ebf3}body[data-mood="day"] .report-table tbody tr:hover{background:#f4f8ff}body[data-mood="day"] .report-range{background:#eef5ff;color:#526783}
+body[data-mood="dusk"] .report-hero{background:radial-gradient(circle at 82% 20%,rgba(192,130,255,.22),transparent 34%),linear-gradient(115deg,#3a2857,#211a37);border-color:#b78bdf45}body[data-mood="dusk"] .report-eyebrow,body[data-mood="dusk"] .report-step{color:#d2a4ff}body[data-mood="dusk"] .report-modern-grid .report-box{background:linear-gradient(145deg,rgba(111,74,145,.32),rgba(46,34,65,.72));border-color:#d0a0ff30}body[data-mood="dusk"] .report-metric small{color:#e0c9f2}body[data-mood="dusk"] .report-metric-foot{color:#b99fcf}body[data-mood="dusk"] .report-table thead th{color:#e2c8fa;background:#ffffff0c}
+@media(max-width:760px){#reports{gap:12px}.report-hero{min-height:118px;padding:18px 19px;border-radius:18px}.report-hero h2{font-size:22px}.report-hero-mark{width:54px;height:54px;font-size:28px;border-radius:16px}.report-control-panel,.report-details-panel{padding:15px;border-radius:17px}.report-control-heading h3,.report-details-heading h3,.report-summary-heading h3{font-size:15px}.report-filter{grid-template-columns:1fr 1fr;gap:9px}.report-filter .field label{font-size:11px}.report-filter .field input,.report-filter .field select{font-size:12px}.report-filter .btn,.report-export-btn{font-size:11px;padding:9px 7px;min-height:40px}.report-range{font-size:11px}.report-modern-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.report-modern-grid .report-box{min-height:112px;padding:12px}.report-metric h2{font-size:21px;margin-top:11px}.report-metric-icon{width:27px;height:27px;right:10px;top:10px}.report-metric small{font-size:11px}.report-metric-foot{font-size:9px}.report-summary-heading>span{font-size:10px}.report-table{min-width:650px}}
+@media(max-width:370px){.report-filter{grid-template-columns:1fr}.report-hero-mark{width:46px;height:46px}.report-modern-grid .report-box{padding:10px}.report-metric h2{font-size:19px}}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
@@ -900,24 +914,31 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 </section>
 
 <section class="page" id="reports">
- <div class="glass panel">
-  <div class="panel-title"><h3>রিপোর্ট ও ব্যবসার সারসংক্ষেপ</h3><small>সময় অনুযায়ী বিস্তারিত হিসাব</small></div>
+ <div class="report-hero">
+  <div class="report-hero-copy"><span class="report-eyebrow"><i></i> BUSINESS ANALYTICS</span><h2>ব্যবসার রিপোর্ট</h2><p>আপনার অর্ডার, বিক্রি ও লাভের হিসাব এক নজরে দেখুন।</p></div>
+  <div class="report-hero-mark" aria-hidden="true">▥</div>
+ </div>
+ <div class="glass panel report-control-panel">
+  <div class="report-control-heading"><div><span class="report-step">01 / REPORT FILTER</span><h3>সময় নির্বাচন করুন</h3></div><span class="report-live-dot">লাইভ হিসাব</span></div>
   <div class="report-filter form-grid">
    <div class="field"><label for="reportPeriod">রিপোর্টের সময়</label><select id="reportPeriod" onchange="updateReport()"><option value="day">দৈনিক</option><option value="week">সাপ্তাহিক</option><option value="month" selected>মাসিক</option><option value="year">বার্ষিক</option><option value="custom">নিজের তারিখ</option></select></div>
    <div class="field"><label for="reportStart">শুরুর তারিখ</label><input type="date" id="reportStart" onchange="updateReport()" disabled></div>
    <div class="field"><label for="reportEnd">শেষের তারিখ</label><input type="date" id="reportEnd" onchange="updateReport()" disabled></div>
-   <div class="field"><label>PDF রিপোর্ট</label><button class="btn" type="button" onclick="printReport()">📄 PDF ডাউনলোড / প্রিন্ট</button></div>
+   <div class="field report-export-field"><label>রিপোর্ট এক্সপোর্ট</label><button class="btn report-export-btn" type="button" onclick="printReport()">↧ PDF ডাউনলোড / প্রিন্ট</button></div>
   </div>
   <p id="reportRangeLabel" class="note report-range"></p>
-  <div class="report-grid">
-   <div class="report-box"><small>মোট অর্ডার</small><h2 id="rOrders">0</h2></div>
-   <div class="report-box"><small>ডেলিভারি সম্পন্ন</small><h2 id="rDone">0</h2></div>
-   <div class="report-box"><small>রিটার্ন</small><h2 id="rReturn">0</h2></div>
-   <div class="report-box"><small>মোট বিক্রি</small><h2 id="rSales">৳0</h2></div>
-   <div class="report-box"><small>মোট লাভ</small><h2 id="rProfit">৳0</h2></div>
-   <div class="report-box"><small>মোট বাকি</small><h2 id="rDue">৳0</h2></div>
-  </div>
-  <div class="panel-title" style="margin-top:24px"><h3>অর্ডারের বিস্তারিত</h3><small id="reportCount">0টি অর্ডার</small></div>
+ </div>
+ <div class="report-summary-heading"><div><span class="report-step">02 / BUSINESS OVERVIEW</span><h3>হিসাবের সারসংক্ষেপ</h3></div><span>নির্বাচিত সময়ের ফলাফল</span></div>
+ <div class="report-grid report-modern-grid">
+  <div class="report-box report-metric metric-orders"><span class="report-metric-icon">▤</span><small>মোট অর্ডার</small><h2 id="rOrders">0</h2><span class="report-metric-foot">নির্বাচিত সময়ের অর্ডার</span></div>
+  <div class="report-box report-metric metric-done"><span class="report-metric-icon">✓</span><small>ডেলিভারি সম্পন্ন</small><h2 id="rDone">0</h2><span class="report-metric-foot">সফলভাবে পৌঁছেছে</span></div>
+  <div class="report-box report-metric metric-return"><span class="report-metric-icon">↶</span><small>রিটার্ন</small><h2 id="rReturn">0</h2><span class="report-metric-foot">ফেরত আসা অর্ডার</span></div>
+  <div class="report-box report-metric metric-sales"><span class="report-metric-icon">৳</span><small>মোট বিক্রি</small><h2 id="rSales">৳0</h2><span class="report-metric-foot">ডেলিভারি সম্পন্ন অর্ডার</span></div>
+  <div class="report-box report-metric metric-profit"><span class="report-metric-icon">↗</span><small>মোট লাভ</small><h2 id="rProfit">৳0</h2><span class="report-metric-foot">হিসাব অনুযায়ী লাভ</span></div>
+  <div class="report-box report-metric metric-due"><span class="report-metric-icon">◷</span><small>মোট বাকি</small><h2 id="rDue">৳0</h2><span class="report-metric-foot">এখনো আদায় হয়নি</span></div>
+ </div>
+ <div class="glass panel report-details-panel">
+  <div class="report-details-heading"><div><span class="report-step">03 / ORDER BREAKDOWN</span><h3>অর্ডারের বিস্তারিত</h3></div><span class="report-count-pill" id="reportCount">0টি অর্ডার</span></div>
   <div class="table-wrap"><table class="report-table"><thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>ক্যাটাগরি</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস</th></tr></thead><tbody id="reportRows"></tbody></table></div>
  </div>
 </section>
