@@ -1519,7 +1519,40 @@ function newOrderForCustomer(encoded){const c=customerMap().find(x=>x.key===deco
 function renderAll(){const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport()}
 
 document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=b.dataset.range;drawChart()}));
-function drawChart(){const c=$("chart");if(!c)return;const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.clearRect(0,0,w,h);const now=new Date();let labels=[],values=[];if(chartRange==="week"){for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);labels.push(d.toLocaleDateString("bn-BD",{weekday:"short"}));values.push(orders.filter(o=>new Date(o.date).toDateString()===d.toDateString()&&o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0))}}else if(chartRange==="month"){for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString("bn-BD",{month:"short"}));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&o.status==="Delivery Done"}).reduce((s,o)=>s+Number(o.price||0),0))}}else{for(let i=4;i>=0;i--){let y=now.getFullYear()-i;labels.push(String(y));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===y&&o.status==="Delivery Done"}).reduce((s,o)=>s+Number(o.price||0),0))}}const max=Math.max(...values,100),left=42*dpr,right=12*dpr,top=13*dpr,bottom=31*dpr,plotW=w-left-right,plotH=h-top-bottom;ctx.font=`${11*dpr}px 'Hind Siliguri',sans-serif`;ctx.textBaseline="middle";for(let i=0;i<4;i++){const y=top+(plotH/3)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.strokeStyle="rgba(174,207,255,.12)";ctx.lineWidth=1*dpr;ctx.stroke();const v=Math.round(max*(1-i/3));ctx.fillStyle="#c2d5f0";ctx.textAlign="right";ctx.fillText(v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":String(v),left-8*dpr,y)}const points=values.map((v,i)=>({x:left+(values.length===1?plotW/2:(plotW/(values.length-1))*i),y:top+plotH-(v/max)*plotH}));const gradient=ctx.createLinearGradient(0,top,0,top+plotH);gradient.addColorStop(0,"rgba(0,170,255,.45)");gradient.addColorStop(1,"rgba(0,130,255,.015)");ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));if(points.length){ctx.lineTo(points[points.length-1].x,top+plotH);ctx.lineTo(points[0].x,top+plotH);ctx.closePath();ctx.fillStyle=gradient;ctx.fill()}if(points.length>1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#13aaff";ctx.lineWidth=3*dpr;ctx.shadowColor="#009dff";ctx.shadowBlur=12*dpr;ctx.stroke();ctx.shadowBlur=0}points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,4.5*dpr,0,Math.PI*2);ctx.fillStyle="#45caff";ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle="#d8f5ff";ctx.stroke()});ctx.textAlign="center";ctx.fillStyle="#d2e3ff";ctx.font=`${11*dpr}px 'Hind Siliguri',sans-serif`;points.forEach((p,i)=>ctx.fillText(labels[i],p.x,h-13*dpr))}
+function drawChart(){
+ const c=$("chart");if(!c)return;
+ const rect=c.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+ c.width=w;c.height=h;const ctx=c.getContext("2d");ctx.clearRect(0,0,w,h);
+ const now=new Date();let labels=[],values=[];
+ if(chartRange==="week"){
+  for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);labels.push(d.toLocaleDateString("bn-BD",{weekday:"short"}));values.push(orders.filter(o=>new Date(o.date).toDateString()===d.toDateString()&&o.status==="Delivery Done").reduce((a,o)=>a+Number(o.price||0),0))}
+ }else if(chartRange==="month"){
+  for(let i=5;i>=0;i--){let d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString("bn-BD",{month:"short"}));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===d.getFullYear()&&x.getMonth()===d.getMonth()&&o.status==="Delivery Done"}).reduce((a,o)=>a+Number(o.price||0),0))}
+ }else{
+  for(let i=4;i>=0;i--){let y=now.getFullYear()-i;labels.push(String(y));values.push(orders.filter(o=>{let x=new Date(o.date);return x.getFullYear()===y&&o.status==="Delivery Done"}).reduce((a,o)=>a+Number(o.price||0),0))}
+ }
+ const max=Math.max(...values,100),compact=rect.width<260;
+ const left=(compact?32:42)*dpr,right=8*dpr,top=12*dpr,bottom=(compact?27:31)*dpr;
+ const plotW=Math.max(1,w-left-right),plotH=Math.max(1,h-top-bottom);
+ ctx.font=`${(compact?9:11)*dpr}px 'Hind Siliguri',sans-serif`;ctx.textBaseline="middle";
+ for(let i=0;i<4;i++){
+  const y=top+(plotH/3)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);
+  ctx.strokeStyle="rgba(174,207,255,.14)";ctx.lineWidth=1*dpr;ctx.stroke();
+  const v=Math.round(max*(1-i/3));ctx.fillStyle="#c2d5f0";ctx.textAlign="right";
+  ctx.fillText(v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":String(v),left-5*dpr,y);
+ }
+ const points=values.map((v,i)=>({x:left+(values.length===1?plotW/2:(plotW/(values.length-1))*i),y:top+plotH-(v/max)*plotH}));
+ const gradient=ctx.createLinearGradient(0,top,0,top+plotH);gradient.addColorStop(0,"rgba(0,170,255,.38)");gradient.addColorStop(1,"rgba(0,130,255,.015)");
+ ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ if(points.length){ctx.lineTo(points[points.length-1].x,top+plotH);ctx.lineTo(points[0].x,top+plotH);ctx.closePath();ctx.fillStyle=gradient;ctx.fill()}
+ if(points.length>1){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle="#13aaff";ctx.lineWidth=2.5*dpr;ctx.shadowColor="#009dff";ctx.shadowBlur=8*dpr;ctx.stroke();ctx.shadowBlur=0}
+ points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,compact?3*dpr:4*dpr,0,Math.PI*2);ctx.fillStyle="#45caff";ctx.fill();ctx.lineWidth=1.5*dpr;ctx.strokeStyle="#d8f5ff";ctx.stroke()});
+ ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#d2e3ff";ctx.font=`${(compact?9:11)*dpr}px 'Hind Siliguri',sans-serif`;
+ const minGap=(compact?31:38)*dpr;
+ const step=Math.max(1,Math.ceil(minGap/(plotW/Math.max(1,labels.length-1))));
+ points.forEach((p,i)=>{if(i%step===0||i===points.length-1)ctx.fillText(labels[i],p.x,h-bottom/2)});
+}
 
 function dateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
 function updateReport(){const period=$("reportPeriod"),startInput=$("reportStart"),endInput=$("reportEnd");if(!period)return;const today=new Date();today.setHours(0,0,0,0);let start=new Date(today),end=new Date(today);if(period.value==="week"){start.setDate(today.getDate()-((today.getDay()+6)%7));end=new Date(start);end.setDate(start.getDate()+6)}else if(period.value==="month"){start=new Date(today.getFullYear(),today.getMonth(),1);end=new Date(today.getFullYear(),today.getMonth()+1,0)}else if(period.value==="year"){start=new Date(today.getFullYear(),0,1);end=new Date(today.getFullYear(),11,31)}const custom=period.value==="custom";startInput.disabled=!custom;endInput.disabled=!custom;if(!custom){startInput.value=dateKey(start);endInput.value=dateKey(end)}else{if(!startInput.value)startInput.value=dateKey(today);if(!endInput.value)endInput.value=dateKey(today)}const from=startInput.value,to=endInput.value;if(!from||!to||from>to){$("reportRows").innerHTML='<tr><td colspan="7" class="empty">তারিখের পরিসর সঠিকভাবে নির্বাচন করুন</td></tr>';["rOrders","rDone","rReturn"].forEach(id=>$(id).textContent="0");["rSales","rProfit","rDue"].forEach(id=>$(id).textContent=money(0));$("reportCount").textContent="0টি অর্ডার";$("reportRangeLabel").textContent="তারিখের পরিসর সঠিক নয়";return}const filtered=orders.filter(o=>{const d=new Date(o.date);return !Number.isNaN(d.getTime())&&dateKey(d)>=from&&dateKey(d)<=to}),done=filtered.filter(o=>o.status==="Delivery Done"),ret=filtered.filter(o=>o.status==="Returned"),sales=done.reduce((s,o)=>s+Number(o.price||0),0),profit=filtered.reduce((s,o)=>s+orderProfit(o),0),balance=filtered.reduce((s,o)=>s+due(o),0);$("rOrders").textContent=filtered.length;$("rDone").textContent=done.length;$("rReturn").textContent=ret.length;$("rSales").textContent=money(sales);$("rProfit").textContent=money(profit);$("rDue").textContent=money(balance);$("reportCount").textContent=filtered.length+"টি অর্ডার";$("reportRangeLabel").textContent="রিপোর্টের সময়: "+from+" থেকে "+to;$("reportRows").innerHTML=filtered.length?filtered.map(o=>`<tr><td>${new Date(o.date).toLocaleDateString("bn-BD")}</td><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">এই সময়ের মধ্যে কোনো অর্ডার নেই</td></tr>'}
@@ -1626,3 +1659,12 @@ setupBusinessAI();
 </script>
 </body>
      </html>
+
+<style id="dashboard-chart-readability-fix">
+@media(max-width:850px){
+ #dashboard .dashboard-middle .chart-wrap{height:142px!important;min-height:142px!important}
+}
+@media(max-width:390px){
+ #dashboard .dashboard-middle .chart-wrap{height:142px!important;min-height:142px!important}
+}
+</style>
