@@ -244,6 +244,19 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 @media(max-width:560px){#checkout.modal{padding:6px}#checkout .dialog{max-height:calc(100dvh - 12px);padding:12px 12px 9px}#checkout .fields{grid-template-columns:1fr 1fr;gap:5px 8px}#checkout .field.full{grid-column:1/-1}#checkout .field label{font-size:11px}#checkout input,#checkout select{min-height:36px;padding:7px 8px;font-size:13px}#checkout textarea{min-height:44px;height:44px}#checkout .notice{font-size:10px;margin:5px 0}}
 @media(max-width:360px){#checkout .fields{grid-template-columns:1fr}#checkout .field.full{grid-column:auto}}
 
+
+/* Compact three-dot navigation menu */
+.search-row{position:relative}
+.filter-round{font-size:0!important;position:relative}
+.filter-round:before{content:"⋮";font-size:29px;line-height:1;font-weight:800}
+.store-menu-panel{position:absolute;z-index:45;right:0;top:calc(100% + 9px);width:min(245px,calc(100vw - 28px));padding:8px;border:1px solid #dce8f8;border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(22px);box-shadow:0 18px 48px #152d5530;display:none;transform-origin:top right;animation:storeMenuIn .18s ease-out}
+.store-menu-panel.open{display:grid;gap:4px}
+@keyframes storeMenuIn{from{opacity:0;transform:translateY(-7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.store-menu-panel button{width:100%;min-height:43px;display:flex;align-items:center;gap:12px;padding:9px 12px;border:0;border-radius:13px;background:transparent;color:#1b2d4b;text-align:left;font-size:14px;font-weight:700;cursor:pointer}
+.store-menu-panel button:active,.store-menu-panel button:hover{background:#eaf2ff;color:#1559ce}
+.store-menu-panel .menu-ico{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;background:#edf4ff;color:#1559ce;font-size:17px}
+.filter-round[aria-expanded="true"]{background:#155eef;box-shadow:0 7px 18px #155eef35}
+
 </style>
 </head>
 <body>
@@ -252,7 +265,7 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 <div class="greeting"><span>স্বাগতম,</span><strong>Rubaiya Garments</strong></div>
 <div class="head-actions"><a class="manager-shortcut" id="managerShortcut" href="/manager/" hidden>⚙️ বিজনেস ম্যানেজার</a><button class="round-action" id="accountBtn" aria-label="অ্যাকাউন্ট">♙</button><button class="avatar" id="ordersBtn" aria-label="আমার অর্ডার">RG</button></div>
 </header>
-<div class="search-row"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="পণ্য খুঁজুন..." aria-label="পণ্য খুঁজুন"></label><button class="filter-round" type="button" id="filterToggle" aria-label="ফিল্টার">☷</button></div>
+<div class="search-row"><label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="পণ্য খুঁজুন..." aria-label="পণ্য খুঁজুন"></label><button class="filter-round" type="button" id="filterToggle" aria-label="মেনু খুলুন" aria-expanded="false" aria-controls="storeMenu">⋮</button><div class="store-menu-panel" id="storeMenu" role="menu" aria-label="দ্রুত মেনু"><button type="button" data-store-menu="home"><span class="menu-ico">⌂</span>হোম</button><button type="button" data-store-menu="products"><span class="menu-ico">▦</span>পণ্য দেখুন</button><button type="button" data-store-menu="orders"><span class="menu-ico">▣</span>আমার অর্ডার</button><button type="button" data-store-menu="account"><span class="menu-ico">♙</span>আমার অ্যাকাউন্ট</button><button type="button" data-store-menu="assistant"><span class="menu-ico">✦</span>Shop Assistant</button></div></div>
 <section class="hero"><div class="hero-copy"><small>RUBAIYA GARMENTS EXCLUSIVE</small><h1>নতুন কালেকশনে বিশেষ অফার</h1><p>পছন্দের পোশাক বেছে নিন, ঘরে বসেই অর্ডার করুন।</p><button class="shop-now" type="button" id="shopNow">এখনই কিনুন <span>➜</span></button></div><div class="hero-art" aria-hidden="true"><span>🧥</span><i>👕</i></div></section>
 <div class="category-shortcuts" aria-label="পোশাকের ক্যাটাগরি">
 <button type="button" data-category="জ্যাকেট"><span class="cat-icon">🧥</span>জ্যাকেট</button>
@@ -323,7 +336,12 @@ boot();
 
 $("shopNow").onclick=()=>$("products").scrollIntoView({behavior:"smooth"});
 $("seeAll").onclick=()=>{$("categoryFilter").value="";$("productSearch").value="";render();$("products").scrollIntoView({behavior:"smooth"})};
-$("filterToggle").onclick=()=>{$("categoryFilter").focus();$("categoryFilter").scrollIntoView({behavior:"smooth",block:"center"})};
+const storeMenu=$("storeMenu"),storeMenuButton=$("filterToggle");
+function closeStoreMenu(){storeMenu.classList.remove("open");storeMenuButton.setAttribute("aria-expanded","false")}
+storeMenuButton.onclick=e=>{e.stopPropagation();const opening=!storeMenu.classList.contains("open");storeMenu.classList.toggle("open",opening);storeMenuButton.setAttribute("aria-expanded",String(opening))};
+storeMenu.querySelectorAll("[data-store-menu]").forEach(button=>button.addEventListener("click",()=>{const action=button.dataset.storeMenu;closeStoreMenu();if(action==="home")window.scrollTo({top:0,behavior:"smooth"});else if(action==="products")$("products").scrollIntoView({behavior:"smooth",block:"start"});else if(action==="orders")$("ordersBtn").click();else if(action==="account")$("accountBtn").click();else if(action==="assistant")$("shopAssistLaunch").click()}));
+document.addEventListener("click",e=>{if(!e.target.closest(".search-row"))closeStoreMenu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeStoreMenu()});
 
 document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{$("categoryFilter").value=b.dataset.category;render();document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));$("products").scrollIntoView({behavior:"smooth",block:"start"})}));
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));const target=b.dataset.nav;if(target==="orders")$("ordersBtn").click();else if(target==="account")$("accountBtn").click();else if(target==="products")$("products").scrollIntoView({behavior:"smooth"});else window.scrollTo({top:0,behavior:"smooth"})}));
