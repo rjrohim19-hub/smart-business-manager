@@ -757,6 +757,49 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 @media(max-width:560px){.order-entry-panel{padding:9px}.booking-layout{gap:8px}.booking-section{padding:9px}.booking-section .form-grid,.booking-extra .form-grid{gap:7px}.booking-section .field input,.booking-section .field select,.booking-section .field textarea,.booking-extra .field input,.booking-extra .field select{min-height:34px;padding:5px 7px;font-size:11px}.booking-section-title{margin-bottom:7px}.order-entry-form .form-actions .btn{font-size:11px;padding:8px 5px}}
 </style>
 <!-- GitHub Pages redeploy trigger: project-site path compatibility -->
+<style>
+/* Tidy sizing for the original dashboard accounting cards */
+#dashboard .stats-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:18px;
+}
+#dashboard .stat{
+  min-width:0;
+  min-height:124px;
+  padding:15px 14px 12px 66px;
+  border-radius:20px;
+}
+#dashboard .stat-icon{
+  left:14px;
+  top:17px;
+  width:43px;
+  height:43px;
+  border-radius:14px;
+  font-size:23px;
+}
+#dashboard .stat-label{font-size:14px;margin:1px 0 5px}
+#dashboard .stat h2{font-size:24px;line-height:1.18;overflow-wrap:anywhere}
+#dashboard .stat-foot{font-size:11px;margin-top:7px}
+@media(max-width:850px){
+  #dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+@media(max-width:560px){
+  #dashboard .stats-grid{gap:8px;margin-bottom:14px}
+  #dashboard .stat{min-height:106px;padding:11px 7px 9px 51px;border-radius:16px}
+  #dashboard .stat-icon{left:8px;top:13px;width:36px;height:36px;border-radius:11px;font-size:20px}
+  #dashboard .stat-label{font-size:11.5px;line-height:1.3;margin-bottom:5px}
+  #dashboard .stat h2{font-size:clamp(17px,4.7vw,20px);line-height:1.15}
+  #dashboard .stat-foot{font-size:9.5px;line-height:1.35;margin-top:6px}
+}
+@media(max-width:350px){
+  #dashboard .stat{padding-left:47px}
+  #dashboard .stat-icon{left:7px;width:33px;height:33px;font-size:18px}
+  #dashboard .stat-label{font-size:10.5px}
+  #dashboard .stat h2{font-size:16px}
+  #dashboard .stat-foot{font-size:9px}
+}
+</style>
 </head>
 <body>
 <div id="sbmToast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span class="toast-message"></span></div>
