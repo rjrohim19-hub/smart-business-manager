@@ -897,12 +897,54 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 
 <main class="main">
 <div id="sbmErrorBanner" role="alert" aria-live="assertive" style="display:none;position:sticky;top:8px;z-index:9999;margin:8px 0;padding:12px 14px;border:1px solid #ef6464;border-radius:12px;background:#351719;color:#ffdede;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28)"><strong style="display:block;margin-bottom:4px">⚠️ অ্যাপের JavaScript সমস্যা</strong><span id="sbmErrorText"></span></div>
+<style id="dashboard-topbar-design">
+/* Unified dashboard command header */
+.topbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";align-items:center;gap:15px 18px;margin:0 0 24px;padding:19px 21px;border:1px solid rgba(126,177,239,.2);border-radius:23px;background:linear-gradient(115deg,rgba(17,39,69,.96),rgba(12,25,45,.92) 58%,rgba(22,49,77,.92));box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.topbar:before{content:"";position:absolute;right:-55px;top:-100px;width:250px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(46,151,255,.2),transparent 68%);pointer-events:none}
+.topbar .top-left{grid-area:welcome;display:flex;align-items:center;gap:13px;min-width:0}
+.topbar .top-left:after{content:"BUSINESS OVERVIEW  /  CONTROL PANEL";display:block;color:#80b9ef;font:700 10px/1.4 Arial,sans-serif;letter-spacing:1.8px;position:absolute;left:77px;top:17px}
+.topbar .top-left{padding-top:13px}
+.topbar .mobile-menu{flex:0 0 42px;width:42px;height:42px;border-radius:14px}
+.topbar .date-pill{position:relative;display:flex;align-items:center;min-height:38px;padding:7px 12px;border-radius:12px;background:rgba(93,148,208,.13);border-color:rgba(133,190,245,.2);font-size:12px}
+.topbar .top-actions{grid-area:meta;display:flex;align-items:center;gap:9px;min-width:0;padding-top:12px;border-top:1px solid rgba(155,194,235,.13)}
+.topbar .top-actions:before{content:"সিস্টেম ও অ্যাকাউন্ট";margin-right:auto;color:#8faac8;font-size:11px;font-weight:600;white-space:nowrap}
+.topbar #storeNotifyBtn{min-height:36px;padding:7px 13px;border-radius:12px}
+.topbar .top-pill{padding:9px 12px;border-radius:12px;font-size:11px;background:rgba(24,153,118,.13);border-color:rgba(70,207,160,.22)}
+.topbar .profile{grid-area:profile;position:relative;z-index:1;justify-self:end;padding:7px 13px 7px 7px;border-radius:15px;background:rgba(255,255,255,.07)}
+.topbar .avatar{width:39px;height:39px}
+.topbar .profile:before{content:"SIGNED IN AS";display:block;color:#8faac8;font:700 9px/1.2 Arial,sans-serif;letter-spacing:1px;margin-right:4px}
+body[data-mood="day"] .topbar{background:linear-gradient(115deg,#f7fbff,#e8f1fc);border-color:#d1deed;box-shadow:0 10px 26px #28496b14}
+body[data-mood="day"] .topbar .top-left:after{color:#4779ad}
+body[data-mood="day"] .topbar .top-actions{border-color:#d5e0ed}
+body[data-mood="day"] .topbar .top-actions:before,body[data-mood="day"] .topbar .profile:before{color:#637b96}
+body[data-mood="day"] .topbar .date-pill{background:#fff;color:#28415e;border-color:#d3dfec}
+body[data-mood="day"] .topbar .profile{background:#fff;color:#263d58;border-color:#d3dfec}
+body[data-mood="dusk"] .topbar{background:linear-gradient(115deg,rgba(49,30,75,.97),rgba(30,25,54,.96) 60%,rgba(62,37,76,.94));border-color:#b87ae044}
+body[data-mood="dusk"] .topbar .top-left:after{color:#d9a8ff}
+body[data-mood="dusk"] .topbar .top-actions:before,body[data-mood="dusk"] .topbar .profile:before{color:#c2a6d9}
+@media(max-width:560px){
+ .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";gap:10px 6px;padding:13px 11px;margin-bottom:17px;border-radius:18px}
+ .topbar .top-left{gap:7px;padding-top:13px}
+ .topbar .top-left:after{left:57px;top:10px;font-size:8px;letter-spacing:1.1px}
+ .topbar .mobile-menu{width:34px;height:34px;flex-basis:34px;min-width:34px;padding:4px;font-size:19px;border-radius:11px}
+ .topbar .date-pill{max-width:none;min-width:0;flex:1 1 auto;padding:6px 7px;font-size:10px;min-height:31px}
+ .topbar .top-actions{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:9px}
+ .topbar .top-actions:before{flex:1 0 100%;font-size:10px}
+ .topbar #storeNotifyBtn{min-height:32px;padding:5px 9px;font-size:11px}
+ .topbar .top-pill{flex:1 1 auto;min-width:0;max-width:none;padding:7px 8px;font-size:9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar .profile{max-width:118px;gap:5px;padding:4px 7px 4px 4px;font-size:11px}
+ .topbar .profile:before{font-size:7px;letter-spacing:.5px}
+ .topbar .avatar{width:29px;height:29px;min-width:29px;font-size:16px}
+ #profileLabel{max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
 <header class="topbar">
  <div class="top-left">
   <button class="mobile-menu" onclick="toggleMobileMenu()" aria-label="মেনু" aria-expanded="false" aria-controls="sidebar">☰</button>
   <div class="date-pill">▦ &nbsp;<span id="today"></span></div>
  </div>
- <div class="top-actions"><button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button><div class="top-pill" id="cloudStatus">● Local Data Mode</div><div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div></div>
+ <div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div>
+ <div class="top-actions"><span style="display:none" aria-hidden="true"></span><button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button><div class="top-pill" id="cloudStatus">● Local Data Mode</div></div>
 </header>
 
 <section class="page active" id="dashboard">
