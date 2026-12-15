@@ -7,41 +7,88 @@ function getDb() {
   return admin.firestore();
 }
 function clean(v, n=500) { return String(v ?? "").replace(/[<>]/g, "").trim().slice(0,n); }
-function outputText(data) {
-  if (typeof data.output_text === "string") return data.output_text;
-  for (const item of data.output || []) for (const part of item.content || []) if (part.type === "output_text") return part.text || "";
-  return "";
+function norm(v) {
+  return String(v || "").toLowerCase().normalize("NFKC")
+    .replace(/[য়য়]/g, "য়").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d))
+    .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 }
+function answer(message, products) {
+  const q = norm(message);
+  const categoryTerms = [
+    {key:"jacket", words:["জ্যাকেট","jacket","jackets"]},
+    {key:"hoodie", words:["হুডি","hoodie","hoodies"]},
+    {key:"shirt", words:["শার্ট","shirt","shirts"]},
+    {key:"pant", words:["প্যান্ট","pant","pants","trouser"]},
+    {key:"t shirt", words:["টি শার্ট","টি-শার্ট","t shirt","tshirt","t-shirt"]}
+  ];
+  const wantsShow = /দেখাও|দেখান|দেখতে চাই|দেখাবেন|show|দেখতে পারি/.test(q);
+  const wantsPrice = /দাম|মূল্য|কত টাকা|কত৳|price|cost/.test(q);
+  const wantsDelivery = /ডেলিভারি|delivery|কুরিয়ার|কুরিয়ার|চার্জ/.test(q);
+  const wantsOrder = /অর্ডার|কিনব|কিনতে চাই|কিভাবে কিন|কীভাবে কিন|order|buy/.test(q);
+  const wantsSize = /সাইজ|size|মাপ/.test(q);
+  const wantsColor = /রং|কালার|color|colour/.test(q);
+  const greetings = /^(আসসালামু আলাইকুম|সালাম|হ্যালো|হাই|hello|hi|কেমন আছেন)[!।\s]*$/.test(q);
+  if (greetings) return {reply:"ওয়ালাইকুম আসসালাম! 😊 Rubaiya Garments-এ স্বাগতম। জ্যাকেট, হুডি, শার্ট বা অন্য কোন পণ্য দেখতে চান?", productIds:[]};
+
+  let category = categoryTerms.find(c => c.words.some(w => q.includes(norm(w))));
+  const scored = products.map(p => {
+    const name = norm(p.name), desc = norm(p.description), cat = norm(p.category);
+    const tokens = name.split(" ").filter(t => t.length > 1);
+    let score = tokens.reduce((s,t) => s + (q.includes(t) ? 3 : 0), 0);
+    if (desc && desc.split(" ").some(t => t.length > 3 && q.includes(t))) score++;
+    if (category && (cat.includes(category.key) || category.words.some(w => cat.includes(norm(w))))) score += 5;
+    return {p,score};
+  }).sort((a,b) => b.score-a.score);
+  let matched = scored.filter(x => x.score > 0).map(x => x.p);
+  if (category && !matched.length) matched = products.filter(p => {
+    const c=norm(p.category), n=norm(p.name);
+    return c.includes(category.key) || category.words.some(w => c.includes(norm(w)) || n.includes(norm(w)));
+  });
+  const selected = matched.slice(0,4);
+  const ids = selected.map(p=>p.id);
+  const money = n => "৳"+Number(n||0).toLocaleString("en-US");
+
+  if (wantsOrder) return {reply:"অর্ডার করতে পছন্দের পণ্যের কার্ডে থাকা ‘অর্ডার করুন’ বাটনে চাপ দিন। এরপর আপনার নাম, মোবাইল নম্বর ও ঠিকানা দিয়ে অর্ডার জমা দিন। অর্ডার জমা দেওয়ার পর দোকান থেকে যোগাযোগ করা হবে।",productIds:ids};
+  if (wantsDelivery) {
+    if (selected.length) return {reply:selected.map(p=>p.name+": ডেলিভারি চার্জ "+money(p.deliveryCharge)+".").join(" ")+" অর্ডারের আগে ঠিকানা অনুযায়ী চার্জ নিশ্চিত করে নেবেন।",productIds:ids};
+    const fees=[...new Set(products.map(p=>Number(p.deliveryCharge||0)))];
+    if (fees.length===1 && fees[0]>0) return {reply:"এই পণ্যগুলোর তালিকাভুক্ত ডেলিভারি চার্জ "+money(fees[0])+". অর্ডারের আগে ঠিকানা অনুযায়ী নিশ্চিত করে নেবেন।",productIds:[]};
+    return {reply:"কোন পণ্যের ডেলিভারি চার্জ জানতে চান? পণ্যের নাম লিখুন, যেমন ‘কুয়াশা জ্যাকেট’।",productIds:[]};
+  }
+  if (wantsPrice) {
+    if (selected.length) return {reply:selected.map(p=>p.name+": "+(p.offerPrice>0&&p.offerPrice<p.price?"অফার দাম "+money(p.offerPrice)+" (নিয়মিত "+money(p.price)+")":"দাম "+money(p.price))+".").join(" "),productIds:ids};
+    return {reply:"কোন পণ্যের দাম জানতে চান? পণ্যের নাম লিখুন বা ‘জ্যাকেট দেখাও’ লিখে পণ্য দেখুন।",productIds:[]};
+  }
+  if (wantsSize || wantsColor) {
+    if (!selected.length) return {reply:"কোন পণ্যের "+(wantsSize?"সাইজ":"রং")+" জানতে চান? পণ্যের নাম লিখুন।",productIds:[]};
+    return {reply:selected.map(p=>p.name+": "+(wantsSize?(p.sizes.length?"সাইজ "+p.sizes.join(", "):"সাইজের তথ্য দেওয়া নেই"):(p.colors.length?"রং "+p.colors.join(", "):"রঙের তথ্য দেওয়া নেই"))+".").join(" "),productIds:ids};
+  }
+  if (wantsShow || category || selected.length) {
+    if (!products.length) return {reply:"দুঃখিত, এখনো কোনো পণ্য প্রকাশ করা হয়নি। পরে আবার দেখুন।",productIds:[]};
+    if (!selected.length) return {reply:"দুঃখিত, এই নামে কোনো পণ্য খুঁজে পেলাম না। জ্যাকেট, হুডি, শার্ট বা টি-শার্ট লিখে চেষ্টা করুন।",productIds:[]};
+    return {reply:"অবশ্যই! আপনার জন্য মিল থাকা পণ্যগুলো দেখাচ্ছি। পছন্দ হলে কার্ড থেকে অর্ডার করতে পারবেন।",productIds:ids};
+  }
+  return {reply:"আমি Rubaiya Garments-এর পণ্য, দাম, সাইজ, রং, ডেলিভারি ও অর্ডার বিষয়ে সাহায্য করতে পারি। যেমন: ‘জ্যাকেট দেখাও’, ‘কুয়াশা জ্যাকেটের দাম কত?’ অথবা ‘কীভাবে অর্ডার করব?’",productIds:[]};
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method !== "POST") { res.setHeader("Allow","POST"); return res.status(405).json({error:"Method not allowed"}); }
-  if (!process.env.OPENAI_API_KEY) return res.status(503).json({error:"AI Assistant চালু করতে Vercel Preview Environment-এ OPENAI_API_KEY সেট করতে হবে।"});
   let db;
   try { db=getDb(); } catch(e) { console.error("Shop assistant setup:",e.message); return res.status(503).json({error:"পণ্যের সার্ভার এখনো প্রস্তুত নয়।"}); }
   try {
-    const rate=await consumeRateLimit(db,req,"shop-assistant",12,10*60*1000);
+    const rate=await consumeRateLimit(db,req,"shop-assistant",30,10*60*1000);
     if(!rate.allowed){res.setHeader("Retry-After",String(rate.retryAfter));return res.status(429).json({error:"অনেক প্রশ্ন করা হয়েছে। একটু পরে আবার চেষ্টা করুন।"});}
     const body=req.body&&typeof req.body==="object"?req.body:{};
     const message=clean(body.message,500);
     if(!message)return res.status(400).json({error:"আপনার প্রশ্নটি লিখুন বা বলুন।"});
     const snap=await db.collection("publicProducts").where("published","==",true).get();
     const products=snap.docs.map(d=>{const p=d.data();return {id:d.id,name:clean(p.name,120),category:clean(p.category,40),description:clean(p.description,300),price:Number(p.price||0),offerPrice:Number(p.offerPrice??p.price??0),deliveryCharge:Number(p.deliveryCharge||0),imageUrl:/^https:\/\//i.test(String(p.imageUrl||""))?String(p.imageUrl):"",sizes:Array.isArray(p.sizes)?p.sizes.slice(0,12):[],colors:Array.isArray(p.colors)?p.colors.slice(0,12):[]};}).slice(0,100);
-    const instructions = "তুমি Rubaiya Garments-এর বাংলা ভয়েস-শপিং সহকারী। সহজ, ভদ্র ও সংক্ষিপ্ত বাংলায় উত্তর দাও। কেবল দেওয়া LIVE CATALOG-এর তথ্য ব্যবহার করবে; দাম, স্টক, ডেলিভারি বা নীতি বানাবে না। গ্রাহক কোনো পণ্য দেখতে চাইলে প্রাসঙ্গিক product id productIds-এ দেবে (সর্বোচ্চ 4টি), অন্যথায় খালি array। ক্যাটালগে না থাকলে স্পষ্ট বলবে নেই। অর্ডার নিজে সম্পন্ন হয়েছে বলবে না; পণ্যের কার্ডের অর্ডার বাটন ব্যবহার করতে বলবে। বর্তমানে শুধু Cash on Delivery সক্রিয়; bKash/Nagad চালু বলবে না। অবশ্যই শুধু JSON দেবে, schema: {reply:string, productIds:string[]}.";
-    const response=await fetch("https://api.openai.com/v1/responses",{
-      method:"POST",
-      headers:{"Authorization":"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({model:process.env.OPENAI_MODEL||"gpt-5.5",instructions,input:"LIVE CATALOG:\n"+JSON.stringify(products)+"\n\nCUSTOMER: "+message,max_output_tokens:350,store:false})
-    });
-    const data=await response.json();
-    if(!response.ok){console.error("OpenAI shop assistant:",data.error?.message||response.status);return res.status(502).json({error:"AI উত্তর দিতে পারেনি। একটু পরে আবার চেষ্টা করুন।"});}
-    const raw=outputText(data);
-    let parsed;
-    try { const match=raw.match(/\{[\s\S]*\}/); parsed=JSON.parse(match?match[0]:raw); } catch { parsed={reply:raw,productIds:[]}; }
+    const result=answer(message,products);
     const allowed=new Set(products.map(p=>p.id));
-    const productIds=Array.isArray(parsed.productIds)?[...new Set(parsed.productIds.map(x=>String(x)))].filter(id=>allowed.has(id)).slice(0,4):[];
-    const reply=clean(parsed.reply||"আপনাকে কীভাবে সাহায্য করতে পারি?",700);
-    return res.status(200).json({reply,productIds,products:products.filter(p=>productIds.includes(p.id))});
+    const productIds=[...new Set(result.productIds)].filter(id=>allowed.has(id)).slice(0,4);
+    return res.status(200).json({reply:clean(result.reply,700),productIds,products:products.filter(p=>productIds.includes(p.id))});
   } catch(e) { console.error("Shop assistant error:",e); return res.status(500).json({error:"এই মুহূর্তে সহকারী কাজ করছে না।"}); }
 };
 module.exports.config = { api: { bodyParser: { sizeLimit: "32kb" } } };
