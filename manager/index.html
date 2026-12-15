@@ -667,7 +667,8 @@ body[data-mood="day"] .backup-hero{background:radial-gradient(circle at 78% 48%,
 
 
 /* Modern business report dashboard */
-#reports{display:flex;flex-direction:column;gap:16px}
+#reports.active{display:flex;flex-direction:column;gap:16px}
+#reports:not(.active){display:none}
 .report-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:142px;padding:23px 27px;border:1px solid rgba(116,174,255,.2);border-radius:22px;background:radial-gradient(circle at 82% 20%,rgba(67,139,255,.27),transparent 34%),linear-gradient(115deg,rgba(18,48,91,.96),rgba(9,22,43,.94));box-shadow:0 15px 36px rgba(0,0,0,.12)}
 .report-hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(132,184,255,.13);border-radius:50%;right:35px;top:-95px;box-shadow:0 0 0 24px rgba(132,184,255,.035),0 0 0 48px rgba(132,184,255,.025)}
 .report-hero-copy{position:relative;z-index:1}.report-eyebrow,.report-step{display:block;font-size:10px;font-weight:800;letter-spacing:1.6px;color:#82b8ff}.report-eyebrow i{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#48d6bd;box-shadow:0 0 10px #48d6bd}.report-hero h2{margin:7px 0 3px;font-size:25px;color:#f4f8ff}.report-hero p{margin:0;color:#b6c9e5;font-size:13px}.report-hero-mark{position:relative;z-index:1;display:grid;place-items:center;width:66px;height:66px;border:1px solid #8bbaff40;border-radius:20px;background:#ffffff0c;color:#9bc5ff;font-size:34px;box-shadow:inset 0 1px #ffffff20}
