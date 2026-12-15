@@ -24,7 +24,7 @@ function answer(message, products) {
   const wantsShow = /দেখাও|দেখান|দেখতে চাই|দেখাবেন|show|দেখতে পারি/.test(q);
   const wantsPrice = /দাম|মূল্য|কত টাকা|কত৳|price|cost/.test(q);
   const wantsDelivery = /ডেলিভারি|delivery|কুরিয়ার|কুরিয়ার|চার্জ/.test(q);
-  const wantsOrder = /অর্ডার|কিনব|কিনতে চাই|কিভাবে কিন|কীভাবে কিন|order|buy/.test(q);
+  const wantsOrder = /অর্ডার|কিনব|কিনতে চাই|কিভাবে|কীভাবে|order|buy/.test(q);
   const wantsSize = /সাইজ|size|মাপ/.test(q);
   const wantsColor = /রং|কালার|color|colour/.test(q);
   const greetings = /^(আসসালামু আলাইকুম|সালাম|হ্যালো|হাই|hello|hi|কেমন আছেন)[!।\s]*$/.test(q);
@@ -53,11 +53,13 @@ function answer(message, products) {
     if (selected.length) return {reply:selected.map(p=>p.name+": ডেলিভারি চার্জ "+money(p.deliveryCharge)+".").join(" ")+" অর্ডারের আগে ঠিকানা অনুযায়ী চার্জ নিশ্চিত করে নেবেন।",productIds:ids};
     const fees=[...new Set(products.map(p=>Number(p.deliveryCharge||0)))];
     if (fees.length===1 && fees[0]>0) return {reply:"এই পণ্যগুলোর তালিকাভুক্ত ডেলিভারি চার্জ "+money(fees[0])+". অর্ডারের আগে ঠিকানা অনুযায়ী নিশ্চিত করে নেবেন।",productIds:[]};
-    return {reply:"কোন পণ্যের ডেলিভারি চার্জ জানতে চান? পণ্যের নাম লিখুন, যেমন ‘কুয়াশা জ্যাকেট’।",productIds:[]};
+    if (products.length) return {reply:"পণ্যের তালিকাভুক্ত ডেলিভারি চার্জ: "+products.slice(0,4).map(p=>p.name+" — "+money(p.deliveryCharge)).join(" · ")+". ঠিকানা অনুযায়ী চার্জ অর্ডারের সময় নিশ্চিত হবে।",productIds:products.slice(0,4).map(p=>p.id)};
+    return {reply:"দুঃখিত, এখনো কোনো পণ্য প্রকাশ করা হয়নি।",productIds:[]};
   }
   if (wantsPrice) {
     if (selected.length) return {reply:selected.map(p=>p.name+": "+(p.offerPrice>0&&p.offerPrice<p.price?"অফার দাম "+money(p.offerPrice)+" (নিয়মিত "+money(p.price)+")":"দাম "+money(p.price))+".").join(" "),productIds:ids};
-    return {reply:"কোন পণ্যের দাম জানতে চান? পণ্যের নাম লিখুন বা ‘জ্যাকেট দেখাও’ লিখে পণ্য দেখুন।",productIds:[]};
+    if (products.length) return {reply:"প্রকাশিত পণ্যের দাম: "+products.slice(0,4).map(p=>p.name+" — "+money(p.offerPrice>0?p.offerPrice:p.price)).join(" · ")+". নির্দিষ্ট পণ্য দেখতে তার নাম লিখুন।",productIds:products.slice(0,4).map(p=>p.id)};
+    return {reply:"দুঃখিত, এখনো কোনো পণ্য প্রকাশ করা হয়নি।",productIds:[]};
   }
   if (wantsSize || wantsColor) {
     if (!selected.length) return {reply:"কোন পণ্যের "+(wantsSize?"সাইজ":"রং")+" জানতে চান? পণ্যের নাম লিখুন।",productIds:[]};
