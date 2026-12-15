@@ -344,7 +344,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
      const response=await fetch("/api/shop-assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q})});
      const data=await response.json();if(!response.ok)throw new Error(data.error||"সহকারী পাওয়া যাচ্ছে না।");
      wait.remove();add(data.reply||"আপনাকে কীভাবে সাহায্য করতে পারি?", "botmsg",Array.isArray(data.products)?data.products:[]);
-     status.textContent="প্রয়োজনে আবার বলুন বা লিখুন।";speak(data.reply||"আপনাকে কীভাবে সাহায্য করতে পারি?");
+     status.textContent="প্রয়োজনে আবার লিখুন।";
    }catch(e){wait.remove();add(e.message||"AI সহকারী এখন কাজ করছে না।");status.textContent="সংযোগ সমস্যা হলে পরে আবার চেষ্টা করুন।";}
  };
  form.addEventListener("submit",e=>{e.preventDefault();ask(input.value)});
