@@ -533,6 +533,32 @@ body[data-mood="dusk"] .confirm-cancel{color:#fff0e9;background:linear-gradient(
 }
 @media(max-width:359px){.order-entry-form .form-grid{grid-template-columns:1fr}}
 
+/* Refined compact booking form: prevent fields overflowing phone screens */
+.order-entry-panel{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.order-entry-form,.order-entry-form .form-grid,.order-entry-form .field{min-width:0;max-width:100%;box-sizing:border-box}
+.order-entry-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.order-entry-form .field input,.order-entry-form .field select,.order-entry-form .field textarea{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.order-entry-form .field input,.order-entry-form .field select{min-height:39px;padding:7px 9px;font-size:12px;border-radius:9px}
+.order-entry-form .field textarea{min-height:54px;padding:8px 9px;font-size:12px;border-radius:9px}
+.order-entry-form .field label{font-size:12px;line-height:1.3;margin-bottom:4px}
+.order-entry-form .field.full{grid-column:1/-1}
+.order-entry-form .form-actions{display:flex;gap:8px;flex-wrap:nowrap}
+.order-entry-form .form-actions .btn{min-width:0;flex:1;padding:9px 8px;font-size:12px}
+@media(max-width:560px){
+ .order-entry-panel{padding:11px}
+ .order-entry-panel .panel-title{margin-bottom:10px}
+ .order-entry-panel .panel-title h3{font-size:15px}
+ .order-entry-form .form-grid{gap:8px}
+ .order-entry-form .field input,.order-entry-form .field select{min-height:36px;padding:6px 8px;font-size:12px}
+ .order-entry-form .field textarea{min-height:48px;padding:7px 8px}
+ .order-entry-form .field label{font-size:11px;margin-bottom:3px}
+ .order-entry-form .form-actions{margin-top:10px}
+}
+@media(max-width:359px){
+ .order-entry-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .order-entry-form .field.full{grid-column:1/-1}
+}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
