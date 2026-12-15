@@ -900,14 +900,14 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 <div id="sbmErrorBanner" role="alert" aria-live="assertive" style="display:none;position:sticky;top:8px;z-index:9999;margin:8px 0;padding:12px 14px;border:1px solid #ef6464;border-radius:12px;background:#351719;color:#ffdede;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28)"><strong style="display:block;margin-bottom:4px">⚠️ অ্যাপের JavaScript সমস্যা</strong><span id="sbmErrorText"></span></div>
 <style id="dashboard-topbar-design">
 /* Refined compact dashboard header */
-.topbar{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";align-items:center;gap:13px 18px;margin:0 0 23px;padding:16px 18px;border:1px solid rgba(137,166,198,.2);border-radius:20px;background:linear-gradient(118deg,rgba(29,37,49,.98),rgba(19,27,39,.97) 58%,rgba(27,39,52,.97));box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);overflow:visible}
+.topbar{position:relative;z-index:500;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"welcome profile" "meta meta";align-items:center;gap:13px 18px;margin:0 0 23px;padding:16px 18px;border:1px solid rgba(137,166,198,.2);border-radius:20px;background:linear-gradient(118deg,rgba(29,37,49,.98),rgba(19,27,39,.97) 58%,rgba(27,39,52,.97));box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);overflow:visible}
 .topbar:before{content:"";position:absolute;z-index:-1;right:4%;top:-75px;width:210px;height:150px;border-radius:50%;background:radial-gradient(ellipse,rgba(82,157,207,.14),transparent 70%);pointer-events:none}
 .topbar .top-left{grid-area:welcome;display:flex;align-items:center;gap:9px;min-width:0}
 .topbar .mobile-menu{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(160,183,209,.17);border-radius:13px;background:rgba(255,255,255,.055);color:#e8f1fa;font-size:20px}
 .topbar .date-pill,.topbar .time-pill{display:flex;align-items:center;gap:7px;min-height:39px;box-sizing:border-box;padding:7px 11px;border:1px solid rgba(150,177,205,.16);border-radius:12px;background:rgba(255,255,255,.045);color:#dce7f2;font-size:12px;font-weight:600;white-space:nowrap}
 .topbar .date-pill{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .topbar .time-pill{color:#b8e5d4;font-variant-numeric:tabular-nums}
-.topbar .profile-tools{grid-area:profile;display:flex;align-items:center;justify-self:end;gap:8px;min-width:0}
+.topbar .profile-tools{grid-area:profile;display:flex;align-items:center;justify-self:end;gap:8px;min-width:0}.topbar .header-more-wrap{position:relative;z-index:502}
 .topbar .profile{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border:1px solid rgba(150,177,205,.17);border-radius:14px;background:rgba(255,255,255,.055);color:#f0f5fb;font-size:12px}
 .topbar .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#d9e8f5,#8daec9);color:#1c3448;font-size:18px}
 .topbar .profile-label-wrap{display:flex;flex-direction:column;gap:1px;line-height:1.25}
@@ -922,6 +922,9 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 .topbar .header-more-menu button:hover{background:rgba(255,255,255,.08)}
 .topbar .header-more-menu button:last-child{color:#ffb5b5}
 .topbar .header-more-menu{width:218px}
+.topbar .header-more-menu{z-index:1000;max-height:min(70vh,360px);overflow-y:auto;overscroll-behavior:contain;right:0}
+@media(max-width:560px){.topbar .header-more-menu{width:min(218px,calc(100vw - 32px));right:0}}
+
 .topbar .header-theme-title{display:flex;align-items:center;gap:8px;padding:8px 9px 7px;color:#a9bfd5;font:700 11px 'Hind Siliguri',sans-serif;letter-spacing:.2px}
 .topbar .header-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 3px 8px}
 .topbar .header-more-menu .header-theme-choice{min-width:0;min-height:59px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;border:1px solid rgba(145,174,204,.16);border-radius:11px;background:rgba(255,255,255,.045);color:#e7eef6;text-align:center}
@@ -988,7 +991,6 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
      <button type="button" class="header-theme-choice" onclick="setMoodTheme('night');closeHeaderMore()" aria-label="Night Mode"><span>🌙</span><small>Night</small></button>
     </div>
     <div class="header-menu-divider"></div>
-    <button type="button" onclick="showPage('settings');closeHeaderMore()">⚙️ <span>সেটিংস</span></button>
     <button type="button" onclick="logoutApp();closeHeaderMore()">⇥ <span>লগআউট</span></button>
    </div>
   </div>
