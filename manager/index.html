@@ -827,8 +827,13 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
  #dashboard .dashboard-middle .panel-title h3{font-size:15px}
 }
 @media(max-width:350px){
- #dashboard .dashboard-middle{grid-template-columns:minmax(0,1fr)}
- #dashboard .dashboard-middle .chart-panel,#dashboard .dashboard-middle .customer-panel{height:auto}
+ #dashboard .dashboard-middle{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #dashboard .dashboard-middle .chart-panel,#dashboard .dashboard-middle .customer-panel{height:100%;padding:9px 7px}
+ #dashboard .dashboard-middle .panel-title h3{font-size:13px}
+ #dashboard .dashboard-middle .chart-wrap{height:125px}
+ #dashboard .dashboard-middle .customer-summary{gap:5px}
+ #dashboard .dashboard-middle .donut-wrap{width:62px;height:62px;flex-basis:62px}
+ #dashboard .dashboard-middle .legend-row{font-size:9px}
 }
 </style></head>
 <body>
