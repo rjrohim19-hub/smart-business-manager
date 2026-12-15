@@ -835,6 +835,41 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
  #dashboard .dashboard-middle .donut-wrap{width:62px;height:62px;flex-basis:62px}
  #dashboard .dashboard-middle .legend-row{font-size:9px}
 }
+
+/* Fit the contents inside the two compact dashboard cards */
+#dashboard.page.active .dashboard-middle>*{min-width:0;max-width:100%;overflow:hidden}
+#dashboard .dashboard-middle .panel-title{min-width:0;gap:5px}
+#dashboard .dashboard-middle .panel-heading{min-width:0;gap:5px}
+#dashboard .dashboard-middle .panel-heading h3{min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){
+ #dashboard .dashboard-middle .chart-panel .panel-title{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+ #dashboard .dashboard-middle .chart-tabs{max-width:100%;gap:2px;padding:2px}
+ #dashboard .dashboard-middle .chart-tabs button{font-size:10px;padding:4px 7px;white-space:nowrap}
+ #dashboard .dashboard-middle .panel-heading h3{font-size:12px;line-height:1.25}
+ #dashboard .dashboard-middle .heading-icon{font-size:16px}
+ #dashboard .dashboard-middle .chart-wrap{height:112px;min-width:0}
+ #dashboard .dashboard-middle .customer-panel .panel-title{display:flex;align-items:flex-start}
+ #dashboard .dashboard-middle .customer-summary{display:flex;align-items:center;gap:5px;min-width:0}
+ #dashboard .dashboard-middle .donut-wrap{width:54px;height:54px;flex:0 0 54px}
+ #dashboard .dashboard-middle .donut:before{inset:7px}
+ #dashboard .dashboard-middle .donut strong{font-size:13px}
+ #dashboard .dashboard-middle .customer-legend{min-width:0;flex:1}
+ #dashboard .dashboard-middle .legend-row{display:flex;gap:3px;padding:4px 0;font-size:9px;line-height:1.2;white-space:normal}
+ #dashboard .dashboard-middle .legend-dot{width:7px;height:7px;flex:0 0 7px}
+ #dashboard .dashboard-middle .legend-row b{font-size:9px;margin-left:auto}
+ #dashboard .dashboard-middle .legend-total{gap:4px;padding-top:6px;font-size:9px;line-height:1.2}
+ #dashboard .dashboard-middle .legend-total span{font-size:15px}
+ #dashboard .dashboard-middle .legend-total b{font-size:10px}
+}
+@media(max-width:390px){
+ #dashboard .dashboard-middle{gap:6px}
+ #dashboard .dashboard-middle .chart-panel,#dashboard .dashboard-middle .customer-panel{padding:8px 6px}
+ #dashboard .dashboard-middle .panel-heading h3{font-size:11px}
+ #dashboard .dashboard-middle .chart-tabs button{font-size:9px;padding:4px 5px}
+ #dashboard .dashboard-middle .donut-wrap{width:46px;height:46px;flex-basis:46px}
+ #dashboard .dashboard-middle .legend-row{font-size:8px}
+ #dashboard .dashboard-middle .legend-row b{font-size:8px}
+}
 </style></head>
 <body>
 <div id="sbmToast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span class="toast-message"></span></div>
