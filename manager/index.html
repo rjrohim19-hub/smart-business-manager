@@ -800,7 +800,17 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
   #dashboard .stat-foot{font-size:9px}
 }
 </style>
-</head>
+<style>
+/* Place sales summary and customer account side by side */
+#dashboard .dashboard-middle{grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);align-items:stretch}
+#dashboard .dashboard-middle .chart-panel,#dashboard .dashboard-middle .customer-panel{min-width:0;height:100%}
+#dashboard .dashboard-middle .customer-panel{display:flex;flex-direction:column;justify-content:center}
+#dashboard .dashboard-middle .customer-summary{gap:12px}
+@media(max-width:850px){
+ #dashboard .dashboard-middle{grid-template-columns:minmax(0,1fr)}
+ #dashboard .dashboard-middle .customer-panel{height:auto}
+}
+</style></head>
 <body>
 <div id="sbmToast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span class="toast-message"></span></div>
 <div class="app">
@@ -853,22 +863,6 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
    </div>
    <div class="chart-wrap"><canvas id="chart"></canvas></div>
   </div>
-  <div class="glass panel quick-panel">
-   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">⭐</span><h3>দ্রুত অ্যাকশন</h3></div></div>
-   <div class="quick-grid">
-    <button class="quick-button" onclick="showPage('neworder')"><span class="qicon">＋</span><span>নতুন অর্ডার</span></button>
-    <button class="quick-button" onclick="showPage('customers')"><span class="qicon">♟</span><span>কাস্টমার</span></button>
-    <button class="quick-button" onclick="showPage('reports')"><span class="qicon">▥</span><span>রিপোর্ট দেখুন</span></button>
-    <button class="quick-button" onclick="showPage('backup')"><span class="qicon">⇩</span><span>রিপোর্ট ডাউনলোড</span></button><button class="quick-button" onclick="showPage('aiassistant')"><span class="qicon">🤖</span><span>AI Assistant</span></button>
-   </div>
-  </div>
- </div>
-
- <div class="dashboard-bottom">
-  <div class="glass panel recent-panel">
-   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">☷</span><h3>সাম্প্রতিক অর্ডার</h3></div><button class="link-btn" onclick="showPage('orders')">সব দেখুন →</button></div>
-   <div class="table-wrap"><table><thead><tr><th>নাম</th><th>পণ্য</th><th>মোট টাকা</th><th>স্ট্যাটাস</th></tr></thead><tbody id="recentRows"></tbody></table></div>
-  </div>
   <div class="glass panel customer-panel">
    <div class="panel-title"><div class="panel-heading"><span class="heading-icon">♟</span><h3>কাস্টমার হিসাব</h3></div></div>
    <div class="customer-summary">
@@ -878,6 +872,22 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
      <div class="legend-row"><span class="legend-dot orange"></span>বাকি <b id="duePercent">0%</b></div>
      <div class="legend-total"><span>♟</span><div>মোট কাস্টমার<br><b id="customerCount">0 জন</b></div></div>
     </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="dashboard-bottom">
+  <div class="glass panel recent-panel">
+   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">☷</span><h3>সাম্প্রতিক অর্ডার</h3></div><button class="link-btn" onclick="showPage('orders')">সব দেখুন →</button></div>
+   <div class="table-wrap"><table><thead><tr><th>নাম</th><th>পণ্য</th><th>মোট টাকা</th><th>স্ট্যাটাস</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+  </div>
+  <div class="glass panel quick-panel">
+   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">⭐</span><h3>দ্রুত অ্যাকশন</h3></div></div>
+   <div class="quick-grid">
+    <button class="quick-button" onclick="showPage('neworder')"><span class="qicon">＋</span><span>নতুন অর্ডার</span></button>
+    <button class="quick-button" onclick="showPage('customers')"><span class="qicon">♟</span><span>কাস্টমার</span></button>
+    <button class="quick-button" onclick="showPage('reports')"><span class="qicon">▥</span><span>রিপোর্ট দেখুন</span></button>
+    <button class="quick-button" onclick="showPage('backup')"><span class="qicon">⇩</span><span>রিপোর্ট ডাউনলোড</span></button><button class="quick-button" onclick="showPage('aiassistant')"><span class="qicon">🤖</span><span>AI Assistant</span></button>
    </div>
   </div>
  </div>
