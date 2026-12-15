@@ -248,12 +248,13 @@ body{background:#f5f8fd;color:#121d39;padding-bottom:112px;font-family:system-ui
 /* Compact three-dot navigation menu */
 .search-row{position:relative}
 .filter-round{font-size:0!important;position:relative}
-.filter-round:before{content:"⋮";font-size:27px;line-height:1;font-weight:800}
-.store-menu-panel{position:absolute;z-index:45;right:0;top:calc(100% + 7px);width:min(210px,calc(100vw - 24px));padding:6px;border:1px solid #dce8f8;border-radius:16px;background:rgba(255,255,255,.96);backdrop-filter:blur(22px);box-shadow:0 14px 34px #152d5528;display:grid;gap:3px;transform:translateY(-6px) scale(.98);transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s ease}
-.store-menu-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
-.store-menu-panel button{width:100%;min-height:37px;display:flex;align-items:center;gap:9px;padding:7px 9px;border:0;border-radius:11px;background:transparent;color:#1b2d4b;text-align:left;font-size:13px;font-weight:700;cursor:pointer}
+.filter-round:before{content:"⋮";font-size:29px;line-height:1;font-weight:800}
+.store-menu-panel{position:absolute;z-index:45;right:0;top:calc(100% + 9px);width:min(245px,calc(100vw - 28px));padding:8px;border:1px solid #dce8f8;border-radius:20px;background:rgba(255,255,255,.94);backdrop-filter:blur(22px);box-shadow:0 18px 48px #152d5530;display:none;transform-origin:top right;animation:storeMenuIn .18s ease-out}
+.store-menu-panel.open{display:grid;gap:4px}
+@keyframes storeMenuIn{from{opacity:0;transform:translateY(-7px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.store-menu-panel button{width:100%;min-height:43px;display:flex;align-items:center;gap:12px;padding:9px 12px;border:0;border-radius:13px;background:transparent;color:#1b2d4b;text-align:left;font-size:14px;font-weight:700;cursor:pointer}
 .store-menu-panel button:active,.store-menu-panel button:hover{background:#eaf2ff;color:#1559ce}
-.store-menu-panel .menu-ico{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:8px;background:#edf4ff;color:#1559ce;font-size:15px}
+.store-menu-panel .menu-ico{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;background:#edf4ff;color:#1559ce;font-size:17px}
 .filter-round[aria-expanded="true"]{background:#155eef;box-shadow:0 7px 18px #155eef35}
 
 </style>
