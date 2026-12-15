@@ -522,10 +522,22 @@ body[data-mood="day"] .status.return{color:#a12c45}
  }
 }
 
+
+/* Theme-matched success toast */
+#sbmToast{position:fixed;z-index:9999;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));width:min( calc(100vw - 32px), 390px);padding:14px 16px;display:flex;align-items:center;gap:11px;border:1px solid rgba(104,183,255,.34);border-radius:16px;background:linear-gradient(135deg,rgba(19,35,57,.96),rgba(10,20,35,.97));color:#f4f8ff;box-shadow:0 14px 38px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.09);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);font-size:14px;line-height:1.45;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,14px) scale(.98);transition:opacity .22s ease,transform .22s ease,visibility .22s ease}
+#sbmToast.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
+#sbmToast .toast-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;background:rgba(27,211,159,.16);color:#4ce2b3;font-size:17px}
+#sbmToast .toast-message{flex:1;min-width:0}
+body[data-mood="day"] #sbmToast{background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(232,241,253,.98));color:#172b46;border-color:rgba(58,126,205,.28);box-shadow:0 14px 38px rgba(34,68,110,.2)}
+body[data-mood="day"] #sbmToast .toast-icon{background:#dcf8ed;color:#07865e}
+body[data-mood="dusk"] #sbmToast{background:linear-gradient(135deg,rgba(54,31,72,.97),rgba(35,24,52,.98));border-color:rgba(208,160,255,.38);color:#fff5ff}
+body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);color:#75edc2}
+@media(prefers-reduced-motion:reduce){#sbmToast{transition:none}}
 </style>
 <!-- GitHub Pages redeploy trigger: project-site path compatibility -->
 </head>
 <body>
+<div id="sbmToast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span class="toast-message"></span></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
  <div class="logo">
@@ -968,6 +980,8 @@ function initMoodTheme(){
   else if(event.key==="Home"||event.key==="End"){event.preventDefault();const next=event.key==="Home"?"day":"night";window.setMoodTheme(next);document.querySelector('[data-mood-choice="'+next+'"]').focus()}
  }));
 }
+let sbmToastTimer=null;
+function showSuccessToast(message){const toast=$("sbmToast");if(!toast)return;toast.querySelector(".toast-message").textContent=message;toast.classList.add("show");clearTimeout(sbmToastTimer);sbmToastTimer=setTimeout(()=>toast.classList.remove("show"),3200)}
 function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
@@ -975,7 +989,7 @@ function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-$("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");alert(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার সংরক্ষণ হয়েছে")});
+$("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:old?old.id:Date.now(),sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:$("category").value,courier:$("courier").value,trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[]};if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("orders");showSuccessToast(old?"অর্ডার আপডেট হয়েছে":"নতুন অর্ডার বুকিং সফল হয়েছে")});
 function resetForm(){$("orderForm").reset();$("editId").value="";$("formTitle").textContent="নতুন অর্ডার যোগ করুন";$("cost").value=0;$("shipping").value=0;$("courierCost").value=0;$("trackingNumber").value="";$("returnCost").value=0;$("paid").value=0}
 function editOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;$("editId").value=o.id;$("formTitle").textContent="অর্ডার এডিট করুন";["name","phone","productName","size","color","details","category","courier","trackingNumber","price","cost","shipping","courierCost","returnCost","paid","payment","status","address"].forEach(k=>$(k).value=o[k]??"");showPage("neworder")}
 async function deleteOrder(id){
@@ -1002,7 +1016,7 @@ function collectPayment(id){
  if(!Array.isArray(o.payments)||!o.payments.length)o.payments=paymentLedger(o);
  o.payments.push({amount,method:method.trim()||"Cash",date:new Date().toISOString()});
  o.paid=Number(o.paid||0)+amount;o.payment=method.trim()||"Cash";
- save();alert("পেমেন্ট জমা হয়েছে।\nনতুন বাকি: "+money(due(o)));
+ save();showSuccessToast("পেমেন্ট জমা হয়েছে · নতুন বাকি: "+money(due(o)));
 }
 function phoneForWhatsApp(phone){let n=String(phone||"").replace(/[^0-9]/g,"");if(n.startsWith("0"))n="88"+n;else if(n.length===10)n="880"+n;return n}
 function copyOrderDetails(id){
