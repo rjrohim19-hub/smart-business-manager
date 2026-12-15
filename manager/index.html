@@ -487,8 +487,8 @@ body[data-mood="day"] .status.return{color:#a12c45}
 /* Compact mobile navigation: dropdown falls from the same side as the hamburger */
 @media(max-width:850px){
  .sidebar{
-  inset:calc(env(safe-area-inset-top) + 62px) auto auto 12px;
-  width:min(76vw,260px);
+  inset:calc(env(safe-area-inset-top) + 58px) auto auto 6px;
+  width:min(74vw,250px);
   max-height:calc(100dvh - 78px);
   padding:10px 9px 9px;
   border:1px solid rgba(112,180,255,.28);
@@ -553,7 +553,7 @@ body[data-mood="day"] .status.return{color:#a12c45}
 <div id="sbmErrorBanner" role="alert" aria-live="assertive" style="display:none;position:sticky;top:8px;z-index:9999;margin:8px 0;padding:12px 14px;border:1px solid #ef6464;border-radius:12px;background:#351719;color:#ffdede;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28)"><strong style="display:block;margin-bottom:4px">⚠️ অ্যাপের JavaScript সমস্যা</strong><span id="sbmErrorText"></span></div>
 <header class="topbar">
  <div class="top-left">
-  <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="মেনু">☰</button>
+  <button class="mobile-menu" onclick="toggleMobileSidebar(event)" aria-label="মেনু" aria-expanded="false">☰</button>
   <div class="date-pill">▦ &nbsp;<span id="today"></span></div>
  </div>
  <div class="top-actions"><button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button><div class="top-pill" id="cloudStatus">● Local Data Mode</div><div class="profile"><div class="avatar">👤</div><span id="profileLabel">Admin</span></div></div>
@@ -969,6 +969,9 @@ function initMoodTheme(){
   else if(event.key==="Home"||event.key==="End"){event.preventDefault();const next=event.key==="Home"?"day":"night";window.setMoodTheme(next);document.querySelector('[data-mood-choice="'+next+'"]').focus()}
  }));
 }
+function toggleMobileSidebar(event){if(event)event.stopPropagation();const menu=$("sidebar");const button=document.querySelector(".mobile-menu");const opened=menu.classList.toggle("open");if(button)button.setAttribute("aria-expanded",String(opened))}
+document.addEventListener("click",event=>{const menu=$("sidebar"),button=document.querySelector(".mobile-menu");if(!menu||!menu.classList.contains("open"))return;if(menu.contains(event.target)||button?.contains(event.target))return;menu.classList.remove("open");if(button)button.setAttribute("aria-expanded","false")});
+window.addEventListener("scroll",()=>{const menu=$("sidebar"),button=document.querySelector(".mobile-menu");if(menu?.classList.contains("open")){menu.classList.remove("open");if(button)button.setAttribute("aria-expanded","false")}},{passive:true});
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("sidebar").classList.remove("open");if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
