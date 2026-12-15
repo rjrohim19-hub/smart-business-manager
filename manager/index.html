@@ -1668,3 +1668,22 @@ setupBusinessAI();
  #dashboard .dashboard-middle .chart-wrap{height:142px!important;min-height:142px!important}
 }
 </style>
+
+<style id="dashboard-middle-compact-pass">
+@media(max-width:850px){
+ #dashboard .dashboard-middle .chart-panel,
+ #dashboard .dashboard-middle .customer-panel{padding:7px 6px!important}
+ #dashboard .dashboard-middle .chart-panel .panel-title{gap:4px!important}
+ #dashboard .dashboard-middle .chart-wrap{height:112px!important;min-height:112px!important}
+ #dashboard .dashboard-middle .customer-summary{min-height:0!important;gap:4px!important}
+ #dashboard .dashboard-middle .donut-wrap{width:48px!important;height:48px!important;flex:0 0 48px!important}
+ #dashboard .dashboard-middle .donut:before{inset:6px!important}
+ #dashboard .dashboard-middle .legend-row{padding:3px 0!important;line-height:1.1!important}
+ #dashboard .dashboard-middle .legend-total{padding-top:4px!important}
+}
+@media(max-width:390px){
+ #dashboard .dashboard-middle .chart-wrap{height:108px!important;min-height:108px!important}
+ #dashboard .dashboard-middle .chart-panel,
+ #dashboard .dashboard-middle .customer-panel{padding:6px 5px!important}
+}
+</style>
