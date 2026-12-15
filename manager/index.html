@@ -559,6 +559,17 @@ body[data-mood="dusk"] .confirm-cancel{color:#fff0e9;background:linear-gradient(
  .order-entry-form .field.full{grid-column:1/-1}
 }
 
+
+/* Theme-aware native dropdown menus (category, courier, payment, status, reports) */
+select{color-scheme:dark}
+select option,select optgroup{background-color:#202a36;color:#f5f8ff}
+body[data-mood="night"] select{color-scheme:dark}
+body[data-mood="night"] select option,body[data-mood="night"] select optgroup{background-color:#202a36;color:#f5f8ff}
+body[data-mood="dusk"] select{color-scheme:dark}
+body[data-mood="dusk"] select option,body[data-mood="dusk"] select optgroup{background-color:#392b42;color:#fff2e8}
+body[data-mood="day"] select{color-scheme:light}
+body[data-mood="day"] select option,body[data-mood="day"] select optgroup{background-color:#fff;color:#172033}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
