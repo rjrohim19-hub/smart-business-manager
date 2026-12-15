@@ -1284,6 +1284,7 @@ window.addEventListener("unhandledrejection",function(event){
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js" onload="window.__sbmFirebaseSdkLoaded.push('auth')" onerror="window.__sbmFirebaseSdkErrors.push('firebase-auth-compat.js')"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" onload="window.__sbmFirebaseSdkLoaded.push('firestore')" onerror="window.__sbmFirebaseSdkErrors.push('firebase-firestore-compat.js')"></script>
 <script>// Smart Business Manager - enhanced build
+const SBM_TARGET_KEY="sbm_monthly_sales_target_v1",SBM_NOTES_KEY="sbm_customer_notes_v1";
 const KEY="sbm_glass_orders_v1";
 const $=id=>document.getElementById(id);
 let orders=[];
@@ -1676,7 +1677,7 @@ function downloadCustomersCSV(){const cols=["name","phone","address","orders","t
 function restoreJSON(){const file=$("restoreFile").files[0];if(!file)return alert("আগে JSON ফাইল নির্বাচন করুন");const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),incoming=Array.isArray(parsed)?parsed:parsed?.orders;if(!Array.isArray(incoming))throw new Error("invalid");const valid=incoming.filter(o=>o&&typeof o==="object"&&o.id!==undefined&&o.name!==undefined);if(!valid.length&&incoming.length)throw new Error("invalid");if(!confirm(`${valid.length}টি বৈধ অর্ডার ব্যাকআপে আছে। একই ID থাকলে বর্তমান অর্ডারটি রাখা হবে। Restore করবেন?`))return;const map=new Map(valid.map(o=>[String(o.id),o]));orders.forEach(o=>map.set(String(o.id),o));orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));save();alert("ব্যাকআপ সফলভাবে Restore হয়েছে") }catch(e){alert("এই JSON ব্যাকআপটি সঠিক নয় বা পড়া যাচ্ছে না")}};reader.readAsText(file)}
 function clearAll(){if(confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। আগে JSON Backup নিয়েছেন তো?")){if(!confirm("শেষবার নিশ্চিত করুন—সব অর্ডার মুছে ফেলব?"))return;orders=[];save();alert("সব অর্ডার মুছে ফেলা হয়েছে")}}
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,120)});if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
-const SBM_TARGET_KEY="sbm_monthly_sales_target_v1",SBM_NOTES_KEY="sbm_customer_notes_v1";
+
 initCustomSelects();
 ["category","courier"].forEach(id=>$(id)?.addEventListener("change",updateOtherCustomFields));updateOtherCustomFields();
 renderAll();initFirebase();
