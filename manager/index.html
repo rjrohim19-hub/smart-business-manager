@@ -508,6 +508,31 @@ body[data-mood="dusk"] .confirm-card p{color:#f1d7ce}
 body[data-mood="dusk"] .confirm-icon{color:#ffd0b4;background:linear-gradient(145deg,rgba(255,180,128,.26),rgba(190,82,91,.25));border-color:rgba(255,202,157,.48)}
 body[data-mood="dusk"] .confirm-cancel{color:#fff0e9;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,218,192,.28)}
 
+
+/* Compact, aligned order-entry form */
+.order-entry-panel{padding:18px}
+.order-entry-panel .panel-title{margin-bottom:14px;align-items:center}
+.order-entry-panel .panel-title h3{font-size:18px}
+.order-entry-panel .panel-title small{font-size:12px;color:#aebfd4}
+.order-entry-form .form-grid{gap:11px 13px}
+.order-entry-form .field label{font-size:13px;margin-bottom:5px;line-height:1.35}
+.order-entry-form .field input,.order-entry-form .field select{min-height:43px;padding:9px 11px;border-radius:10px;font-size:13px}
+.order-entry-form .field textarea{min-height:66px;padding:9px 11px;border-radius:10px;font-size:13px}
+.order-entry-form .form-actions{margin-top:14px}
+@media(max-width:560px){
+ .order-entry-panel{padding:14px}
+ .order-entry-panel .panel-title{margin-bottom:12px;gap:8px}
+ .order-entry-panel .panel-title h3{font-size:16px}
+ .order-entry-panel .panel-title small{font-size:11px}
+ .order-entry-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .order-entry-form .field label{font-size:12px;margin-bottom:4px;min-height:17px}
+ .order-entry-form .field input,.order-entry-form .field select{min-height:41px;padding:8px 9px;font-size:12px}
+ .order-entry-form .field textarea{min-height:60px;padding:8px 9px;font-size:12px}
+ .order-entry-form .form-actions{gap:8px;margin-top:12px}
+ .order-entry-form .form-actions .btn{flex:1;padding:10px 8px;font-size:12px}
+}
+@media(max-width:359px){.order-entry-form .form-grid{grid-template-columns:1fr}}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
@@ -645,9 +670,9 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 </section>
 
 <section class="page" id="neworder">
- <div class="glass panel">
+ <div class="glass panel order-entry-panel">
   <div class="panel-title"><h3 id="formTitle">নতুন অর্ডার যোগ করুন</h3><small>অর্ডারের তথ্য পূরণ করুন</small></div>
-  <form id="orderForm">
+  <form id="orderForm" class="order-entry-form">
    <input type="hidden" id="editId">
    <div class="form-grid">
     <div class="field"><label>কাস্টমারের নাম *</label><input id="name" required placeholder="নাম লিখুন"></div>
