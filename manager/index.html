@@ -89,7 +89,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  box-shadow:0 9px 28px #0004,inset 0 1px 0 #ffffff35,inset 0 -10px 28px var(--tint);
  transition:transform .25s,box-shadow .25s;
 }
-.stat:hover{transform:translateY(-5px);box-shadow:0 14px 34px var(--tint),inset 0 1px 0 #ffffff55}
+.stat{cursor:pointer}.stat:focus-visible{outline:3px solid #fff;outline-offset:3px}.stat:hover{transform:translateY(-5px);box-shadow:0 14px 34px var(--tint),inset 0 1px 0 #ffffff55}
 .stat:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;right:-65px;top:-100px;background:radial-gradient(circle,var(--tint),transparent 68%);animation:orb 6s ease-in-out infinite alternate}
 .stat:after{content:"";position:absolute;z-index:-1;left:-8%;right:-8%;height:60px;bottom:-31px;border:2px solid var(--accent);border-color:var(--accent) transparent transparent transparent;border-radius:50%;transform:rotate(-5deg);filter:drop-shadow(0 0 8px var(--accent));opacity:.8;animation:wave 5s ease-in-out infinite}
 @keyframes orb{to{transform:translate(-24px,18px) scale(1.2);opacity:.55}}
@@ -518,12 +518,12 @@ body[data-mood="day"] .status.return{color:#a12c45}
 
 <section class="page active" id="dashboard">
  <div class="stats-grid">
-  <div class="stat blue"><div class="stat-icon">🛒</div><div class="stat-label">মোট বিক্রি</div><h2 id="sSales">৳0</h2><div class="stat-foot">↗ ব্যবসার বিক্রি</div></div>
-  <div class="stat green"><div class="stat-icon">📈</div><div class="stat-label">মোট লাভ</div><h2 id="sProfit">৳0</h2><div class="stat-foot">↗ আনুমানিক লাভ</div></div>
-  <div class="stat pink"><div class="stat-icon">👛</div><div class="stat-label">বাকি টাকা</div><h2 id="sDue">৳0</h2><div class="stat-foot">● কাস্টমারের বকেয়া</div></div>
-  <div class="stat purple"><div class="stat-icon">📦</div><div class="stat-label">ডেলিভারি অর্ডার</div><h2 id="sDone">0 টি</h2><div class="stat-foot">↗ সম্পন্ন অর্ডার</div></div>
-  <div class="stat blue"><div class="stat-icon">🧾</div><div class="stat-label">মোট অর্ডার</div><h2 id="sOrders">0 টি</h2><div class="stat-foot">সব স্ট্যাটাস মিলিয়ে</div></div>
-  <div class="stat pink"><div class="stat-icon">⏳</div><div class="stat-label">পেন্ডিং অর্ডার</div><h2 id="sPending">0 টি</h2><div class="stat-foot">যেগুলো এখনো সম্পন্ন হয়নি</div></div>
+  <div role="button" tabindex="0" onclick="openDashboardStat('sales')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('sales')}" class="stat blue"><div class="stat-icon">🛒</div><div class="stat-label">মোট বিক্রি</div><h2 id="sSales">৳0</h2><div class="stat-foot">↗ ব্যবসার বিক্রি</div></div>
+  <div role="button" tabindex="0" onclick="openDashboardStat('profit')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('profit')}" class="stat green"><div class="stat-icon">📈</div><div class="stat-label">মোট লাভ</div><h2 id="sProfit">৳0</h2><div class="stat-foot">↗ আনুমানিক লাভ</div></div>
+  <div role="button" tabindex="0" onclick="openDashboardStat('due')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('due')}" class="stat pink"><div class="stat-icon">👛</div><div class="stat-label">বাকি টাকা</div><h2 id="sDue">৳0</h2><div class="stat-foot">● কাস্টমারের বকেয়া</div></div>
+  <div role="button" tabindex="0" onclick="openDashboardStat('done')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('done')}" class="stat purple"><div class="stat-icon">📦</div><div class="stat-label">ডেলিভারি অর্ডার</div><h2 id="sDone">0 টি</h2><div class="stat-foot">↗ সম্পন্ন অর্ডার</div></div>
+  <div role="button" tabindex="0" onclick="openDashboardStat('orders')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('orders')}" class="stat blue"><div class="stat-icon">🧾</div><div class="stat-label">মোট অর্ডার</div><h2 id="sOrders">0 টি</h2><div class="stat-foot">সব স্ট্যাটাস মিলিয়ে</div></div>
+  <div role="button" tabindex="0" onclick="openDashboardStat('pending')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('pending')}" class="stat pink"><div class="stat-icon">⏳</div><div class="stat-label">পেন্ডিং অর্ডার</div><h2 id="sPending">0 টি</h2><div class="stat-foot">যেগুলো এখনো সম্পন্ন হয়নি</div></div>
  </div>
 
  <div class="dashboard-middle">
@@ -1028,6 +1028,26 @@ function collectCustomerPayment(id,encoded){collectPayment(id);viewCustomer(enco
 function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;document.getElementById("customerModalTitle").textContent=c.name+" — কাস্টমার হিসাব";document.getElementById("customerModalBody").innerHTML=`<p class="note">ফোন: ${esc(c.phone)}<br>ঠিকানা: ${esc(c.address||"দেওয়া হয়নি")}</p><div class="modal-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট জমা</small><h2>${money(c.paid)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="customer-actions" style="margin:12px 0 18px"><button class="btn" onclick="sendCustomerWhatsApp('${encodeURIComponent(c.key)}')" ${c.balance<=0?'disabled':''}>WhatsApp-এ বাকি চাইুন</button><button class="btn secondary" onclick="sendCustomerMessenger('${encodeURIComponent(c.key)}')" ${c.balance<=0?'disabled':''}>Messenger-এ বাকি চাইুন</button></div><p class="note">নির্দিষ্ট অর্ডারের টাকা জমা নিতে সেই অর্ডারের পাশে “টাকা জমা” চাপুন।</p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস / কাজ</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${new Date(o.date).toLocaleDateString("bn-BD")}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}<div class="customer-actions"><button class="btn" onclick="collectCustomerPayment('${String(o.id).replace(/'/g,"")}', '${encodeURIComponent(c.key)}')" ${due(o)<=0?'disabled':''}>৳ টাকা জমা</button><button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট ইতিহাস</button></div></td></tr>`).join("")}</tbody></table></div>`;document.getElementById("customerModal").classList.add("show")}
 
 function closeCustomerModal(){$("customerModal").classList.remove("show")}
+function openDashboardStat(type){
+ const cfg={
+ sales:{title:"মোট বিক্রির বিস্তারিত",items:orders.filter(o=>o.status==="Delivery Done"),amount:o=>Number(o.price||0),label:"বিক্রির টাকা"},
+ profit:{title:"মোট লাভের বিস্তারিত",items:orders,amount:o=>orderProfit(o),label:"আনুমানিক লাভ"},
+ due:{title:"বাকি টাকার বিস্তারিত",items:orders.filter(o=>due(o)>0),amount:o=>due(o),label:"বাকি টাকা"},
+ done:{title:"ডেলিভারি সম্পন্ন অর্ডার",items:orders.filter(o=>o.status==="Delivery Done"),amount:o=>total(o),label:"অর্ডারের মোট"},
+ orders:{title:"সকল অর্ডারের তালিকা",items:orders,amount:o=>total(o),label:"অর্ডারের মোট"},
+ pending:{title:"পেন্ডিং অর্ডারের তালিকা",items:orders.filter(o=>o.status==="Pending"),amount:o=>total(o),label:"অর্ডারের মোট"}
+ }[type];
+ if(!cfg)return;
+ const rows=cfg.items, sum=rows.reduce((n,o)=>n+Number(cfg.amount(o)||0),0);
+ $("customerModalTitle").textContent=cfg.title;
+ const body='<div class="modal-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>'+rows.length+' টি</h2></div><div class="report-box"><small>'+esc(cfg.label)+'</small><h2>'+money(sum)+'</h2></div></div>'+
+ '<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>ফোন</th><th>পণ্য</th><th>পণ্যের দাম</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস</th></tr></thead><tbody>'+
+ (rows.map(o=>'<tr><td>'+(o.date?new Date(o.date).toLocaleDateString("bn-BD"):"—")+'</td><td>'+esc(o.name||"—")+'</td><td>'+esc(o.phone||"—")+'</td><td>'+esc(o.productName||o.category||"—")+'</td><td>'+money(o.price)+'</td><td>'+money(total(o))+'</td><td>'+money(o.paid)+'</td><td>'+money(due(o))+'</td><td>'+badge(o.status)+'</td></tr>').join("")||'<tr><td colspan="9" class="empty">এই তালিকায় কোনো অর্ডার নেই</td></tr>')+
+ '</tbody></table></div>';
+ $("customerModalBody").innerHTML=body;
+ $("customerModal").classList.add("show");
+}
+
 function newOrderForCustomer(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;showPage("neworder");$("name").value=c.name;$("phone").value=c.phone;$("address").value=c.address}
 function renderAll(){const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport()}
 
