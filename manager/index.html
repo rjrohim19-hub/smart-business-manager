@@ -610,6 +610,30 @@ body[data-mood="day"] #sbmToast .toast-icon{background:#dcf8ed;color:#07865e}
 body[data-mood="dusk"] #sbmToast{background:linear-gradient(135deg,rgba(54,31,72,.97),rgba(35,24,52,.98));border-color:rgba(208,160,255,.38);color:#fff5ff}
 body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);color:#75edc2}
 @media(prefers-reduced-motion:reduce){#sbmToast{transition:none}}
+/* Compact, grouped order-entry form */
+.booking-layout{display:grid;gap:10px}
+.booking-section{padding:11px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.035)}
+.booking-section-title{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.booking-section-title>span{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:rgba(67,139,255,.16);color:#80b4ff;font-size:11px;font-weight:800}
+.booking-section-title b{display:block;font-size:13px;color:var(--text)}
+.booking-section-title small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.booking-section .form-grid,.booking-extra .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.booking-section .field,.booking-extra .field{min-width:0}
+.booking-section .field input,.booking-section .field select,.booking-section .field textarea,.booking-extra .field input,.booking-extra .field select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:36px;padding:6px 8px;font-size:11px;border-radius:8px}
+.booking-section .field textarea{min-height:43px}
+.booking-section .field label,.booking-extra .field label{font-size:10px;margin-bottom:3px}
+.booking-extra{border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.025);overflow:hidden}
+.booking-extra summary{list-style:none;cursor:pointer;padding:11px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:8px}
+.booking-extra summary::-webkit-details-marker{display:none}
+.booking-extra summary>span{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(67,139,255,.16);color:#80b4ff}
+.booking-extra summary small{margin-left:auto;color:var(--muted);font-size:9px;font-weight:400}
+.booking-extra[open] .form-grid{padding:0 10px 10px}
+.order-entry-panel{padding:12px}
+.order-entry-panel .panel-title{margin-bottom:10px}
+.order-entry-panel .panel-title h3{font-size:16px}
+.order-entry-form .form-actions{display:flex;gap:8px;flex-wrap:nowrap;margin-top:10px}
+.order-entry-form .form-actions .btn{flex:1;min-width:0;padding:9px 7px;font-size:12px}
+@media(max-width:560px){.order-entry-panel{padding:9px}.booking-layout{gap:8px}.booking-section{padding:9px}.booking-section .form-grid,.booking-extra .form-grid{gap:7px}.booking-section .field input,.booking-section .field select,.booking-section .field textarea,.booking-extra .field input,.booking-extra .field select{min-height:34px;padding:5px 7px;font-size:11px}.booking-section-title{margin-bottom:7px}.order-entry-form .form-actions .btn{font-size:11px;padding:8px 5px}}
 </style>
 <!-- GitHub Pages redeploy trigger: project-site path compatibility -->
 </head>
@@ -700,26 +724,14 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
   <div class="panel-title"><h3 id="formTitle">নতুন অর্ডার যোগ করুন</h3><small>অর্ডারের তথ্য পূরণ করুন</small></div>
   <form id="orderForm" class="order-entry-form">
    <input type="hidden" id="editId">
-   <div class="form-grid">
-    <div class="field"><label>কাস্টমারের নাম *</label><input id="name" required placeholder="নাম লিখুন"></div>
-    <div class="field"><label>মোবাইল নম্বর *</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
-    <div class="field"><label>প্রোডাক্টের নাম</label><input id="productName" placeholder="যেমন: ব্ল্যাক জ্যাকেট"></div>
-    <div class="field"><label>সাইজ</label><input id="size" placeholder="যেমন: M / L / XL"></div>
-    <div class="field"><label>রং</label><input id="color" placeholder="যেমন: কালো"></div>
-    <div class="field full"><label>প্রোডাক্টের অন্যান্য বিস্তারিত</label><textarea id="details" placeholder="যেমন: ডিজাইন, বিশেষ নির্দেশনা ইত্যাদি"></textarea></div>
-    <div class="field"><label>প্রোডাক্ট ক্যাটাগরি</label><select id="category"><option>জ্যাকেট</option><option>হুডি</option><option>শার্ট</option><option>প্যান্ট</option><option>টি-শার্ট</option><option>অন্যান্য</option></select></div>
-    <div class="field"><label>কুরিয়ার</label><select id="courier"><option>Steadfast</option><option>Sundarban</option><option>অন্যান্য</option></select></div>
-    <div class="field"><label>কুরিয়ার ট্র্যাকিং নম্বর</label><input id="trackingNumber" type="text" maxlength="100" placeholder="কুরিয়ার বুকিংয়ের পর লিখুন"></div>
-    <div class="field"><label>বিক্রয় মূল্য (৳) *</label><input id="price" type="number" min="0" required placeholder="0"></div>
-    <div class="field"><label>পণ্যের ক্রয় মূল্য (৳)</label><input id="cost" type="number" min="0" value="0"></div>
-    <div class="field"><label>কাস্টমারের ডেলিভারি চার্জ (৳)</label><input id="shipping" type="number" min="0" value="0"></div>
-    <div class="field"><label>কুরিয়ার/ডেলিভারি খরচ (৳)</label><input id="courierCost" type="number" min="0" value="0" placeholder="আপনার প্রকৃত খরচ"></div>
-    <div class="field"><label>রিটার্ন খরচ (৳)</label><input id="returnCost" type="number" min="0" value="0" placeholder="ফেরত এলে খরচ"></div>
-    <div class="field"><label>জমা টাকা (৳)</label><input id="paid" type="number" min="0" value="0"></div>
-    <div class="field"><label>পেমেন্ট পদ্ধতি</label><select id="payment"><option>Cash on Delivery</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank Transfer</option><option>Cash</option></select></div>
-    <div class="field"><label>অর্ডার স্ট্যাটাস</label><select id="status"><option>Pending</option><option>Delivery Done</option><option>Returned</option></select></div>
-    <div class="field full"><label>সম্পূর্ণ ঠিকানা</label><textarea id="address" placeholder="গ্রাম, উপজেলা, জেলা, বিভাগ"></textarea></div>
-   </div>
+   <div class="booking-layout"><section class="booking-section"><div class="booking-section-title"><span>01</span><div><b>কাস্টমারের তথ্য</b><small>নাম ও যোগাযোগ</small></div></div><div class="form-grid"><div class="field"><label>কাস্টমারের নাম *</label><input id="name" required placeholder="নাম লিখুন"></div><div class="field"><label>মোবাইল নম্বর *</label><input id="phone" required inputmode="tel" placeholder="01XXXXXXXXX"></div><div class="field full"><label>সম্পূর্ণ ঠিকানা</label><textarea id="address" placeholder="গ্রাম, উপজেলা, জেলা, বিভাগ"></textarea></div></div></section><section class="booking-section"><div class="booking-section-title"><span>02</span><div><b>পণ্যের তথ্য</b><small>পণ্যের বিবরণ</small></div></div><div class="form-grid"><div class="field"><label>প্রোডাক্টের নাম</label><input id="productName" placeholder="যেমন: ব্ল্যাক জ্যাকেট"></div><div class="field"><label>প্রোডাক্ট ক্যাটাগরি</label><select id="category"><option>জ্যাকেট</option><option>হুডি</option><option>শার্ট</option><option>প্যান্ট</option><option>টি-শার্ট</option><option>অন্যান্য</option></select></div><div class="field"><label>সাইজ</label><input id="size" placeholder="M / L / XL"></div><div class="field"><label>রং</label><input id="color" placeholder="যেমন: কালো"></div><div class="field full"><label>অন্যান্য বিস্তারিত</label><textarea id="details" placeholder="ডিজাইন বা বিশেষ নির্দেশনা (ঐচ্ছিক)"></textarea></div></div></section><section class="booking-section"><div class="booking-section-title"><span>03</span><div><b>অর্ডার ও পেমেন্ট</b><small>মূল্য, জমা ও অবস্থা</small></div></div><div class="form-grid"><div class="field"><label>বিক্রয় মূল্য (৳) *</label><input id="price" type="number" min="0" required placeholder="0"></div><div class="field"><label>জমা টাকা (৳)</label><input id="paid" type="number" min="0" value="0"></div><div class="field"><label>পেমেন্ট পদ্ধতি</label><select id="payment"><option>Cash on Delivery</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank Transfer</option><option>Cash</option></select></div><div class="field"><label>অর্ডার স্ট্যাটাস</label><select id="status"><option>Pending</option><option>Delivery Done</option><option>Returned</option></select></div></div></section><details class="booking-extra"><summary><span>＋</span> ডেলিভারি ও অতিরিক্ত খরচ <small>কুরিয়ার, ট্র্যাকিং ও অন্যান্য খরচ</small></summary><div class="form-grid">
+<div class="field"><label>কুরিয়ার</label><select id="courier"><option>Steadfast</option><option>Sundarban</option><option>অন্যান্য</option></select></div>
+<div class="field"><label>কুরিয়ার ট্র্যাকিং নম্বর</label><input id="trackingNumber" type="text" maxlength="100" placeholder="ট্র্যাকিং নম্বর"></div>
+<div class="field"><label>কাস্টমারের ডেলিভারি চার্জ (৳)</label><input id="shipping" type="number" min="0" value="0"></div>
+<div class="field"><label>পণ্যের ক্রয় মূল্য (৳)</label><input id="cost" type="number" min="0" value="0"></div>
+<div class="field"><label>কুরিয়ার/ডেলিভারি খরচ (৳)</label><input id="courierCost" type="number" min="0" value="0" placeholder="প্রকৃত খরচ"></div>
+<div class="field"><label>রিটার্ন খরচ (৳)</label><input id="returnCost" type="number" min="0" value="0" placeholder="ফেরত এলে খরচ"></div>
+</div></details></div>
    <div class="form-actions"><button class="btn" type="submit">💾 অর্ডার সংরক্ষণ করুন</button><button class="btn secondary" type="button" onclick="resetForm()">বাতিল</button></div>
   </form>
  </div>
