@@ -711,6 +711,23 @@ body[data-mood="dusk"] .report-hero{background:radial-gradient(circle at 82% 20%
 @media(max-width:760px){#reports{gap:12px}.report-hero{min-height:118px;padding:18px 19px;border-radius:18px}.report-hero h2{font-size:22px}.report-hero-mark{width:54px;height:54px;font-size:28px;border-radius:16px}.report-control-panel,.report-details-panel{padding:15px;border-radius:17px}.report-control-heading h3,.report-details-heading h3,.report-summary-heading h3{font-size:15px}.report-filter{grid-template-columns:1fr 1fr;gap:9px}.report-filter .field label{font-size:11px}.report-filter .field input,.report-filter .field select{font-size:12px}.report-filter .btn,.report-export-btn{font-size:11px;padding:9px 7px;min-height:40px}.report-range{font-size:11px}.report-modern-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.report-modern-grid .report-box{min-height:112px;padding:12px}.report-metric h2{font-size:21px;margin-top:11px}.report-metric-icon{width:27px;height:27px;right:10px;top:10px}.report-metric small{font-size:11px}.report-metric-foot{font-size:9px}.report-summary-heading>span{font-size:10px}.report-table{min-width:650px}}
 @media(max-width:370px){.report-filter{grid-template-columns:1fr}.report-hero-mark{width:46px;height:46px}.report-modern-grid .report-box{padding:10px}.report-metric h2{font-size:19px}}
 
+
+/* Professional Business Suite */
+.business-suite-hero{position:relative;overflow:hidden;padding:26px;border-radius:26px;background:linear-gradient(125deg,#102e50,#182536 58%,#202b39);border:1px solid #4d91d855;margin-bottom:18px;box-shadow:0 18px 45px #0004}
+.business-suite-hero h2{font-size:27px;margin:7px 0}.business-suite-hero p{color:#c1d2e6;margin:0;max-width:760px;line-height:1.7}.suite-eyebrow{font:700 11px Inter,sans-serif;letter-spacing:2px;color:#56c6ff}
+.suite-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;margin-bottom:4px;scrollbar-width:thin}
+.suite-tab-btn{flex:0 0 auto;border:1px solid #ffffff20;background:#ffffff08;color:#d9e8fa;border-radius:13px;padding:10px 14px;font:600 13px 'Hind Siliguri',sans-serif;cursor:pointer}
+.suite-tab-btn.active{background:linear-gradient(120deg,#087fff,#0756c8);border-color:#42a4ff;color:#fff;box-shadow:0 6px 18px #087fff40}
+.suite-tab-panel[hidden]{display:none!important}.suite-panel{padding:19px;margin-bottom:16px}
+.suite-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}.suite-panel-head h3{margin:0 0 5px;font-size:19px}.suite-panel-head p{margin:0;color:#aebed1;font-size:13px;line-height:1.6}
+.suite-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.suite-metric{background:#ffffff08;border:1px solid #ffffff12;border-radius:16px;padding:14px;min-width:0}.suite-metric small{display:block;color:#b5c6d9;font-size:12px}.suite-metric strong{display:block;font:800 21px Inter,'Hind Siliguri',sans-serif;margin-top:7px;overflow-wrap:anywhere}
+.suite-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.suite-field{display:flex;flex-direction:column;gap:6px;min-width:0}.suite-field label{font-size:13px;color:#c8d7e8}.suite-field input,.suite-field select,.suite-field textarea{width:100%;min-width:0;background:#101b2a;color:#f4f8ff;border:1px solid #ffffff25;border-radius:11px;padding:11px;font:14px 'Hind Siliguri',sans-serif}.suite-field textarea{min-height:76px;resize:vertical}.suite-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.suite-note{font-size:12px;color:#aebed1;line-height:1.65;margin:10px 0}.suite-table-wrap{overflow:auto;border:1px solid #ffffff12;border-radius:14px;margin-top:14px}.suite-table{width:100%;min-width:640px;border-collapse:collapse}.suite-table th,.suite-table td{padding:11px 12px;text-align:left;border-bottom:1px solid #ffffff12;font-size:13px;white-space:nowrap}.suite-table th{color:#bcd5ef;background:#ffffff08}.suite-table td{color:#e9f1fa}.suite-empty{padding:18px;text-align:center;color:#9eb0c4}
+.suite-list{display:grid;gap:9px}.suite-list-item{background:#ffffff08;border:1px solid #ffffff12;border-radius:13px;padding:12px 14px}.suite-list-item strong{display:block}.suite-list-item small{color:#adbed1;line-height:1.6}.suite-status{display:inline-block;border-radius:30px;padding:3px 8px;background:#087fff22;color:#82caff;font-size:11px}
+.suite-invoice-preview{background:#f8fafc;color:#172033;border-radius:15px;padding:22px;margin-top:15px;max-width:760px}.suite-invoice-preview h3,.suite-invoice-preview p{color:#172033}.suite-invoice-preview table{min-width:0}.suite-invoice-preview th,.suite-invoice-preview td{color:#172033;border-color:#dce3ec}.suite-invoice-preview th{background:#eef2f7}
+@media(max-width:850px){.suite-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.suite-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.business-suite-hero{padding:19px}.business-suite-hero h2{font-size:23px}.suite-metrics{gap:8px}.suite-metric{padding:11px}.suite-metric strong{font-size:17px}.suite-form-grid{grid-template-columns:1fr}.suite-panel{padding:14px}.suite-panel-head{display:block}}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
@@ -1095,6 +1112,7 @@ body.sbm-entry-locked .app{visibility:hidden;opacity:0}
   <button data-page="orders" title="অর্ডার লিস্ট"><span class="ico">▣</span><span class="nav-label">অর্ডার লিস্ট</span></button>
   <button data-page="customers" title="কাস্টমার হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার হিসাব</span></button>
   <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
+  <button data-page="businesssuite" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
   <button data-page="aiassistant" title="AI Assistant"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
   <button data-page="reports" title="রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
   <button data-page="backup" title="ডাউনলোড & ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ডাউনলোড & ব্যাকআপ</span></button>
@@ -1423,6 +1441,151 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
  </div>
 </section>
 
+
+<section class="page" id="businesssuite">
+ <div class="business-suite-hero">
+  <span class="suite-eyebrow">PROFESSIONAL BUSINESS SUITE</span>
+  <h2>ব্যবসার পূর্ণাঙ্গ ব্যবস্থাপনা কেন্দ্র</h2>
+  <p>কাস্টমার সম্পর্ক, ক্যাশবুক, বিজ্ঞাপন, ইনভয়েস, টিমের কাজ এবং ব্যবসার পরামর্শ—এক জায়গায় পরিচালনা করুন।</p>
+ </div>
+ <div class="suite-tabs" role="tablist" aria-label="Business Suite modules">
+  <button class="suite-tab-btn active" type="button" data-suite-tab="crm" onclick="switchSuiteTab('crm')">👥 Customer CRM</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="cashbook" onclick="switchSuiteTab('cashbook')">৳ Cashbook</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="marketing" onclick="switchSuiteTab('marketing')">📣 Marketing</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="invoice" onclick="switchSuiteTab('invoice')">🧾 Invoice</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="team" onclick="switchSuiteTab('team')">🧑‍💼 Team & Log</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="advisor" onclick="switchSuiteTab('advisor')">✦ Business Advisor</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="workspace" onclick="switchSuiteTab('workspace')">⚙ Workspace & Backup</button>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-crm">
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>👥 Customer Relationship Manager</h3><p>অর্ডার ইতিহাস থেকে কাস্টমারের মোট কেনাকাটা, পুনরায় অর্ডার, বকেয়া ও শেষ অর্ডার দেখুন।</p></div><span class="suite-status">Live order data</span></div>
+   <div class="suite-metrics">
+    <div class="suite-metric"><small>মোট কাস্টমার</small><strong id="suiteCrmCount">০</strong></div>
+    <div class="suite-metric"><small>Repeat Customer</small><strong id="suiteRepeatCount">০</strong></div>
+    <div class="suite-metric"><small>Delivered Sales</small><strong id="suiteCrmSales">৳০</strong></div>
+    <div class="suite-metric"><small>মোট বকেয়া</small><strong id="suiteCrmDue">৳০</strong></div>
+   </div>
+   <div class="suite-field"><label for="suiteCrmSearch">কাস্টমার খুঁজুন</label><input id="suiteCrmSearch" type="search" placeholder="নাম বা মোবাইল নম্বর..." oninput="renderSuiteCRM()"></div>
+   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>কাস্টমার</th><th>মোবাইল</th><th>অর্ডার</th><th>Delivered Sales</th><th>বকেয়া</th><th>শেষ অর্ডার</th><th>ধরন</th></tr></thead><tbody id="suiteCrmRows"><tr><td colspan="7" class="suite-empty">লোড হচ্ছে...</td></tr></tbody></table></div>
+   <p class="suite-note">Repeat Customer = একই মোবাইল/নামে একাধিক অর্ডার। বিক্রির হিসাবে শুধু Delivery Done অর্ডার গণনা করা হয়।</p>
+  </div>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-cashbook" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>৳ Cashbook & Expense Management</h3><p>অর্ডারের হিসাব থেকে আলাদা অন্যান্য আয় ও ব্যবসার খরচ লিখে রাখুন।</p></div><span class="suite-status">Manual cash entries</span></div>
+   <div class="suite-metrics">
+    <div class="suite-metric"><small>অন্যান্য আয়</small><strong id="suiteCashIncome">৳০</strong></div>
+    <div class="suite-metric"><small>রেকর্ড করা খরচ</small><strong id="suiteCashExpense">৳০</strong></div>
+    <div class="suite-metric"><small>নিট ক্যাশ প্রবাহ</small><strong id="suiteCashNet">৳০</strong></div>
+    <div class="suite-metric"><small>এন্ট্রি সংখ্যা</small><strong id="suiteCashCount">০</strong></div>
+   </div>
+   <form onsubmit="addSuiteCashEntry(event)">
+    <div class="suite-form-grid">
+     <div class="suite-field"><label for="suiteCashType">এন্ট্রির ধরন</label><select id="suiteCashType"><option value="expense">খরচ</option><option value="income">অন্যান্য আয়</option></select></div>
+     <div class="suite-field"><label for="suiteCashCategory">ক্যাটাগরি</label><select id="suiteCashCategory"><option>Facebook Ads</option><option>Packaging</option><option>Courier / Transport</option><option>Internet / Phone</option><option>Office / Utility</option><option>অন্যান্য</option></select></div>
+     <div class="suite-field"><label for="suiteCashAmount">টাকার পরিমাণ (৳)</label><input id="suiteCashAmount" type="number" min="1" step="0.01" required placeholder="যেমন 500"></div>
+     <div class="suite-field"><label for="suiteCashDate">তারিখ</label><input id="suiteCashDate" type="date" required></div>
+     <div class="suite-field"><label for="suiteCashMethod">পেমেন্ট মাধ্যম</label><select id="suiteCashMethod"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select></div>
+     <div class="suite-field"><label for="suiteCashNote">বিবরণ</label><input id="suiteCashNote" maxlength="180" placeholder="খরচের কারণ / নোট"></div>
+    </div>
+    <div class="suite-actions"><button class="btn" type="submit">＋ এন্ট্রি সংরক্ষণ</button></div>
+   </form>
+   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>তারিখ</th><th>ধরন</th><th>ক্যাটাগরি</th><th>পরিমাণ</th><th>মাধ্যম</th><th>বিবরণ</th><th>অ্যাকশন</th></tr></thead><tbody id="suiteCashRows"></tbody></table></div>
+   <p class="suite-note">গুরুত্বপূর্ণ: অর্ডারের বিক্রি বা কাস্টমারের জমা টাকা এখানে আবার আয় হিসেবে যোগ করবেন না। এতে একই টাকা দুবার গণনা হতে পারে। এই Cashbook বর্তমানে আলাদা অন্যান্য আয়/খরচের হিসাব রাখে।</p>
+  </div>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-marketing" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>📣 Marketing Campaign Tracker</h3><p>Facebook বিজ্ঞাপন বা অন্য প্রচারণার খরচ, বিক্রি ও আনুমানিক ROI তুলনা করুন।</p></div><span class="suite-status">Campaign records</span></div>
+   <div class="suite-metrics">
+    <div class="suite-metric"><small>মোট বিজ্ঞাপন খরচ</small><strong id="suiteAdSpend">৳০</strong></div>
+    <div class="suite-metric"><small>Campaign Sales</small><strong id="suiteAdSales">৳০</strong></div>
+    <div class="suite-metric"><small>গড় ROI</small><strong id="suiteAdRoi">০%</strong></div>
+    <div class="suite-metric"><small>Campaign সংখ্যা</small><strong id="suiteAdCount">০</strong></div>
+   </div>
+   <form onsubmit="addSuiteCampaign(event)">
+    <div class="suite-form-grid">
+     <div class="suite-field"><label for="suiteCampaignName">Campaign নাম</label><input id="suiteCampaignName" maxlength="100" required placeholder="যেমন Winter Jacket Ad"></div>
+     <div class="suite-field"><label for="suiteCampaignSpend">বিজ্ঞাপন খরচ (৳)</label><input id="suiteCampaignSpend" type="number" min="0" step="0.01" required></div>
+     <div class="suite-field"><label for="suiteCampaignSales">এই Campaign-এর বিক্রি (৳)</label><input id="suiteCampaignSales" type="number" min="0" step="0.01" required></div>
+     <div class="suite-field"><label for="suiteCampaignOrders">অর্ডার সংখ্যা</label><input id="suiteCampaignOrders" type="number" min="0" step="1" value="0" required></div>
+     <div class="suite-field"><label for="suiteCampaignDate">তারিখ</label><input id="suiteCampaignDate" type="date" required></div>
+     <div class="suite-field"><label for="suiteCampaignNote">নোট</label><input id="suiteCampaignNote" maxlength="180" placeholder="Audience / product / result"></div>
+    </div>
+    <div class="suite-actions"><button class="btn" type="submit">＋ Campaign সংরক্ষণ</button></div>
+   </form>
+   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>Campaign</th><th>তারিখ</th><th>খরচ</th><th>বিক্রি</th><th>অর্ডার</th><th>ROI</th><th>অ্যাকশন</th></tr></thead><tbody id="suiteCampaignRows"></tbody></table></div>
+   <p class="suite-note">Campaign Sales ও Order সংখ্যা হাতে লিখতে হবে; অর্ডারের সঙ্গে স্বয়ংক্রিয় বিজ্ঞাপন attribution এখনো চালু নয়। ROI = (বিক্রি − বিজ্ঞাপন খরচ) ÷ বিজ্ঞাপন খরচ × ১০০।</p>
+  </div>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-invoice" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>🧾 Smart Invoice Generator</h3><p>আগের অর্ডার থেকে পেশাদার ইনভয়েস তৈরি ও প্রিন্ট/PDF হিসেবে সংরক্ষণ করুন।</p></div><span class="suite-status">Order-linked</span></div>
+   <div class="suite-form-grid">
+    <div class="suite-field"><label for="suiteInvoiceOrder">অর্ডার নির্বাচন</label><select id="suiteInvoiceOrder" onchange="renderSuiteInvoice()"><option value="">অর্ডার নির্বাচন করুন</option></select></div>
+   </div>
+   <div class="suite-actions"><button class="btn" type="button" onclick="printSuiteInvoice()">🖨️ ইনভয়েস প্রিন্ট / PDF</button></div>
+   <div id="suiteInvoicePreview" class="suite-invoice-preview"><p>ইনভয়েস দেখতে একটি অর্ডার নির্বাচন করুন।</p></div>
+  </div>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-team" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>🧑‍💼 Team Directory & Activity Log</h3><p>কর্মীদের যোগাযোগের তালিকা এবং এই Business Suite-এ করা কাজের ইতিহাস রাখুন।</p></div><span class="suite-status">Local team register</span></div>
+   <form onsubmit="addSuiteTeamMember(event)">
+    <div class="suite-form-grid">
+     <div class="suite-field"><label for="suiteStaffName">কর্মীর নাম</label><input id="suiteStaffName" maxlength="100" required></div>
+     <div class="suite-field"><label for="suiteStaffRole">কাজের দায়িত্ব</label><select id="suiteStaffRole"><option>Manager</option><option>Order Manager</option><option>Customer Support</option><option>Delivery Coordinator</option><option>Other</option></select></div>
+     <div class="suite-field"><label for="suiteStaffPhone">মোবাইল</label><input id="suiteStaffPhone" maxlength="30" inputmode="tel"></div>
+    </div>
+    <div class="suite-actions"><button class="btn" type="submit">＋ কর্মী যোগ করুন</button></div>
+   </form>
+   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>নাম</th><th>দায়িত্ব</th><th>মোবাইল</th><th>যোগদানের তারিখ</th><th>অ্যাকশন</th></tr></thead><tbody id="suiteTeamRows"></tbody></table></div>
+   <h3 style="margin:22px 0 8px">সাম্প্রতিক Activity Log</h3><div id="suiteActivityRows" class="suite-list"></div>
+   <p class="suite-note">এই তালিকা কর্মীদের তথ্য ও Business Suite-এর স্থানীয় Activity Log রাখে। এটি Firebase Login, Staff invitation বা বাস্তব role-based permission পরিবর্তন করে না।</p>
+  </div>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-advisor" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>✦ Smart Business Advisor</h3><p>আপনার অর্ডার ও হিসাবের বর্তমান তথ্য থেকে স্বয়ংক্রিয় ব্যবসায়িক পরামর্শ।</p></div><span class="suite-status">Rule-based analysis</span></div>
+   <div class="suite-metrics">
+    <div class="suite-metric"><small>Pending Orders</small><strong id="suiteAdvisorPending">০</strong></div>
+    <div class="suite-metric"><small>Return Rate</small><strong id="suiteAdvisorReturn">০%</strong></div>
+    <div class="suite-metric"><small>মোট বকেয়া</small><strong id="suiteAdvisorDue">৳০</strong></div>
+    <div class="suite-metric"><small>Delivered Profit</small><strong id="suiteAdvisorProfit">৳০</strong></div>
+   </div>
+   <div id="suiteAdvisorList" class="suite-list"></div>
+   <p class="suite-note">এটি অ্যাপের সংরক্ষিত তথ্যভিত্তিক নিয়ম-নির্ভর পরামর্শ; বাহ্যিক AI সার্ভিসে আপনার কাস্টমারের তথ্য পাঠানো হয় না।</p>
+  </div>
+ </div>
+
+ <div class="suite-tab-panel" id="suitePanel-workspace" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>⚙ Business Profile & Workspace</h3><p>ইনভয়েসে দেখানোর জন্য ব্যবসার নাম, যোগাযোগ ও ঠিকানা সংরক্ষণ করুন।</p></div><span class="suite-status">This browser</span></div>
+   <form onsubmit="saveSuiteWorkspace(event)">
+    <div class="suite-form-grid">
+     <div class="suite-field"><label for="suiteBusinessName">ব্যবসার নাম</label><input id="suiteBusinessName" maxlength="120" placeholder="Rubaiya Garments"></div>
+     <div class="suite-field"><label for="suiteBusinessPhone">ব্যবসার মোবাইল</label><input id="suiteBusinessPhone" maxlength="30" inputmode="tel"></div>
+     <div class="suite-field"><label for="suiteBusinessAddress">ব্যবসার ঠিকানা</label><input id="suiteBusinessAddress" maxlength="240"></div>
+    </div>
+    <div class="suite-actions"><button class="btn" type="submit">প্রোফাইল সংরক্ষণ</button></div>
+   </form>
+   <div class="suite-note">Multi-Business / Multi-Branch-এর নিরাপদ ডেটা বিভাজনের জন্য Firebase tenant architecture, নতুন security rules এবং পুরোনো ডেটার যাচাইকৃত migration প্রয়োজন। তাই এখানে এখনো আলাদা ব্যবসা/শাখা চালু করা হয়নি—ভুল করে একই অর্ডার একাধিক শাখায় দেখানো হবে না।</div>
+  </div>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>🔐 Business Suite Backup & Restore</h3><p>এই নতুন মডিউলগুলোর তথ্য আলাদা JSON ব্যাকআপ হিসেবে রাখুন।</p></div></div>
+   <div class="suite-actions"><button class="btn" type="button" onclick="exportSuiteBackup()">⇩ Business Suite Backup</button><label class="btn secondary" for="suiteRestoreFile" style="display:inline-flex;align-items:center;cursor:pointer">Backup Restore নির্বাচন</label><input id="suiteRestoreFile" type="file" accept="application/json,.json" hidden onchange="restoreSuiteBackup(event)"></div>
+   <p class="suite-note">এই ব্যাকআপে CRM অর্ডার-ভিত্তিক সারাংশ পুনরায় তৈরি হবে না; এটি Cashbook, Campaign, Team, Activity ও Business Profile-এর তথ্য সংরক্ষণ করে। অর্ডারের পূর্ণ ব্যাকআপের জন্য আগের Download & Backup পেজ ব্যবহার করুন।</p>
+  </div>
+ </div>
+</section>
+
 <section class="page" id="smarttools">
  <div class="smart-hero"><div><small>SMART BUSINESS INTELLIGENCE</small><h2>স্মার্ট ব্যবসা কেন্দ্র</h2><p>টার্গেট, কাস্টমার, বাকি, অর্ডার ও লাভ—সব এক জায়গায়।</p></div><div class="smart-hero-icon">✦</div></div>
  <div class="smart-grid">
@@ -1747,7 +1910,7 @@ function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches)
 (function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
-function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="smarttools")refreshCustomerNoteOptions()}catch(e){console.error("Page refresh error:",e)}}
+function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions()}catch(e){console.error("Page refresh error:",e)}}
 function cancelOrderForm(){resetForm();showPage(previousPageId||"dashboard")}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
@@ -2036,6 +2199,92 @@ const done=orders.filter(o=>o.status==="Delivery Done"),profit=orders.reduce((a,
 const events=orders.slice(0,8);$("smartTimeline").innerHTML=events.map(o=>{const h=Array.isArray(o.statusHistory)?o.statusHistory:[];const last=h.length?h[h.length-1]:null;return '<div class="smart-item"><strong>'+esc(o.name)+' · '+esc(o.productName||o.category||"পণ্য")+'</strong><small>বুকিং: '+new Date(o.date).toLocaleDateString("bn-BD")+' → বর্তমান: '+esc(o.status)+'</small>'+(last?'<br><small>সর্বশেষ আপডেট: '+new Date(last.date).toLocaleString("bn-BD")+'</small>':'<br><small>আগের অর্ডারের জন্য বিস্তারিত স্ট্যাটাস ইতিহাস সংরক্ষিত নেই।</small>')+'</div>'}).join("")||'<div class="empty">এখনো কোনো অর্ডার নেই</div>';
 const customers=customerMap();refreshCustomerNoteOptions();const notes=getSmartNotes();$("customerNotesList").innerHTML=Object.keys(notes).map(k=>{const c=customers.find(x=>x.key===k);return '<div class="smart-item"><strong>'+esc(c?.name||k)+'</strong>'+esc(notes[k].text)+'<br><small>আপডেট: '+new Date(notes[k].updatedAt).toLocaleString("bn-BD")+'</small></div>'}).join("")||'<div class="empty">এখনো কোনো কাস্টমার নোট নেই</div>';
 const todayDue=dueOrders.length,pend=orders.filter(o=>o.status==="Pending").length,ret=returns;$("smartNotifications").innerHTML=[todayDue?'<div class="smart-item"><strong>💳 '+todayDue+'টি অর্ডারে বাকি টাকা আছে</strong><small>মোট বাকি '+money(dueOrders.reduce((a,o)=>a+due(o),0))+'</small></div>':'<div class="smart-item">✅ কোনো বকেয়া নেই</div>',pend?'<div class="smart-item"><strong>📦 '+pend+'টি অর্ডার পেন্ডিং</strong><small>ডেলিভারি স্ট্যাটাস আপডেট করুন</small></div>':'',ret?'<div class="smart-item"><strong>↩️ '+ret+'টি রিটার্ন অর্ডার</strong><small>রিটার্ন খরচ পর্যালোচনা করুন</small></div>':''].filter(Boolean).join("")}
+
+/* Business Suite — additive modules; existing order/customer records are read-only here. */
+const SUITE_CASH_KEY="sbm_suite_cashbook_v1";
+const SUITE_CAMPAIGN_KEY="sbm_suite_campaigns_v1";
+const SUITE_TEAM_KEY="sbm_suite_team_v1";
+const SUITE_ACTIVITY_KEY="sbm_suite_activity_v1";
+const SUITE_PROFILE_KEY="sbm_suite_profile_v1";
+function suiteRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v===null?fallback:v}catch(e){return fallback}}
+function suiteWrite(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function suiteId(){return "suite_"+Date.now()+"_"+Math.random().toString(36).slice(2,9)}
+function suiteToday(){return new Date().toISOString().slice(0,10)}
+function suiteDate(value){const d=new Date(value||"");return Number.isFinite(d.getTime())?d.toLocaleDateString("bn-BD"):"—"}
+function suiteLog(action,detail){const rows=suiteRead(SUITE_ACTIVITY_KEY,[]);rows.unshift({id:suiteId(),action:String(action),detail:String(detail||""),date:new Date().toISOString(),actor:currentUser&&currentUser.email?currentUser.email:"এই ডিভাইস"});suiteWrite(SUITE_ACTIVITY_KEY,rows.slice(0,150))}
+function switchSuiteTab(tab){document.querySelectorAll("[data-suite-tab]").forEach(b=>b.classList.toggle("active",b.dataset.suiteTab===tab));document.querySelectorAll(".suite-tab-panel").forEach(p=>p.hidden=p.id!=="suitePanel-"+tab);renderBusinessSuite()}
+function renderBusinessSuite(){renderSuiteCRM();renderSuiteCashbook();renderSuiteCampaigns();renderSuiteTeam();renderSuiteAdvisor();renderSuiteInvoice();renderSuiteWorkspace()}
+function renderSuiteCRM(){
+ const map=new Map();
+ orders.forEach(o=>{const phone=String(o.phone||"").trim(),name=String(o.name||"অজানা");const key=phone||name.toLocaleLowerCase();if(!map.has(key))map.set(key,{key,name,phone,address:o.address||"",orders:[],sales:0,paid:0,due:0});const c=map.get(key);c.orders.push(o);c.sales+=o.status==="Delivery Done"?Number(o.price||0):0;c.paid+=Number(o.paid||0);c.due+=due(o);if(!c.address&&o.address)c.address=o.address});
+ const all=[...map.values()].map(c=>({...c,last:c.orders.reduce((a,o)=>!a||new Date(o.date)>new Date(a.date)?o:a,null)})).sort((a,b)=>b.orders.length-a.orders.length);
+ const repeat=all.filter(c=>c.orders.length>1).length;
+ $("suiteCrmCount").textContent=all.length.toLocaleString("bn-BD")+" জন";$("suiteRepeatCount").textContent=repeat.toLocaleString("bn-BD")+" জন";
+ $("suiteCrmSales").textContent=money(all.reduce((n,c)=>n+c.sales,0));$("suiteCrmDue").textContent=money(all.reduce((n,c)=>n+c.due,0));
+ const q=String($("suiteCrmSearch")?.value||"").trim().toLowerCase();
+ const rows=all.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(q));
+ $("suiteCrmRows").innerHTML=rows.map(c=>"<tr><td>"+esc(c.name)+"</td><td>"+esc(c.phone||"—")+"</td><td>"+c.orders.length+"</td><td>"+money(c.sales)+"</td><td>"+money(c.due)+"</td><td>"+suiteDate(c.last&&c.last.date)+"</td><td>"+(c.orders.length>1?"Repeat":"New")+"</td></tr>").join("")||'<tr><td colspan="7" class="suite-empty">কোনো কাস্টমার পাওয়া যায়নি।</td></tr>';
+}
+function renderSuiteCashbook(){
+ const rows=suiteRead(SUITE_CASH_KEY,[]).filter(x=>!x.voided),income=rows.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),expense=rows.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0);
+ $("suiteCashIncome").textContent=money(income);$("suiteCashExpense").textContent=money(expense);$("suiteCashNet").textContent=money(income-expense);$("suiteCashCount").textContent=rows.length.toLocaleString("bn-BD");
+ $("suiteCashRows").innerHTML=rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>"<tr><td>"+suiteDate(x.date)+"</td><td>"+(x.type==="income"?"অন্যান্য আয়":"খরচ")+"</td><td>"+esc(x.category)+"</td><td>"+money(x.amount)+"</td><td>"+esc(x.method)+"</td><td>"+esc(x.note||"—")+"</td><td><button class=\"btn secondary\" type=\"button\" onclick=\"voidSuiteCashEntry('"+x.id+"')\">Void</button></td></tr>").join("")||'<tr><td colspan="7" class="suite-empty">এখনো কোনো এন্ট্রি নেই।</td></tr>';
+}
+function addSuiteCashEntry(event){
+ event.preventDefault();const amount=Number($("suiteCashAmount").value);if(!Number.isFinite(amount)||amount<=0){alert("সঠিক টাকার পরিমাণ লিখুন।");return}
+ const rows=suiteRead(SUITE_CASH_KEY,[]);const entry={id:suiteId(),type:$("suiteCashType").value,category:$("suiteCashCategory").value,amount:Math.round(amount*100)/100,date:$("suiteCashDate").value||suiteToday(),method:$("suiteCashMethod").value,note:$("suiteCashNote").value.trim(),createdAt:new Date().toISOString(),voided:false};
+ rows.push(entry);suiteWrite(SUITE_CASH_KEY,rows);suiteLog(entry.type==="expense"?"খরচ যোগ":"অন্যান্য আয় যোগ",entry.category+" · "+money(entry.amount));event.target.reset();$("suiteCashDate").value=suiteToday();renderBusinessSuite();
+}
+function voidSuiteCashEntry(id){if(!confirm("এই এন্ট্রিটি Void করবেন? এটি মুছে না গিয়ে হিসাব থেকে বাদ যাবে।"))return;const rows=suiteRead(SUITE_CASH_KEY,[]);const row=rows.find(x=>x.id===id);if(row){row.voided=true;row.voidedAt=new Date().toISOString();suiteWrite(SUITE_CASH_KEY,rows);suiteLog("Cashbook entry void",row.category+" · "+money(row.amount));renderBusinessSuite()}}
+function renderSuiteCampaigns(){
+ const rows=suiteRead(SUITE_CAMPAIGN_KEY,[]),spend=rows.reduce((n,x)=>n+Number(x.spend||0),0),sales=rows.reduce((n,x)=>n+Number(x.sales||0),0),roi=spend?((sales-spend)/spend)*100:0;
+ $("suiteAdSpend").textContent=money(spend);$("suiteAdSales").textContent=money(sales);$("suiteAdRoi").textContent=roi.toFixed(1)+"%";$("suiteAdCount").textContent=rows.length.toLocaleString("bn-BD");
+ $("suiteCampaignRows").innerHTML=rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>{const r=Number(x.spend)>0?((Number(x.sales)-Number(x.spend))/Number(x.spend))*100:null;return "<tr><td>"+esc(x.name)+"</td><td>"+suiteDate(x.date)+"</td><td>"+money(x.spend)+"</td><td>"+money(x.sales)+"</td><td>"+Number(x.orders||0)+"</td><td>"+(r===null?"—":r.toFixed(1)+"%")+"</td><td><button class=\"btn secondary\" type=\"button\" onclick=\"deleteSuiteCampaign('"+x.id+"')\">Delete</button></td></tr>"}).join("")||'<tr><td colspan="7" class="suite-empty">এখনো কোনো Campaign নেই।</td></tr>';
+}
+function addSuiteCampaign(event){
+ event.preventDefault();const spend=Number($("suiteCampaignSpend").value),sales=Number($("suiteCampaignSales").value),count=Number($("suiteCampaignOrders").value);if(![spend,sales,count].every(Number.isFinite)||spend<0||sales<0||count<0){alert("Campaign-এর হিসাব সঠিকভাবে লিখুন।");return}
+ const row={id:suiteId(),name:$("suiteCampaignName").value.trim(),spend,sales,orders:Math.floor(count),date:$("suiteCampaignDate").value||suiteToday(),note:$("suiteCampaignNote").value.trim(),createdAt:new Date().toISOString()};
+ const rows=suiteRead(SUITE_CAMPAIGN_KEY,[]);rows.push(row);suiteWrite(SUITE_CAMPAIGN_KEY,rows);suiteLog("Campaign যোগ",row.name);event.target.reset();$("suiteCampaignDate").value=suiteToday();renderBusinessSuite();
+}
+function deleteSuiteCampaign(id){if(!confirm("এই Campaign রেকর্ড মুছে ফেলবেন?"))return;const rows=suiteRead(SUITE_CAMPAIGN_KEY,[]).filter(x=>x.id!==id);suiteWrite(SUITE_CAMPAIGN_KEY,rows);suiteLog("Campaign মুছে ফেলা",id);renderBusinessSuite()}
+function renderSuiteInvoice(){
+ const select=$("suiteInvoiceOrder");if(!select)return;const previous=select.value;
+ select.innerHTML='<option value="">অর্ডার নির্বাচন করুন</option>'+orders.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(o=>'<option value="'+esc(String(o.id))+'">'+esc(o.name)+" · "+esc(o.phone||"")+" · "+suiteDate(o.date)+" · "+money(total(o))+"</option>").join("");
+ if(previous&&orders.some(o=>String(o.id)===previous))select.value=previous;
+ const o=orders.find(x=>String(x.id)===select.value),preview=$("suiteInvoicePreview");
+ if(!o){preview.innerHTML="<p>ইনভয়েস দেখতে একটি অর্ডার নির্বাচন করুন।</p>";return}
+ const profile=suiteRead(SUITE_PROFILE_KEY,{name:"Smart Business Manager"}),invoice="INV-"+String(o.id).slice(-8);
+ preview.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0 0 5px">'+esc(profile.name||"Smart Business Manager")+'</h2><p style="margin:0">'+esc(profile.phone||"")+' '+esc(profile.address||"")+'</p></div><div style="text-align:right"><h3>INVOICE</h3><p>'+esc(invoice)+'<br>'+esc(suiteDate(o.date))+'</p></div></div><hr style="border:0;border-top:1px solid #d8e0ea;margin:16px 0"><p><b>Customer:</b> '+esc(o.name)+'<br><b>Phone:</b> '+esc(o.phone||"—")+'<br><b>Address:</b> '+esc(o.address||"—")+'</p><table style="width:100%;border-collapse:collapse"><thead><tr><th>বিবরণ</th><th>পরিমাণ</th></tr></thead><tbody><tr><td>'+esc(o.productName||o.category||"পণ্য")+'</td><td>'+money(o.price)+'</td></tr><tr><td>Delivery Charge</td><td>'+money(o.shipping)+'</td></tr><tr><th>Total</th><th>'+money(total(o))+'</th></tr><tr><td>Paid</td><td>'+money(o.paid)+'</td></tr><tr><th>Due</th><th>'+money(due(o))+'</th></tr></tbody></table><p style="margin-top:20px">Order Status: <b>'+esc(o.status)+'</b></p><p style="text-align:center;margin-top:28px">ধন্যবাদ — আপনার কেনাকাটার জন্য।</p>';
+}
+function printSuiteInvoice(){
+ renderSuiteInvoice();const o=orders.find(x=>String(x.id)===$("suiteInvoiceOrder").value);if(!o){alert("প্রথমে একটি অর্ডার নির্বাচন করুন।");return}
+ const preview=$("suiteInvoicePreview").innerHTML,w=window.open("","_blank","width=850,height=700");if(!w){alert("পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
+ w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>Invoice</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172033}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #d8e0ea;padding:10px;text-align:left}p{line-height:1.6}@media print{button{display:none}}</style></head><body>'+preview+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),300);suiteLog("Invoice print",String(o.id));
+}
+function renderSuiteTeam(){
+ const team=suiteRead(SUITE_TEAM_KEY,[]),activity=suiteRead(SUITE_ACTIVITY_KEY,[]);
+ $("suiteTeamRows").innerHTML=team.map(x=>"<tr><td>"+esc(x.name)+"</td><td>"+esc(x.role)+"</td><td>"+esc(x.phone||"—")+"</td><td>"+suiteDate(x.joinedAt)+"</td><td><button class=\"btn secondary\" type=\"button\" onclick=\"deleteSuiteTeamMember('"+x.id+"')\">Remove</button></td></tr>").join("")||'<tr><td colspan="5" class="suite-empty">এখনো কোনো কর্মী যোগ করা হয়নি।</td></tr>';
+ $("suiteActivityRows").innerHTML=activity.slice(0,12).map(x=>'<div class="suite-list-item"><strong>'+esc(x.action)+'</strong><small>'+esc(x.detail)+' · '+esc(suiteDate(x.date))+' · '+esc(x.actor)+'</small></div>').join("")||'<div class="suite-empty">এখনো কোনো Activity Log নেই।</div>';
+}
+function addSuiteTeamMember(event){event.preventDefault();const row={id:suiteId(),name:$("suiteStaffName").value.trim(),role:$("suiteStaffRole").value,phone:$("suiteStaffPhone").value.trim(),joinedAt:suiteToday()};if(!row.name)return;const rows=suiteRead(SUITE_TEAM_KEY,[]);rows.push(row);suiteWrite(SUITE_TEAM_KEY,rows);suiteLog("কর্মী যোগ",row.name+" · "+row.role);event.target.reset();renderBusinessSuite()}
+function deleteSuiteTeamMember(id){if(!confirm("কর্মীর তালিকা থেকে বাদ দেবেন?"))return;const rows=suiteRead(SUITE_TEAM_KEY,[]).filter(x=>x.id!==id);suiteWrite(SUITE_TEAM_KEY,rows);suiteLog("কর্মী তালিকা থেকে বাদ",id);renderBusinessSuite()}
+function renderSuiteAdvisor(){
+ const delivered=orders.filter(o=>o.status==="Delivery Done"),pending=orders.filter(o=>o.status==="Pending"),returned=orders.filter(o=>o.status==="Returned"),dueTotal=orders.reduce((n,o)=>n+due(o),0),profit=orders.reduce((n,o)=>n+orderProfit(o),0),returnRate=orders.length?returned.length/orders.length*100:0;
+ $("suiteAdvisorPending").textContent=pending.length.toLocaleString("bn-BD");$("suiteAdvisorReturn").textContent=returnRate.toFixed(1)+"%";$("suiteAdvisorDue").textContent=money(dueTotal);$("suiteAdvisorProfit").textContent=money(profit);
+ const tips=[];if(!orders.length)tips.push(["প্রথম অর্ডার যোগ করুন","অর্ডার যুক্ত হলে বিক্রি, লাভ, বকেয়া ও কাস্টমার বিশ্লেষণ এখানে দেখা যাবে।"]);else{
+ if(pending.length)tips.push(["Pending অর্ডার ফলো-আপ করুন",pending.length+"টি অর্ডারের ডেলিভারি স্ট্যাটাস আপডেট করা বাকি।"]);
+ if(dueTotal>0)tips.push(["বকেয়া আদায়ের পরিকল্পনা করুন","মোট "+money(dueTotal)+" বকেয়া আছে। কাস্টমার হিসাব থেকে যোগাযোগ করুন।"]);
+ if(returnRate>=15)tips.push(["রিটার্নের কারণ পর্যালোচনা করুন","রিটার্ন হার "+returnRate.toFixed(1)+"%; সাইজ, পণ্যের বর্ণনা ও ডেলিভারি সমস্যা যাচাই করুন।"]);
+ const categories={};delivered.forEach(o=>{const k=o.category||"অন্যান্য";categories[k]=(categories[k]||0)+1});const top=Object.entries(categories).sort((a,b)=>b[1]-a[1])[0];if(top)tips.push(["সেরা বিক্রির ক্যাটাগরি",top[0]+" থেকে "+top[1]+"টি ডেলিভারি সম্পন্ন হয়েছে।"]);
+ if(!tips.length)tips.push(["ভালো অগ্রগতি","বর্তমান অর্ডারগুলোর অবস্থা নিয়মিত আপডেট রাখুন এবং পুনরায় কেনাকাটার জন্য পুরোনো কাস্টমারদের সঙ্গে যোগাযোগ করুন।"]);
+ }
+ $("suiteAdvisorList").innerHTML=tips.map(x=>'<div class="suite-list-item"><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></div>').join("");
+}
+function renderSuiteWorkspace(){const p=suiteRead(SUITE_PROFILE_KEY,{name:"Rubaiya Garments",phone:"",address:""});if($("suiteBusinessName")&&!$("suiteBusinessName").dataset.loaded){$("suiteBusinessName").value=p.name||"";$("suiteBusinessPhone").value=p.phone||"";$("suiteBusinessAddress").value=p.address||"";$("suiteBusinessName").dataset.loaded="1"}}
+function saveSuiteWorkspace(event){event.preventDefault();const p={name:$("suiteBusinessName").value.trim(),phone:$("suiteBusinessPhone").value.trim(),address:$("suiteBusinessAddress").value.trim(),updatedAt:new Date().toISOString()};suiteWrite(SUITE_PROFILE_KEY,p);$("suiteBusinessName").dataset.loaded="";suiteLog("Business Profile update",p.name);renderBusinessSuite();alert("ব্যবসার প্রোফাইল সংরক্ষণ হয়েছে।")}
+function exportSuiteBackup(){const data={product:"Smart Business Manager Business Suite",version:1,createdAt:new Date().toISOString(),cashbook:suiteRead(SUITE_CASH_KEY,[]),campaigns:suiteRead(SUITE_CAMPAIGN_KEY,[]),team:suiteRead(SUITE_TEAM_KEY,[]),activity:suiteRead(SUITE_ACTIVITY_KEY,[]),profile:suiteRead(SUITE_PROFILE_KEY,{})};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="smart-business-suite-backup-"+suiteToday()+".json";a.click();URL.revokeObjectURL(url);suiteLog("Business Suite backup export","JSON backup created")}
+async function restoreSuiteBackup(event){const file=event.target.files&&event.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.product!=="Smart Business Manager Business Suite"||data.version!==1)throw new Error("এই ফাইলটি Business Suite-এর সঠিক ব্যাকআপ নয়।");if(!confirm("Business Suite-এর বর্তমান Cashbook, Campaign ও Team তথ্য ব্যাকআপ দিয়ে প্রতিস্থাপন করবেন?"))return; suiteWrite(SUITE_CASH_KEY,Array.isArray(data.cashbook)?data.cashbook:[]);suiteWrite(SUITE_CAMPAIGN_KEY,Array.isArray(data.campaigns)?data.campaigns:[]);suiteWrite(SUITE_TEAM_KEY,Array.isArray(data.team)?data.team:[]);suiteWrite(SUITE_ACTIVITY_KEY,Array.isArray(data.activity)?data.activity:[]);suiteWrite(SUITE_PROFILE_KEY,data.profile&&typeof data.profile==="object"?data.profile:{});if($("suiteBusinessName"))$("suiteBusinessName").dataset.loaded="";suiteLog("Business Suite backup restore","JSON backup restored");renderBusinessSuite();alert("Business Suite ব্যাকআপ Restore হয়েছে।")}catch(e){alert("Restore করা যায়নি: "+e.message)}finally{event.target.value=""}}
+
 </script>
 
 <script type="module">
