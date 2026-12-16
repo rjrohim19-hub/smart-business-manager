@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152f">
+<title>Business Knowledge Center | Smart Business Manager</title>
+<style>
+:root{color-scheme:dark;--bg:#071225;--panel:#102342;--line:#28476f;--text:#f2f7ff;--muted:#a9bdd9;--blue:#168fff;--cyan:#21d4ef;--green:#16d6a6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#124d8c55,transparent 40%),linear-gradient(145deg,#071225,#101c30 60%,#0a1730);color:var(--text);font-family:Arial,'Noto Sans Bengali','Hind Siliguri',sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:1100px;margin:auto;padding:22px 16px 55px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#19bfff,#1357d9);box-shadow:0 0 25px #078cff55}
+h1{font-size:clamp(20px,4vw,29px);margin:0}.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.back{color:#dcecff;text-decoration:none;border:1px solid var(--line);border-radius:13px;padding:10px 13px;background:#ffffff0a;font-size:13px}
+.hero{padding:24px;border:1px solid #3171ad66;border-radius:24px;background:linear-gradient(125deg,#0e3764dd,#112542ee);box-shadow:0 15px 38px #0004;margin-bottom:18px}
+.hero h2{margin:0 0 8px;font-size:23px}.hero p{margin:0;color:#c2d5ee;line-height:1.7;font-size:14px}
+.searchbox{display:flex;gap:9px;margin-top:18px}.searchbox input{flex:1;min-width:0;border:1px solid #4b78a8;border-radius:14px;background:#07182e;color:white;padding:15px;font-size:15px;outline:none}.searchbox input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #21d4ef22}
+.btn{border:0;border-radius:13px;padding:12px 17px;color:white;font-weight:700;background:linear-gradient(120deg,#159bff,#1859d7);box-shadow:0 7px 18px #087cff35}.btn.alt{background:#ffffff12;border:1px solid #426080;box-shadow:none}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.pill{border:1px solid #52749a66;background:#061a35aa;color:#d9eaff;border-radius:30px;padding:7px 11px;font-size:12px}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:16px}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#102744ed,#0b1b33ed);border-radius:20px;padding:17px;box-shadow:0 12px 28px #0003}
+.panel h3{font-size:16px;margin:0 0 13px}.categories{display:flex;flex-direction:column;gap:7px}.cat{border:1px solid transparent;text-align:left;border-radius:11px;padding:10px 11px;color:#d8e8ff;background:#ffffff08}.cat.active,.cat:hover{background:#0b78d655;border-color:#329cff;color:white}
+.content{min-width:0}.answer{display:none;margin-bottom:14px;border-color:#1a9b8a;background:linear-gradient(145deg,#0d3b42,#102943)}.answer.show{display:block}.answer small{color:#80f2d3}.answer h3{margin:7px 0 10px;font-size:19px}.answer p{white-space:pre-wrap;line-height:1.8;color:#e3efff;margin:0}
+.question-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.q{display:block;width:100%;text-align:left;border:1px solid #294b72;background:#ffffff08;color:#eaf3ff;border-radius:13px;padding:12px;line-height:1.55}.q:hover{border-color:#219cff;background:#0c4a7b66}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.section-head span{font-size:12px;color:var(--muted)}
+.empty{padding:24px;text-align:center;color:var(--muted);line-height:1.7}
+.add{margin-top:18px}.add summary{cursor:pointer;color:#bcd8ff;font-weight:700}.add-grid{display:grid;gap:10px;margin-top:14px}.add input,.add textarea{width:100%;border:1px solid #34577d;background:#081a30;color:white;border-radius:11px;padding:12px}.add textarea{min-height:82px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.6}
+footer{text-align:center;color:#8097b8;font-size:12px;margin-top:20px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.question-list{grid-template-columns:1fr}.hero{padding:18px}.searchbox{flex-direction:column}.searchbox .btn{width:100%}header{align-items:flex-start}.back{white-space:nowrap}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><div class="logo">🧠</div><div><h1>Business Knowledge Center</h1><div class="sub">Smart Business Manager · বাংলা ব্যবসায়িক জ্ঞানভান্ডার</div></div></div><a class="back" href="./index.html">← ম্যানেজারে ফিরুন</a></header>
+<section class="hero"><h2>ব্যবসার প্রশ্ন করুন, জ্ঞানভান্ডার থেকে উত্তর খুঁজুন</h2><p>বিক্রি, লাভ-ক্ষতি, দাম নির্ধারণ, মার্কেটিং, কাস্টমার, ডেলিভারি ও ব্যবসা বড় করার বিষয়ে প্রশ্ন লিখুন। পরিচিত প্রশ্নের ভিন্ন ভাষাও মিলিয়ে উত্তর খোঁজার চেষ্টা করবে।</p>
+<div class="searchbox"><input id="question" type="search" placeholder="যেমন: বিক্রি হচ্ছে কিন্তু টাকা হাতে থাকছে না কেন?" autocomplete="off"><button class="btn" id="ask">উত্তর খুঁজুন</button></div>
+<div class="meta"><span class="pill" id="count">জ্ঞানভান্ডার লোড হচ্ছে…</span><span class="pill">অফলাইন প্রশ্নভান্ডার</span><span class="pill">নিজের প্রশ্ন যোগ করা যাবে</span></div></section>
+<div class="layout"><aside class="panel"><h3>বিষয় নির্বাচন করুন</h3><div class="categories" id="categories"></div><details class="add"><summary>＋ নিজের প্রশ্ন-উত্তর যোগ করুন</summary><div class="add-grid"><input id="customQ" placeholder="প্রশ্ন লিখুন"><textarea id="customA" placeholder="উত্তর লিখুন"></textarea><button class="btn" id="saveCustom">এই ডিভাইসে সংরক্ষণ</button><div class="hint">নিজের যোগ করা প্রশ্ন এই ব্রাউজার/ডিভাইসেই থাকবে; ক্লাউডে সিঙ্ক হবে না।</div></div></details></aside>
+<main class="content"><section class="panel answer" id="answer"><small id="answerCat">মিল পাওয়া উত্তর</small><h3 id="answerTitle"></h3><p id="answerText"></p></section><section class="panel"><div class="section-head"><h3 id="listTitle">জনপ্রিয় প্রশ্নসমূহ</h3><span id="listCount"></span></div><div class="question-list" id="questions"></div><div class="empty" id="empty" hidden>এই বিষয়ে প্রশ্ন পাওয়া যায়নি। অন্য বিষয় নির্বাচন করুন বা প্রশ্নটি লিখে খুঁজুন।</div></section></main></div>
+<footer>উত্তরগুলো সাধারণ ব্যবসায়িক শিক্ষার জন্য। নিজের খরচ, অর্ডার ও বাস্তব পরিস্থিতি যাচাই করে সিদ্ধান্ত নিন।</footer>
+</div>
+<script src="./business-knowledge-bn.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const built=window.BusinessKnowledge;
+let entries=built&&Array.isArray(built.entries)?built.entries:[];
+let custom=[];try{custom=JSON.parse(localStorage.getItem('sbm_knowledge_center_custom_v1')||'[]');if(!Array.isArray(custom))custom=[]}catch(e){custom=[]}
+let active='সব বিষয়';
+const cats=['সব বিষয়',...new Set(entries.map(e=>e.category)),'আমার যোগ করা'];
+$('count').textContent=(entries.length+custom.length)+'টি প্রশ্ন-উত্তর · '+(cats.length-2)+'টি বিষয়';
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g,' ').trim().replace(/\s+/g,' ')}
+function renderCats(){ $('categories').innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.className='cat'+(active===c?' active':'');b.textContent=c;b.onclick=()=>{active=c;renderCats();renderQuestions()};$('categories').appendChild(b)})}
+function allEntries(){return entries.concat(custom.map((e,i)=>({...e,category:'আমার যোগ করা',id:'custom-'+i})))}
+function renderQuestions(){const list=active==='সব বিষয়'?allEntries():allEntries().filter(e=>e.category===active);$('listTitle').textContent=active==='সব বিষয়'?'জনপ্রিয় প্রশ্নসমূহ':active+' — প্রশ্নভান্ডার';$('listCount').textContent=list.length+'টি প্রশ্ন';$('questions').innerHTML='';list.forEach(e=>(e.questions||[e.question]).filter(Boolean).forEach(q=>{const b=document.createElement('button');b.className='q';b.textContent='❓ '+q;b.onclick=()=>askQuestion(q);$('questions').appendChild(b)}));$('empty').hidden=!!$('questions').children.length}
+function scoreCustom(q,e){const words=norm(q).split(' ').filter(w=>w.length>1);const corpus=norm([e.question,...(e.questions||[]),...(e.keywords||[])].join(' '));return words.filter(w=>corpus.includes(w)).length}
+function askQuestion(q){q=String(q||'').trim();if(!q)return;$('question').value=q;let result=built?built.answer(q):{found:false};let customBest=null,customScore=0;custom.forEach(e=>{const s=scoreCustom(q,e);if(s>customScore){customScore=s;customBest=e}});if(customBest&&customScore>=2&&(!result.found||customScore>=3)){result={found:true,category:'আমার যোগ করা',answer:customBest.answer}}
+$('answer').classList.add('show');$('answerTitle').textContent=q;$('answerCat').textContent=result.found?(result.category||'জ্ঞানভান্ডারের উত্তর'):'নির্ভরযোগ্য মিল পাওয়া যায়নি';$('answerText').textContent=result.found?result.answer:'এই প্রশ্নটির সঙ্গে এখনো নির্ভরযোগ্য উত্তর মেলেনি। প্রশ্নটি অন্যভাবে লিখুন অথবা নিজের প্রশ্ন-উত্তর যোগ করুন। আমরা অনুমান করে ভুল তথ্য দেখাতে চাই না।';$('answer').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('ask').onclick=()=>askQuestion($('question').value);$('question').addEventListener('keydown',e=>{if(e.key==='Enter')askQuestion($('question').value)});
+$('saveCustom').onclick=()=>{const q=$('customQ').value.trim(),a=$('customA').value.trim();if(!q||!a){alert('প্রশ্ন ও উত্তর দুটোই লিখুন।');return}custom.push({question:q,questions:[q],keywords:norm(q).split(' ').filter(w=>w.length>1),answer:a});localStorage.setItem('sbm_knowledge_center_custom_v1',JSON.stringify(custom));$('customQ').value='';$('customA').value='';$('count').textContent=(entries.length+custom.length)+'টি প্রশ্ন-উত্তর · '+(cats.length-2)+'টি বিষয়';if(!cats.includes('আমার যোগ করা'))cats.push('আমার যোগ করা');active='আমার যোগ করা';renderCats();renderQuestions();alert('এই ডিভাইসে প্রশ্ন-উত্তর সংরক্ষণ হয়েছে।')};
+renderCats();renderQuestions();
+})();
+</script>
+</body></html>
