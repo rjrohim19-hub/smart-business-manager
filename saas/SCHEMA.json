@@ -123,7 +123,8 @@
     "Due reminders require explicit customer consent, a positive outstanding balance, tenant scope, a reminder cap and cooldown; the system creates manual-review candidates only and never sends messages automatically.",
     "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets.",
     "Profit and cash-flow reports are tenant-scoped; delivered order revenue is separate from recorded cash receipts, and customer receivables are never treated as cash.",
-    "Supplier balances are derived from active tenant-scoped purchase bills less recorded supplier payments; positive payable means the business owes the supplier."
+    "Supplier balances are derived from active tenant-scoped purchase bills less recorded supplier payments; positive payable means the business owes the supplier.",
+    "Supplier payments and their Finance expense mirror are created together by a server-only atomic, idempotent operation; financialTransactions are the sole expense/cash-flow source and supplierPayments are never counted as a second expense."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -563,6 +564,23 @@
     "payableRule": "sum of active purchase bills less non-voided supplier payments; positive=business owes supplier; excess payment= supplier credit",
     "stockTracking": "explicitly excluded; purchase quantities never mutate inventory or product stock",
     "integration": "supplier payments must be linked to the finance ledger through a controlled server-side operation to avoid duplicate cash/expense entries",
-    "status": "design-only; no live integration"
+    "status": "design-only; no live integration",
+    "financeIntegration": {
+      "paymentRecord": "businesses/{businessId}/supplierPayments/{paymentId}",
+      "financeRecord": "businesses/{businessId}/financialTransactions/supplier-payment-{paymentId}",
+      "financeType": "expense",
+      "financeCategory": "Supplier Payment",
+      "financeSource": {
+        "type": "supplier_payment",
+        "id": "paymentId"
+      },
+      "idempotencyKey": "supplier-payment:{businessId}:{paymentId}",
+      "writeMode": "server-only atomic create of both records; all-or-nothing",
+      "duplicateBehavior": "existing operation returned; no duplicate expense",
+      "reportingRule": "supplierPayments are payable-allocation records; financialTransactions are the sole cash/expense source; never sum both as expenses",
+      "correctionRule": "audited atomic reversal; original records retained and marked voided",
+      "clientWrites": false,
+      "status": "contract-only; API and Firestore integration not implemented"
+    }
   }
 }
