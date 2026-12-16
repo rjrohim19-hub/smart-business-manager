@@ -100,13 +100,92 @@
     "cashAccounts",
     "notes",
     "notifications",
-    "auditLogs"
+    "auditLogs",
+    "customerLedger"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
     "The server verifies Firebase ID token and active membership on every protected request.",
     "A client-provided businessId never grants access.",
     "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
-    "Public catalog projections must not contain cost, margin, customer, or private order data."
-  ]
+    "Public catalog projections must not contain cost, margin, customer, or private order data.",
+    "Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field."
+  ],
+  "customerModel": {
+    "collection": "businesses/{businessId}/customers",
+    "fields": {
+      "id": {
+        "type": "string",
+        "serverGenerated": true
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": "string",
+        "required": true
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "tags": {
+        "type": "string[]",
+        "maxItems": 20
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "ledger": {
+      "collection": "businesses/{businessId}/customerLedger",
+      "fields": {
+        "customerId": {
+          "type": "string",
+          "required": true
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "charge",
+            "payment",
+            "adjustment"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "required": true
+        },
+        "date": {
+          "type": "timestamp",
+          "required": true
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "serverManaged": true
+        },
+        "createdBy": {
+          "type": "string",
+          "serverManaged": true
+        }
+      },
+      "balanceRule": "positive=customer owes business; negative=customer credit"
+    }
+  }
 }
