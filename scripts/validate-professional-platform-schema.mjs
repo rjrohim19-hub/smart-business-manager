@@ -34,6 +34,9 @@ assert.equal(schema.dueReminderModel.delivery, "manual-review-only; no automatic
 assert.ok(schema.invariants.some(value => value.includes("Due reminders require explicit customer consent")));
 assert.equal(schema.dashboardNotificationModel.delivery, "in-app only; no automatic push, SMS, WhatsApp or email delivery");
 assert.ok(schema.invariants.some(value => value.includes("Dashboard notifications are tenant-scoped")));
+assert.ok(schema.invariants.some(value => value.includes("delivered order revenue is separate from recorded cash receipts")));
+assert.ok(schema.reportingModel.profitAndCashFlow.salesRevenue.includes("delivered/completed"));
+assert.ok(schema.reportingModel.profitAndCashFlow.receivables.includes("never included in cash received"));
 assert.deepEqual(schema.dashboardNotificationModel.fields.metadata.allowlistedKeys, ["orderId","customerId","amount","status","targetId","expenseId"]);
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
