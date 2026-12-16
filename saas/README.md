@@ -1,0 +1,45 @@
+# Smart Business Manager — SaaS Core
+
+This directory is the isolated foundation for the future multi-tenant SaaS platform.
+
+## Non-negotiable boundaries
+- The current Manager remains the first planned business tenant, but it is not migrated by this work.
+- No production Firebase project settings, Firestore rules, live data, or deployment configuration are changed.
+- Rubaiya Garments Seller Website remains a separate product and release surface.
+- No stock or inventory tracking module is to be introduced.
+- Do not merge or deploy until tenant-isolation tests, migration rehearsal, and owner review are complete.
+
+## Architecture
+- One authenticated user may belong to one or more businesses.
+- Every business-owned record is scoped by an immutable businessId.
+- Membership and role are checked on the server; a client-provided business ID is never sufficient authorization.
+- Web and Android clients use the same authenticated backend contract.
+- Tenant data is isolated at the database security-rule layer and again in trusted backend code.
+- Platform-admin operations are separate from business-owner operations and must be audited.
+
+## Initial roles
+- owner: full control of one business and its membership.
+- admin: operational administration, subject to owner-only billing/ownership restrictions.
+- manager: orders, customers, and operational reports.
+- staff: only explicitly granted operational actions.
+
+## Planned data layout
+- users/{uid}
+- businesses/{businessId}
+- businesses/{businessId}/members/{uid}
+- businesses/{businessId}/orders/{orderId}
+- businesses/{businessId}/customers/{customerId}
+- businesses/{businessId}/expenses/{expenseId}
+- businesses/{businessId}/notes/{noteId}
+- businesses/{businessId}/notifications/{notificationId}
+- businesses/{businessId}/auditLogs/{eventId}
+
+See SCHEMA.json, TENANT_MODEL.md, SECURITY_PLAN.md, MIGRATION_PLAN.md and API_CONTRACT.md.
+
+## Delivery gates
+1. Schema and threat-model review.
+2. Emulator tests proving cross-tenant reads/writes fail for every collection.
+3. Backend tests proving membership, role and tenant context are enforced.
+4. Backup/export and migration rehearsal using a disposable copy.
+5. Web and Android integration tests.
+6. Explicit owner approval before production rollout.

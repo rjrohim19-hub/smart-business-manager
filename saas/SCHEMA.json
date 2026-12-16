@@ -1,0 +1,988 @@
+{
+  "version": 1,
+  "status": "design-baseline-not-production",
+  "tenant": {
+    "collection": "businesses",
+    "id": "server-generated-immutable",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 100
+      },
+      "slug": {
+        "type": "string",
+        "required": true,
+        "unique": true,
+        "normalized": true
+      },
+      "logoPath": {
+        "type": "string",
+        "required": false
+      },
+      "businessType": {
+        "type": "string",
+        "required": true,
+        "maxLength": 60
+      },
+      "ownerUid": {
+        "type": "string",
+        "required": true,
+        "serverManaged": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "provisioning",
+          "active",
+          "suspended",
+          "closing"
+        ],
+        "serverManaged": true
+      },
+      "planId": {
+        "type": "string",
+        "serverManaged": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    }
+  },
+  "membership": {
+    "collection": "businesses/{businessId}/members",
+    "documentId": "firebase-auth-uid",
+    "fields": {
+      "uid": {
+        "type": "string",
+        "required": true
+      },
+      "role": {
+        "type": "enum",
+        "values": [
+          "owner",
+          "admin",
+          "manager",
+          "staff"
+        ],
+        "serverManaged": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "invited",
+          "active",
+          "disabled"
+        ],
+        "serverManaged": true
+      },
+      "permissions": {
+        "type": "object",
+        "required": false,
+        "validatedByServer": true
+      },
+      "joinedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    }
+  },
+  "tenantCollections": [
+    "orders",
+    "customers",
+    "expenses",
+    "financialTransactions",
+    "cashAccounts",
+    "notes",
+    "notifications",
+    "auditLogs",
+    "customerLedger",
+    "orderTimeline",
+    "salesTargets",
+    "dueReminderPreferences",
+    "reminderEvents",
+    "notificationUserState",
+    "suppliers",
+    "purchaseBills",
+    "supplierPayments",
+    "shipments",
+    "shipmentEvents",
+    "employees",
+    "attendanceRecords",
+    "leaveRequests",
+    "payrollRecords",
+    "payrollPayments"
+  ],
+  "invariants": [
+    "Every tenant-owned record is nested beneath businesses/{businessId}.",
+    "The server verifies Firebase ID token and active membership on every protected request.",
+    "A client-provided businessId never grants access.",
+    "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
+    "Public catalog projections must not contain cost, margin, customer, or private order data.",
+    "Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field.",
+    "Order timeline events are append-only and scoped to one business and order; corrections are new events, not silent edits or deletions.",
+    "Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded.",
+    "Due reminders require explicit customer consent, a positive outstanding balance, tenant scope, a reminder cap and cooldown; the system creates manual-review candidates only and never sends messages automatically.",
+    "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets.",
+    "Profit and cash-flow reports are tenant-scoped; delivered order revenue is separate from recorded cash receipts, and customer receivables are never treated as cash.",
+    "Supplier balances are derived from active tenant-scoped purchase bills less recorded supplier payments; positive payable means the business owes the supplier.",
+    "Supplier payments and their Finance expense mirror are created together by a server-only atomic, idempotent operation; financialTransactions are the sole expense/cash-flow source and supplierPayments are never counted as a second expense.",
+    "Courier shipments and shipment events are tenant- and order-scoped; the server verifies shipment/order ownership and active membership before writes.",
+    "Courier status is not proof of cash receipt; COD remittance and delivery charges enter Finance only through separately verified financial transactions.",
+    "Courier status changes append a courier_updated order timeline event without copying recipient contact details.",
+    "Courier COD remittance is Finance income only after verified receipt; courier fees are Finance expenses only after actual payment; shipment status and customer delivery charges are not cash events.",
+    "Employee, attendance, leave and payroll records are tenant-scoped; salary and private leave data require explicit HR permissions and audited changes.",
+    "Attendance has at most one record per employee per date; corrections are audited and tenant-scoped.",
+    "Employee payable is derived from approved payroll less verified salary payments; draft or approved payroll is not cash paid.",
+    "Finance records salary expense only after an actual salary payment is verified; payroll payment and Finance transaction are atomic and idempotent, and must not be double-counted.",
+    "Employee HR baseline excludes national IDs, passport data, bank credentials and biometric data."
+  ],
+  "customerModel": {
+    "collection": "businesses/{businessId}/customers",
+    "fields": {
+      "id": {
+        "type": "string",
+        "serverGenerated": true
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": "string",
+        "required": true
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 2000
+      },
+      "tags": {
+        "type": "string[]",
+        "maxItems": 20
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "ledger": {
+      "collection": "businesses/{businessId}/customerLedger",
+      "fields": {
+        "customerId": {
+          "type": "string",
+          "required": true
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "charge",
+            "payment",
+            "adjustment"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "required": true
+        },
+        "date": {
+          "type": "timestamp",
+          "required": true
+        },
+        "description": {
+          "type": "string",
+          "required": true,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "serverManaged": true
+        },
+        "createdBy": {
+          "type": "string",
+          "serverManaged": true
+        }
+      },
+      "balanceRule": "positive=customer owes business; negative=customer credit"
+    }
+  },
+  "orderTimelineModel": {
+    "collection": "businesses/{businessId}/orderTimeline",
+    "fields": {
+      "orderId": {
+        "type": "string",
+        "required": true
+      },
+      "type": {
+        "type": "enum",
+        "values": [
+          "order_created",
+          "status_changed",
+          "payment_recorded",
+          "return_recorded",
+          "courier_updated",
+          "note_added"
+        ]
+      },
+      "occurredAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "actorId": {
+        "type": "string",
+        "serverManaged": true
+      },
+      "description": {
+        "type": "string",
+        "required": true,
+        "maxLength": 240
+      },
+      "metadata": {
+        "type": "object",
+        "validatedByServer": true,
+        "allowlistedKeys": [
+          "status",
+          "previousStatus",
+          "paymentMethod",
+          "amount",
+          "courier",
+          "trackingId",
+          "reason",
+          "note"
+        ]
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "immutability": "append-only; corrections are new events"
+  },
+  "salesTargetModel": {
+    "collection": "businesses/{businessId}/salesTargets",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 100
+      },
+      "period": {
+        "type": "enum",
+        "values": [
+          "daily",
+          "weekly",
+          "monthly",
+          "custom"
+        ]
+      },
+      "metric": {
+        "type": "enum",
+        "values": [
+          "revenue",
+          "orders"
+        ]
+      },
+      "goal": {
+        "type": "number",
+        "required": true,
+        "minimum": 0.01
+      },
+      "startAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "endAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "createdBy": {
+        "type": "string",
+        "serverManaged": true
+      }
+    },
+    "achievementRule": "only unique delivered orders for the same business within the inclusive target date window count; revenue is gross delivered order value, not net profit or cash collected"
+  },
+  "dueReminderModel": {
+    "preferencesCollection": "businesses/{businessId}/dueReminderPreferences",
+    "eventsCollection": "businesses/{businessId}/reminderEvents",
+    "fields": {
+      "customerId": {
+        "type": "string",
+        "required": true
+      },
+      "reminderConsent": {
+        "type": "boolean",
+        "required": true,
+        "default": false
+      },
+      "reminderCount": {
+        "type": "integer",
+        "minimum": 0,
+        "serverManaged": true
+      },
+      "lastRemindedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "dueAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "disabled"
+        ],
+        "default": "active"
+      }
+    },
+    "delivery": "manual-review-only; no automatic SMS, WhatsApp or email sending",
+    "eligibility": "same-tenant customer, explicit consent, positive due balance, due date reached, below reminder cap and outside cooldown"
+  },
+  "dashboardNotificationModel": {
+    "collection": "businesses/{businessId}/notifications",
+    "userStateCollection": "businesses/{businessId}/members/{uid}/notificationUserState",
+    "eventTypes": [
+      "order_created",
+      "order_status_changed",
+      "payment_received",
+      "customer_due",
+      "due_reminder_ready",
+      "sales_target_reached",
+      "expense_recorded",
+      "system_notice"
+    ],
+    "fields": {
+      "type": {
+        "type": "enum",
+        "values": [
+          "order_created",
+          "order_status_changed",
+          "payment_received",
+          "customer_due",
+          "due_reminder_ready",
+          "sales_target_reached",
+          "expense_recorded",
+          "system_notice"
+        ],
+        "required": true
+      },
+      "severity": {
+        "type": "enum",
+        "values": [
+          "info",
+          "success",
+          "warning",
+          "critical"
+        ],
+        "default": "info"
+      },
+      "title": {
+        "type": "string",
+        "required": true,
+        "maxLength": 100
+      },
+      "body": {
+        "type": "string",
+        "required": true,
+        "maxLength": 240
+      },
+      "audience": {
+        "type": "string[]",
+        "values": [
+          "owner",
+          "admin",
+          "manager",
+          "staff"
+        ]
+      },
+      "metadata": {
+        "type": "object",
+        "validatedByServer": true,
+        "allowlistedKeys": [
+          "orderId",
+          "customerId",
+          "amount",
+          "status",
+          "targetId",
+          "expenseId"
+        ]
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "userStateFields": {
+      "notificationId": {
+        "type": "string",
+        "required": true
+      },
+      "isRead": {
+        "type": "boolean"
+      },
+      "isDismissed": {
+        "type": "boolean"
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "delivery": "in-app only; no automatic push, SMS, WhatsApp or email delivery"
+  },
+  "reportingModel": {
+    "profitAndCashFlow": {
+      "salesRevenue": "sum of delivered/completed order totals in the selected tenant and inclusive date range; pending and returned orders excluded",
+      "otherIncome": "recorded income transactions not linked to order/customer payments",
+      "operatingExpenses": "recorded, non-voided expense transactions",
+      "profitLabel": "profit before unrecorded product costs; not final net profit until product costs are consistently recorded",
+      "cashFlow": "actual recorded income transactions minus actual recorded expense transactions",
+      "closingCash": "opening cash plus recorded cash received minus recorded cash paid",
+      "receivables": "customer ledger balance; never included in cash received",
+      "status": "derived-report-only; no new persisted balance or live integration"
+    }
+  },
+  "supplierPurchaseModel": {
+    "suppliersCollection": "businesses/{businessId}/suppliers",
+    "purchaseBillsCollection": "businesses/{businessId}/purchaseBills",
+    "supplierPaymentsCollection": "businesses/{businessId}/supplierPayments",
+    "supplierFields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      }
+    },
+    "billFields": {
+      "supplierId": {
+        "type": "string",
+        "required": true
+      },
+      "billNumber": {
+        "type": "string",
+        "required": true,
+        "maxLength": 80
+      },
+      "billDate": {
+        "type": "timestamp",
+        "required": true
+      },
+      "dueDate": {
+        "type": "timestamp"
+      },
+      "lines": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "description, quantity and unitCost; quantity is bill arithmetic only, not stock quantity"
+      },
+      "subtotal": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "adjustment": {
+        "type": "number",
+        "default": 0
+      },
+      "total": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "voided"
+        ],
+        "default": "active"
+      }
+    },
+    "paymentFields": {
+      "supplierId": {
+        "type": "string",
+        "required": true
+      },
+      "billId": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "number",
+        "required": true,
+        "minimum": 0
+      },
+      "method": {
+        "type": "enum",
+        "values": [
+          "cash",
+          "bkash",
+          "nagad",
+          "rocket",
+          "bank_transfer",
+          "other"
+        ]
+      },
+      "date": {
+        "type": "timestamp",
+        "required": true
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "voided": {
+        "type": "boolean",
+        "serverManaged": true
+      }
+    },
+    "payableRule": "sum of active purchase bills less non-voided supplier payments; positive=business owes supplier; excess payment= supplier credit",
+    "stockTracking": "explicitly excluded; purchase quantities never mutate inventory or product stock",
+    "integration": "supplier payments must be linked to the finance ledger through a controlled server-side operation to avoid duplicate cash/expense entries",
+    "status": "design-only; no live integration",
+    "financeIntegration": {
+      "paymentRecord": "businesses/{businessId}/supplierPayments/{paymentId}",
+      "financeRecord": "businesses/{businessId}/financialTransactions/supplier-payment-{paymentId}",
+      "financeType": "expense",
+      "financeCategory": "Supplier Payment",
+      "financeSource": {
+        "type": "supplier_payment",
+        "id": "paymentId"
+      },
+      "idempotencyKey": "supplier-payment:{businessId}:{paymentId}",
+      "writeMode": "server-only atomic create of both records; all-or-nothing",
+      "duplicateBehavior": "existing operation returned; no duplicate expense",
+      "reportingRule": "supplierPayments are payable-allocation records; financialTransactions are the sole cash/expense source; never sum both as expenses",
+      "correctionRule": "audited atomic reversal; original records retained and marked voided",
+      "clientWrites": false,
+      "status": "contract-only; API and Firestore integration not implemented"
+    }
+  },
+  "courierDeliveryModel": {
+    "shipmentsCollection": "businesses/{businessId}/shipments",
+    "eventsCollection": "businesses/{businessId}/shipmentEvents",
+    "providers": [
+      "steadfast",
+      "sundarban",
+      "other"
+    ],
+    "statuses": [
+      "booking_pending",
+      "booked",
+      "picked_up",
+      "in_transit",
+      "delivered",
+      "delivery_failed",
+      "returned",
+      "cancelled"
+    ],
+    "fields": {
+      "orderId": {
+        "type": "string",
+        "required": true
+      },
+      "provider": {
+        "type": "enum",
+        "values": [
+          "steadfast",
+          "sundarban",
+          "other"
+        ],
+        "required": true
+      },
+      "providerName": {
+        "type": "string",
+        "maxLength": 80,
+        "requiredFor": "other"
+      },
+      "trackingId": {
+        "type": "string",
+        "maxLength": 100,
+        "requiredAfterStatus": "booked"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "booking_pending",
+          "booked",
+          "picked_up",
+          "in_transit",
+          "delivered",
+          "delivery_failed",
+          "returned",
+          "cancelled"
+        ],
+        "default": "booking_pending"
+      },
+      "deliveryCharge": {
+        "type": "number",
+        "minimum": 0
+      },
+      "codAmount": {
+        "type": "number",
+        "minimum": 0
+      },
+      "recipientName": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "recipientPhone": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "destination": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "bookedAt": {
+        "type": "timestamp"
+      },
+      "deliveredAt": {
+        "type": "timestamp"
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "courierFeePaid": {
+        "type": "number",
+        "minimum": 0,
+        "description": "actual paid courier fee; record in Finance only after payment is verified"
+      }
+    },
+    "lifecycle": "booking_pending→booked→picked_up→in_transit→delivered; delivery_failed may retry transit, return or cancel; delivered, returned and cancelled are terminal",
+    "eventTypes": [
+      "shipment_created",
+      "status_changed",
+      "tracking_updated",
+      "charge_updated",
+      "delivery_note"
+    ],
+    "eventPolicy": "append-only, tenant/shipment/order-scoped; allowlisted metadata only",
+    "codAccounting": "COD shipment amount is not cash received; record courier remittance only after verified receipt",
+    "deliveryChargeAccounting": "delivery charge is not automatically a paid expense; record actual cash movement once in Finance",
+    "apiIntegration": "not implemented; no automatic courier booking, label purchase, webhook or messaging",
+    "clientWrites": false,
+    "status": "design-and-test-only; no Firebase or UI integration",
+    "financeIntegration": {
+      "orderTimelineEvent": "courier_updated",
+      "orderTimelineMapping": "status changes append courier name, status, trackingId and short reason only; never recipient phone/address",
+      "codRemittance": {
+        "event": "cod_remittance_received",
+        "financeType": "income",
+        "condition": "record only after actual courier remittance is verified; delivered status alone is not proof of receipt"
+      },
+      "courierFee": {
+        "event": "courier_fee_paid",
+        "financeType": "expense",
+        "condition": "record only after courier fee is actually paid"
+      },
+      "customerDeliveryCharge": "order charge/receivable only; not proof of cash received and not automatically a courier expense",
+      "financeSource": {
+        "type": "courier_shipment",
+        "id": "verifiedCashEventId"
+      },
+      "idempotencyKey": "courier-finance:{businessId}:{eventId}",
+      "writeMode": "server-only atomic create with order/shipment validation and audit event",
+      "duplicateBehavior": "return existing result; no duplicate financial transaction",
+      "clientWrites": false,
+      "status": "contract-only; no Firebase or courier API integration"
+    }
+  },
+  "employeeHrModel": {
+    "employeesCollection": "businesses/{businessId}/employees",
+    "attendanceCollection": "businesses/{businessId}/attendanceRecords",
+    "leaveCollection": "businesses/{businessId}/leaveRequests",
+    "payrollCollection": "businesses/{businessId}/payrollRecords",
+    "payrollPaymentsCollection": "businesses/{businessId}/payrollPayments",
+    "employeeFields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "jobTitle": {
+        "type": "string",
+        "required": true,
+        "maxLength": 80
+      },
+      "employmentType": {
+        "type": "enum",
+        "values": [
+          "full_time",
+          "part_time",
+          "contract"
+        ]
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      },
+      "monthlySalary": {
+        "type": "number",
+        "minimum": 0
+      },
+      "startDate": {
+        "type": "date"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "attendanceFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "date": {
+        "type": "date",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "present",
+          "absent",
+          "half_day",
+          "leave",
+          "holiday"
+        ]
+      },
+      "checkIn": {
+        "type": "timestamp"
+      },
+      "checkOut": {
+        "type": "timestamp"
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 240
+      }
+    },
+    "attendanceRule": "maximum one attendance record per employee per business date; server validates check-out after check-in; audited corrections only",
+    "leaveFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "type": {
+        "type": "enum",
+        "values": [
+          "casual",
+          "sick",
+          "annual",
+          "unpaid",
+          "other"
+        ]
+      },
+      "startDate": {
+        "type": "date",
+        "required": true
+      },
+      "endDate": {
+        "type": "date",
+        "required": true
+      },
+      "days": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled"
+        ],
+        "default": "pending"
+      },
+      "decisionNote": {
+        "type": "string",
+        "maxLength": 240
+      }
+    },
+    "payrollFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "period": {
+        "type": "string",
+        "pattern": "YYYY-MM"
+      },
+      "baseSalary": {
+        "type": "number",
+        "minimum": 0
+      },
+      "allowances": {
+        "type": "number",
+        "minimum": 0
+      },
+      "deductions": {
+        "type": "number",
+        "minimum": 0
+      },
+      "gross": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "net": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "draft",
+          "approved",
+          "voided"
+        ],
+        "default": "draft"
+      },
+      "approvedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "paymentFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "payrollId": {
+        "type": "string",
+        "required": true
+      },
+      "amount": {
+        "type": "number",
+        "minimum": 0.01
+      },
+      "method": {
+        "type": "enum",
+        "values": [
+          "cash",
+          "bkash",
+          "nagad",
+          "rocket",
+          "bank_transfer",
+          "other"
+        ]
+      },
+      "date": {
+        "type": "timestamp",
+        "required": true
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "verified": {
+        "type": "boolean",
+        "serverManaged": true
+      },
+      "voided": {
+        "type": "boolean",
+        "serverManaged": true
+      }
+    },
+    "payableRule": "approved payroll net less verified, non-voided salary payments; positive=business owes employee; excess payment=employee credit",
+    "financeIntegration": {
+      "paymentRecord": "businesses/{businessId}/payrollPayments/{paymentId}",
+      "financeRecord": "businesses/{businessId}/financialTransactions/payroll-payment-{paymentId}",
+      "financeType": "expense",
+      "financeCategory": "Employee Salary",
+      "financeSource": {
+        "type": "payroll_payment",
+        "id": "paymentId"
+      },
+      "idempotencyKey": "payroll-payment:{businessId}:{paymentId}",
+      "condition": "only after actual salary cash movement is verified; approved payroll alone is not a payment",
+      "writeMode": "server-only atomic create of payment and Finance transaction",
+      "duplicateBehavior": "return existing result; no duplicate salary expense",
+      "reportingRule": "financialTransactions are the sole cash/expense source; payrollPayments are allocation records and must not be summed again",
+      "clientWrites": false,
+      "status": "contract-only; no Firebase integration"
+    },
+    "privacy": {
+      "restrictedFields": [
+        "monthlySalary",
+        "baseSalary",
+        "allowances",
+        "deductions",
+        "gross",
+        "net",
+        "payment records",
+        "leave reason"
+      ],
+      "defaultStaffAccess": "own attendance and own leave requests only; no other employees' salary or private leave reasons",
+      "excluded": [
+        "nationalId",
+        "passportNumber",
+        "bankAccount",
+        "bankCredentials",
+        "biometricData"
+      ]
+    },
+    "automation": "no automatic salary disbursement, tax calculation, overtime or statutory deduction in this baseline",
+    "status": "design-and-test-only; no UI, Firebase or production integration"
+  }
+}
