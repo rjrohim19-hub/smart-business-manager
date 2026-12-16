@@ -1391,10 +1391,10 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <article class="glass panel brain-card"><h3>🧪 ৩. What-if Simulator</h3><p class="note">মূল্য পরিবর্তনের সম্ভাব্য প্রভাব পরীক্ষা করুন। আসল অর্ডার বদলাবে না।</p><div class="brain-form"><label>বর্তমান বিক্রয় মূল্য (৳)<input id="brainCurrentPrice" type="number" min="0" value="650"></label><label>পরীক্ষার নতুন মূল্য (৳)<input id="brainNewPrice" type="number" min="0" value="550"></label><label>সম্ভাব্য অর্ডার সংখ্যা<input id="brainQty" type="number" min="1" value="10"></label><button class="btn" type="button" onclick="runBrainSimulation()">হিসাব পরীক্ষা করুন</button></div><div id="brainSimulation" class="note"></div></article>
   <article class="glass panel brain-card"><h3>👥 ৪. Customer Memory</h3><p class="note">ফোন নম্বর প্রকাশ না করে অর্ডার-ইতিহাস থেকে কাস্টমার সম্পর্ক বিশ্লেষণ।</p><div id="brainCustomers" class="brain-list"></div></article>
   <article class="glass panel brain-card"><h3>🛡️ ৫. Smart Mistake Detector</h3><p class="note">সম্ভাব্য ডাটা-ভুল ও অস্বাভাবিকতা শনাক্ত করবে; নিজে থেকে কিছু সংশোধন করবে না।</p><div id="brainMistakes" class="brain-list"></div></article>
-  <article class="glass panel brain-card brain-wide"><h3>💬 ৬. কথায় ব্যবসার হিসাব জিজ্ঞাসা করুন</h3><p class="note">যেমন: “মোট লাভ কত?”, “কত টাকা বাকি?”, “এই মাসের বিক্রি কত?”</p><div class="brain-ask"><input id="brainQuestion" type="text" placeholder="আপনার প্রশ্ন লিখুন…"><button class="btn" type="button" onclick="askAIBrain()">জিজ্ঞাসা করুন</button></div><div id="brainAnswer" class="brain-answer">আপনার প্রশ্নের উত্তর এখানে দেখানো হবে।</div></article>
+  <article class="glass panel brain-card brain-wide"><h3>💬 ৬. কথায় ব্যবসার হিসাব জিজ্ঞাসা করুন</h3><p class="note">স্বাভাবিক বাংলায় ব্যবসা, বিক্রি, লাভ, কাস্টমার, মার্কেটিং, ডেলিভারি বা যেকোনো হিসাব নিয়ে প্রশ্ন করুন। AI সংযোগ চালু থাকলে প্রশ্নের অর্থ বুঝে উত্তর দেবে।</p><div class="brain-ask"><input id="brainQuestion" type="text" placeholder="আপনার প্রশ্ন লিখুন…"><button class="btn" type="button" onclick="askAIBrain()">জিজ্ঞাসা করুন</button></div><div id="brainAnswer" class="brain-answer">আপনার প্রশ্নের উত্তর এখানে দেখানো হবে।</div></article>
   <article class="glass panel brain-card brain-wide"><div class="panel-title"><h3>☀️ ৭. Daily Business Autopilot</h3><span class="status done">DAILY BRIEF</span></div><div id="brainDailyBrief" class="brain-list"></div></article>
  </div>
- <p class="note brain-disclaimer">গুরুত্বপূর্ণ: এই সংস্করণে AI Business Brain স্থানীয় নিয়মভিত্তিক বিশ্লেষণ ব্যবহার করছে—এটি Gemini-র মতো জেনারেটিভ AI নয়। পূর্বাভাস ও সংকেত আপনার সংরক্ষিত অর্ডারের তথ্যের ওপর নির্ভরশীল।</p>
+ <p class="note brain-disclaimer">AI Business Brain-এর প্রশ্নোত্তর Gemini AI ব্যবহার করে; হিসাবের উত্তর সংরক্ষিত ব্যবসার সারাংশের ওপর নির্ভরশীল। AI সংযোগ না থাকলে সীমিত স্থানীয় হিসাবের উত্তর দেখাবে। AI নিজে কোনো অর্ডার বা পেমেন্ট পরিবর্তন করতে পারে না।</p>
 </section>
 
 <section class="page" id="aiassistant">
@@ -2510,15 +2510,23 @@ function runBrainSimulation(){
  const oldProfit=(current-current*ratio)*qty,newProfit=(next-next*ratio)*qty,diff=newProfit-oldProfit;
  const el=$("brainSimulation");if(el)el.innerHTML='<b>পরীক্ষার ফল ('+qty+'টি অর্ডার)</b><br>আনুমানিক খরচের অনুপাত: '+Math.round(ratio*100)+'%<br>বর্তমান মূল্যে সম্ভাব্য লাভ: '+brainMoney(oldProfit)+'<br>নতুন মূল্যে সম্ভাব্য লাভ: '+brainMoney(newProfit)+'<br><b>পার্থক্য: '+(diff>=0?"+":"")+brainMoney(diff)+'</b><br><small>পূর্বের ডেলিভারি অর্ডারের গড় খরচের অনুপাত ব্যবহার করা হয়েছে; পণ্যের প্রকৃত খরচ ভিন্ন হলে ফলও ভিন্ন হবে।</small>';
 }
-function askAIBrain(){
- const q=String($("brainQuestion")?.value||"").trim().toLocaleLowerCase("bn-BD"),d=brainData();let answer="";
- if(!q){answer="প্রশ্ন লিখুন।";}else if(q.includes("লাভ")||q.includes("ক্ষতি"))answer="সব অর্ডারের হিসাবি লাভ/ক্ষতি: "+brainMoney(d.profit)+". ডেলিভারি সম্পন্ন অর্ডারের পণ্যমূল্য থেকে দেওয়া খরচ ও কুরিয়ার খরচ বাদ দিয়ে হিসাব করা হয়েছে; রিটার্ন খরচও বিবেচনায় আছে।";
- else if(q.includes("বাকি")||q.includes("due"))answer="মোট বাকি: "+brainMoney(d.dueTotal)+". বাকি থাকা অর্ডার: "+d.all.filter(o=>typeof due==="function"?due(o)>0:Number(o.paid||0)<Number(o.price||0)+Number(o.shipping||0)).length+"টি।";
- else if(q.includes("মাস")||q.includes("বিক্রি"))answer="এই মাসে ডেলিভারি বিক্রি: "+brainMoney(d.monthSales)+". মোট ডেলিভারি বিক্রি: "+brainMoney(d.sales)+".";
- else if(q.includes("অর্ডার"))answer="মোট অর্ডার "+d.all.length+"টি; ডেলিভারি "+d.del.length+"টি; পেন্ডিং "+d.pending.length+"টি; রিটার্ন "+d.ret.length+"টি।";
- else if(q.includes("কাস্টমার")){const cs=brainCustomerGroups(d);answer="মোট আলাদা কাস্টমার: "+cs.length+" জন। সবচেয়ে বেশি অর্ডার করেছেন: "+(cs[0]?cs[0].name+" ("+cs[0].orders+"টি)":"এখনো তথ্য নেই") +"।";}
- else answer="আমি এখন স্থানীয়ভাবে বিক্রি, লাভ, বাকি, অর্ডার ও কাস্টমারের সারাংশের প্রশ্ন বুঝতে পারি। যেমন: “মোট লাভ কত?”, “কত টাকা বাকি?”, “এই মাসের বিক্রি কত?”";
- const el=$("brainAnswer");if(el)el.textContent=answer;
+async function askAIBrain(){
+ const input=$("brainQuestion"),q=String(input?.value||"").trim(),el=$("brainAnswer");
+ if(!q){if(el)el.textContent="প্রশ্ন লিখুন।";return}
+ if(q.length>1200){if(el)el.textContent="প্রশ্নটি ১২০০ অক্ষরের মধ্যে রাখুন।";return}
+ if(el)el.textContent="আপনার প্রশ্ন বুঝে ব্যবসার তথ্য মিলিয়ে উত্তর তৈরি করছি…";
+ if(typeof window.askAIBrainWithGemini==="function"){
+  const result=await window.askAIBrainWithGemini(q);
+  if(result&&result.answer){if(el)el.textContent=result.answer;return}
+ }
+ const d=brainData(),cs=brainCustomerGroups(d),qNorm=q.toLocaleLowerCase("bn-BD");let answer="";
+ if(qNorm.includes("লাভ")||qNorm.includes("ক্ষতি"))answer="সংরক্ষিত অর্ডার অনুযায়ী হিসাবি লাভ/ক্ষতি: "+brainMoney(d.profit)+". এটি অ্যাপের বর্তমান লাভের হিসাবের ওপর নির্ভরশীল।";
+ else if(qNorm.includes("বাকি")||qNorm.includes("due"))answer="মোট বাকি: "+brainMoney(d.dueTotal)+". বাকি থাকা অর্ডার: "+d.all.filter(o=>typeof due==="function"?due(o)>0:Number(o.paid||0)<Number(o.price||0)+Number(o.shipping||0)).length+"টি।";
+ else if(qNorm.includes("মাস")||qNorm.includes("বিক্রি"))answer="এই মাসে ডেলিভারি বিক্রি: "+brainMoney(d.monthSales)+". মোট ডেলিভারি বিক্রি: "+brainMoney(d.sales)+".";
+ else if(qNorm.includes("অর্ডার"))answer="মোট অর্ডার "+d.all.length+"টি; ডেলিভারি "+d.del.length+"টি; পেন্ডিং "+d.pending.length+"টি; রিটার্ন "+d.ret.length+"টি।";
+ else if(qNorm.includes("কাস্টমার"))answer="মোট আলাদা কাস্টমার: "+cs.length+" জন। সবচেয়ে বেশি অর্ডার করেছেন: "+(cs[0]?cs[0].name+" ("+cs[0].orders+"টি)":"এখনো তথ্য নেই")+"।";
+ else answer="এই প্রশ্নের জন্য Gemini AI সংযোগ পাওয়া যাচ্ছে না। আপাতত মোট অর্ডার, বিক্রি, লাভ, বাকি ও কাস্টমারের হিসাব জিজ্ঞাসা করতে পারেন। AI সংযোগ চালু থাকলে ব্যবসা পরিচালনা, মার্কেটিং, পণ্যের দাম, কাস্টমার সার্ভিস, ডেলিভারি ও বিক্রির কৌশল নিয়েও বিস্তারিত উত্তর পাওয়া যাবে।";
+ if(el)el.textContent=answer;
 }
 function renderSuiteAdvisor(){
  const delivered=orders.filter(o=>o.status==="Delivery Done"),pending=orders.filter(o=>o.status==="Pending"),returned=orders.filter(o=>o.status==="Returned"),dueTotal=orders.reduce((n,o)=>n+due(o),0),profit=orders.reduce((n,o)=>n+orderProfit(o),0),returnRate=orders.length?returned.length/orders.length*100:0;
@@ -2569,9 +2577,10 @@ function businessSnapshot(){
  const profit=all.reduce((s,o)=>s+orderProfit(o),0);
  const dueTotal=all.reduce((s,o)=>s+due(o),0);
  const paid=all.reduce((s,o)=>s+Number(o.paid||0),0);
- const byCategory={};all.forEach(o=>{const k=String(o.category||"অন্যান্য");byCategory[k]=(byCategory[k]||0)+1});
- const now=new Date();const monthOrders=all.filter(o=>{const d=new Date(o.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
- return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal,totalPaid:paid,monthOrders:monthOrders.length,monthSales:monthOrders.filter(o=>o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0),monthProfit:monthOrders.reduce((s,o)=>s+orderProfit(o),0),categories:byCategory};
+ const byCategory={},byProduct={},byPayment={},byCourier={};all.forEach(o=>{const k=String(o.category||"অন্যান্য");byCategory[k]=(byCategory[k]||0)+1;const p=String(o.productName||o.product||o.itemName||o.category||"নামহীন পণ্য");byProduct[p]=(byProduct[p]||0)+1;const pay=String(o.paymentMethod||o.payment||"উল্লেখ নেই");byPayment[pay]=(byPayment[pay]||0)+1;const courier=String(o.courier||o.deliveryCompany||"উল্লেখ নেই");byCourier[courier]=(byCourier[courier]||0)+1});
+ const now=new Date();const monthOrders=all.filter(o=>{const d=new Date(o.date||o.createdAt||0);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
+ const last30=all.filter(o=>{const d=new Date(o.date||o.createdAt||0);return d>=new Date(now.getTime()-30*86400000)&&d<=now});
+ return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal,totalPaid:paid,monthOrders:monthOrders.length,monthSales:monthOrders.filter(o=>o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0),monthProfit:monthOrders.reduce((s,o)=>s+orderProfit(o),0),last30Orders:last30.length,last30Sales:last30.filter(o=>o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0),categories:byCategory,products:byProduct,paymentMethods:byPayment,couriers:byCourier};
 }
 function localInsightText(){
  const x=businessSnapshot();
@@ -2627,6 +2636,24 @@ window.aiSendMessage=async function(){
   if(aiChatHistory.length>12)aiChatHistory.splice(0,aiChatHistory.length-12);
  }catch(e){console.error("Gemini request failed:",e);const msg=String(e?.message||e);let help="Gemini অনুরোধ সম্পন্ন হয়নি।";if(/app.?check|403|permission|unauthorized/i.test(msg))help+=" Firebase Console-এ AI Logic চালু আছে কি না এবং App Check-এর reCAPTCHA Enterprise Site Key সঠিকভাবে বসানো হয়েছে কি না পরীক্ষা করুন।";else if(/quota|429|resource_exhausted/i.test(msg))help+=" Free Tier-এর সাময়িক ব্যবহারসীমা শেষ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";else help+=" ইন্টারনেট, Firebase AI Logic সেটআপ ও মডেল অনুমতি পরীক্ষা করুন।";appendAIMessage(help,"bot");setAIStatus(help,false)}
  finally{aiBusy=false;if(btn)btn.disabled=false}
+};
+const brainAIHistory=[];
+window.askAIBrainWithGemini=async function(question){
+ if(!businessAIReady||!businessAIModel)return null;
+ try{
+  const snapshot=businessSnapshot(),context=JSON.stringify(snapshot);
+  const prior=brainAIHistory.slice(-8).map(m=>(m.role==="user"?"ব্যবহারকারী: ":"সহকারী: ")+m.text).join("\n");
+  const knowledge="তোমার জ্ঞানের ক্ষেত্র:\n- ছোট অনলাইন পোশাক ব্যবসা, Facebook/WhatsApp বিক্রি, পণ্যের ছবি/বর্ণনা, অফার, কনটেন্ট ও বিজ্ঞাপন।\n- মূল্য নির্ধারণ, ক্রয়মূল্য, বিক্রয়মূল্য, গ্রস/নেট লাভ, ডেলিভারি চার্জ, ডিসকাউন্ট, কুপন ও ব্রেক-ইভেন।\n- অর্ডার বুকিং, COD, bKash/Nagad/Rocket/Bank transfer, পেমেন্ট মিলানো, বকেয়া আদায় ও ক্যাশফ্লো।\n- কাস্টমার সার্ভিস, অভিযোগ, রিটার্ন/এক্সচেঞ্জ, সাইজ/রঙ নিশ্চিতকরণ, পুনরায় কেনাকাটা, লয়্যালটি ও ফলোআপ।\n- কুরিয়ার নির্বাচন, পার্সেল প্রস্তুতি, ডেলিভারি ব্যর্থতা, রিটার্ন কমানো, অর্ডার স্ট্যাটাস।\n- বিক্রি/লাভ/ক্যাটাগরি বিশ্লেষণ, প্রচারণা পরিকল্পনা, দৈনিক/সাপ্তাহিক লক্ষ্য, ঝুঁকি ও ব্যবসা উন্নয়ন।\n- বাংলাদেশি ছোট ব্যবসার সাধারণ বাস্তবতা; মুদ্রা BDT এবং ভাষা বাংলা।\nপ্রশ্নটি এই ক্ষেত্রের যেকোনো বিষয়ে হলে প্রাসঙ্গিকভাবে উত্তর দেবে। ক্ষেত্রের বাইরে হলে সৎভাবে সীমা জানাবে।";
+  const prompt="তুমি Rubaiya Garments-এর Smart Business Manager-এর অভিজ্ঞ, বিচক্ষণ বাংলা ব্যবসায়িক উপদেষ্টা। ব্যবহারকারী যেভাবে স্বাভাবিক কথায় প্রশ্ন করবে, সেই অর্থ বুঝে উত্তর দেবে; নির্দিষ্ট কীওয়ার্ড বা পূর্বনির্ধারিত প্রশ্নের ওপর নির্ভর করবে না।\nউত্তরের নিয়ম:\n১) সহজ, স্বাভাবিক ও পরিষ্কার বাংলায় উত্তর দাও; দরকার হলে ধাপে ধাপে করণীয় দাও।\n২) প্রশ্ন যদি বাস্তব হিসাব/অর্ডার/বিক্রি/লাভ/বাকি/পণ্য/কাস্টমার সম্পর্কে হয়, শুধু নিচের সংরক্ষিত সারাংশ ব্যবহার করো। কোনো সংখ্যা, কাস্টমারের নাম, অর্ডার বা তথ্য বানাবে না। সারাংশে তথ্য যথেষ্ট না হলে বলো যে এই তথ্য সংরক্ষিত নেই।\n৩) প্রশ্ন যদি সাধারণ ব্যবসায়িক পরামর্শ হয়, জ্ঞানের ভিত্তিতে বাস্তবসম্মত উদাহরণসহ পরামর্শ দাও; অনুমানকে অনুমান বলো।\n৪) ব্যবহারকারী অস্পষ্ট প্রশ্ন করলে সবচেয়ে সম্ভাব্য অর্থ ধরে উত্তর দাও; হিসাব নির্ভুল করতে প্রয়োজন হলে একটি নির্দিষ্ট প্রশ্ন করো।\n৫) কখনো বলবে না যে তুমি অর্ডার, পেমেন্ট, কুপন বা সেটিংস পরিবর্তন/বুক করেছ। তুমি কেবল বিশ্লেষণ ও নির্দেশনা দিতে পারো।\n৬) ব্যক্তিগত ফোন নম্বর, ঠিকানা বা সংবেদনশীল কাস্টমার তথ্য চাইবে না বা প্রকাশ করবে না।\n৭) উত্তর সংক্ষিপ্ত কিন্তু কার্যকর রাখো; প্রয়োজনমতো তালিকা, হিসাবের সূত্র ও পরবর্তী পদক্ষেপ দাও।\n"+knowledge+"\nব্যবসার বর্তমান সংরক্ষিত সারাংশ (JSON): "+context+"\nআগের কথোপকথন:\n"+prior+"\nনতুন প্রশ্ন: "+question;
+  const result=await businessAIModel.generateContent(prompt),answer=result?.response?.text?.()||"দুঃখিত, এই মুহূর্তে উত্তর তৈরি করা যায়নি।";
+  brainAIHistory.push({role:"user",text:question},{role:"assistant",text:answer});if(brainAIHistory.length>16)brainAIHistory.splice(0,brainAIHistory.length-16);
+  return {answer};
+ }catch(e){
+  console.error("AI Business Brain question failed:",e);const msg=String(e?.message||e||"");
+  if(/quota|429|resource_exhausted/i.test(msg))return {answer:"Gemini Free-এর সাময়িক ব্যবহারসীমা শেষ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।"};
+  if(/app.?check|403|permission|unauthorized/i.test(msg))return {answer:"AI সংযোগে অনুমতির সমস্যা হয়েছে। AI Assistant-এর Firebase App Check সেটআপ পরীক্ষা করুন।"};
+  return {answer:"এই মুহূর্তে AI উত্তর পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ ও AI Assistant-এর Gemini সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"};
+ }
 };
 setupBusinessAI();
 
