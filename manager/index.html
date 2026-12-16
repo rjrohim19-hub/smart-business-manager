@@ -2097,9 +2097,11 @@ setupBusinessAI();
 </script>
 
 <style id="sbm-notification-center-style">
-#sbmNotifModal{position:fixed;inset:0;z-index:99999;background:#030914cc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px}
-#sbmNotifModal.show{display:flex}
-#sbmNotifModal .sbm-notif-card{width:min(620px,100%);max-height:88vh;overflow:auto;background:#172333;border:1px solid #ffffff24;border-radius:20px;padding:18px;color:#f2f7ff;box-shadow:0 24px 80px #0009}
+#sbmNotifModal{position:fixed;inset:0;z-index:99999;background:rgba(2,8,18,.18);backdrop-filter:blur(2px);display:block;visibility:hidden;pointer-events:none;opacity:0;transition:opacity .24s ease,visibility .24s ease}
+#sbmNotifModal.show{visibility:visible;pointer-events:auto;opacity:1}
+#sbmNotifModal .sbm-notif-card{position:absolute;top:0;right:0;width:min(390px,calc(100vw - 18px));height:100%;max-height:100dvh;overflow:auto;background:linear-gradient(160deg,#202d3d 0%,#121d2b 100%);border:1px solid #ffffff20;border-right:0;border-radius:20px 0 0 20px;padding:18px;color:#f2f7ff;box-shadow:-18px 0 55px #0007;transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sbmNotifModal.show .sbm-notif-card{transform:translateX(0)}
+@media(max-width:480px){#sbmNotifModal .sbm-notif-card{width:min(360px,calc(100vw - 14px));padding:15px}}
 #sbmNotifModal .sbm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 #sbmNotifModal .sbm-notif-head h3{margin:0;font-size:18px}
 #sbmNotifModal .sbm-notif-close{border:1px solid #ffffff25;background:#ffffff12;color:#fff;border-radius:10px;padding:7px 12px}
