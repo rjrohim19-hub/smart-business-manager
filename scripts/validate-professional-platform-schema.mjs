@@ -12,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -32,6 +32,9 @@ assert.ok(schema.invariants.includes("Sales target progress is calculated from u
 assert.equal(schema.dueReminderModel.fields.reminderConsent.default, false);
 assert.equal(schema.dueReminderModel.delivery, "manual-review-only; no automatic SMS, WhatsApp or email sending");
 assert.ok(schema.invariants.some(value => value.includes("Due reminders require explicit customer consent")));
+assert.equal(schema.dashboardNotificationModel.delivery, "in-app only; no automatic push, SMS, WhatsApp or email delivery");
+assert.ok(schema.invariants.some(value => value.includes("Dashboard notifications are tenant-scoped")));
+assert.deepEqual(schema.dashboardNotificationModel.fields.metadata.allowlistedKeys, ["orderId","customerId","amount","status","targetId","expenseId"]);
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
 console.log("Professional platform schema validation passed (design baseline only).");
