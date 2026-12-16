@@ -37,3 +37,14 @@
 
 ## Next safe engineering task
 Complete the Professional Platform foundation audit and establish a tested staging path. Do not migrate legacy records, publish new Firestore rules, or enable new public writes to Manager collections until the security and rollback gates pass.
+
+
+## Mainline clarification — 2026-12-16
+
+The live static Manager is hosted at the GitHub Pages URL and the Pages workflow publishes only `manager/`. Its current browser code calls the relative `/api/admin-access` route, while `api/admin-access.js` is a serverless backend handler and is not executed by GitHub Pages. Treat this as a confirmed hosting/API-origin mismatch until the frontend is configured to call a verified external API origin with strict CORS and the production API deployment is tested.
+
+The Manager's current sidebar has nine destinations: Dashboard, New Order, Orders, Customer Accounts, Smart Tools, AI Assistant, Reports, Backup, and Settings. Finance, HR, supplier/purchase, courier, marketing, documents/invoices, and security workspaces are not yet exposed as dedicated pages.
+
+Professional module files under `manager/modules/` currently provide isolated domain helpers and test contracts. Their presence does not mean they are connected to Firebase or the Manager UI. SaaS schema and migration files are design documents, not a production multi-tenant runtime.
+
+The GitHub Pages deployment run `49771487470` for main commit `04147a593f9751da9fd445e402201529aecdd810` completed with successful build and deploy jobs. This confirms static publication only, not login, API, Firebase rules, or business-data operations.
