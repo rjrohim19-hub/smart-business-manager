@@ -2269,7 +2269,24 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item{background:#ffffff0c;borde
   const label=document.createElement("label");label.textContent="নোটের ধরন";label.style.cssText="display:block;margin:8px 0 4px;color:#cbd8e8";
   const time=document.createElement("input");time.type="datetime-local";time.id="sbmReminderAt";time.style.cssText="display:none;width:100%;margin:7px 0;padding:11px;border-radius:10px;background:#101a29;color:#fff;border:1px solid #ffffff28";
   const timeLabel=document.createElement("label");timeLabel.textContent="কল করার তারিখ ও সময়";timeLabel.htmlFor=time.id;timeLabel.style.cssText="display:none;margin:5px 0;color:#cbd8e8";
-  const textarea=document.getElementById("customerNoteText");form.insertBefore(label,textarea);form.insertBefore(type,textarea);form.insertBefore(timeLabel,textarea);form.insertBefore(time,textarea);
+  const textarea=document.getElementById("customerNoteText");
+  const customerSelect=document.getElementById("customerNoteSelect");
+  const picker=document.createElement("div");picker.className="customer-note-search";picker.style.cssText="position:relative;margin:8px 0";
+  const search=document.createElement("input");search.type="search";search.id="customerNoteSearch";search.placeholder="🔎 কাস্টমারের নাম বা মোবাইল নম্বর লিখুন";search.autocomplete="off";search.style.cssText="width:100%;padding:12px;border-radius:12px;background:#101a29;color:#fff;border:1px solid #ffffff28";
+  const results=document.createElement("div");results.id="customerNoteSearchResults";results.style.cssText="display:none;position:relative;max-height:220px;overflow:auto;margin-top:6px;border:1px solid #ffffff22;border-radius:12px;background:#172333;z-index:5";
+  picker.append(search,results);form.insertBefore(picker,customerSelect.closest(".custom-select-wrap")||customerSelect);
+  const oldWrap=customerSelect.closest(".custom-select-wrap");if(oldWrap)oldWrap.style.display="none";else customerSelect.style.display="none";
+  function drawCustomerMatches(){
+   const q=search.value.trim().toLocaleLowerCase(),opts=Array.from(customerSelect.options).slice(1);
+   const matches=opts.filter(o=>!q||o.textContent.toLocaleLowerCase().includes(q)||o.value.toLocaleLowerCase().includes(q)).slice(0,10);
+   results.innerHTML="";
+   if(!matches.length){const empty=document.createElement("div");empty.textContent="কোনো কাস্টমার পাওয়া যায়নি";empty.style.cssText="padding:12px;color:#aebdd0";results.appendChild(empty)}
+   matches.forEach(option=>{const item=document.createElement("button");item.type="button";item.textContent=option.textContent;item.style.cssText="display:block;width:100%;text-align:left;padding:12px;background:transparent;color:#eef6ff;border:0;border-bottom:1px solid #ffffff12";item.addEventListener("click",()=>{customerSelect.value=option.value;customerSelect.dispatchEvent(new Event("change",{bubbles:true}));search.value=option.textContent;results.style.display="none"});results.appendChild(item)});
+   results.style.display="block";
+  }
+  search.addEventListener("input",drawCustomerMatches);search.addEventListener("focus",drawCustomerMatches);
+  customerSelect.addEventListener("change",()=>{const chosen=customerSelect.selectedOptions[0];if(chosen&&chosen.value)search.value=chosen.textContent});
+  form.insertBefore(label,textarea);form.insertBefore(type,textarea);form.insertBefore(timeLabel,textarea);form.insertBefore(time,textarea);
   type.addEventListener("change",()=>{const show=type.value==="reminder";time.style.display=show?"block":"none";timeLabel.style.display=show?"block":"none"});
   if("Notification" in window&&Notification.permission==="default"){const ask=document.createElement("button");ask.type="button";ask.className="btn secondary";ask.textContent="🔔 ব্রাউজার নোটিফিকেশন চালু করুন";ask.style.marginTop="8px";ask.onclick=()=>Notification.requestPermission().then(p=>{ask.textContent=p==="granted"?"✓ নোটিফিকেশন অনুমতি চালু":"অনুমতি দেওয়া হয়নি"});form.appendChild(ask)}
  }
