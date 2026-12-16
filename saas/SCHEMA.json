@@ -102,7 +102,8 @@
     "notifications",
     "auditLogs",
     "customerLedger",
-    "orderTimeline"
+    "orderTimeline",
+    "salesTargets"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -111,7 +112,8 @@
     "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
     "Public catalog projections must not contain cost, margin, customer, or private order data.",
     "Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field.",
-    "Order timeline events are append-only and scoped to one business and order; corrections are new events, not silent edits or deletions."
+    "Order timeline events are append-only and scoped to one business and order; corrections are new events, not silent edits or deletions.",
+    "Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -241,5 +243,53 @@
       }
     },
     "immutability": "append-only; corrections are new events"
+  },
+  "salesTargetModel": {
+    "collection": "businesses/{businessId}/salesTargets",
+    "fields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 100
+      },
+      "period": {
+        "type": "enum",
+        "values": [
+          "daily",
+          "weekly",
+          "monthly",
+          "custom"
+        ]
+      },
+      "metric": {
+        "type": "enum",
+        "values": [
+          "revenue",
+          "orders"
+        ]
+      },
+      "goal": {
+        "type": "number",
+        "required": true,
+        "minimum": 0.01
+      },
+      "startAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "endAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "createdBy": {
+        "type": "string",
+        "serverManaged": true
+      }
+    },
+    "achievementRule": "only unique delivered orders for the same business within the inclusive target date window count; revenue is gross delivered order value, not net profit or cash collected"
   }
 }
