@@ -1455,6 +1455,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <button class="suite-tab-btn" type="button" data-suite-tab="invoice" onclick="switchSuiteTab('invoice')">🧾 Invoice</button>
   <button class="suite-tab-btn" type="button" data-suite-tab="team" onclick="switchSuiteTab('team')">🧑‍💼 Team & Log</button>
   <button class="suite-tab-btn" type="button" data-suite-tab="advisor" onclick="switchSuiteTab('advisor')">✦ Business Advisor</button>
+  <button class="suite-tab-btn" type="button" data-suite-tab="analytics" onclick="switchSuiteTab('analytics')">📊 Category Analytics</button>
   <button class="suite-tab-btn" type="button" data-suite-tab="workspace" onclick="switchSuiteTab('workspace')">⚙ Workspace & Backup</button>
  </div>
 
@@ -1469,6 +1470,18 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
    </div>
    <div class="suite-field"><label for="suiteCrmSearch">কাস্টমার খুঁজুন</label><input id="suiteCrmSearch" type="search" placeholder="নাম বা মোবাইল নম্বর..." oninput="renderSuiteCRM()"></div>
    <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>কাস্টমার</th><th>মোবাইল</th><th>অর্ডার</th><th>Delivered Sales</th><th>বকেয়া</th><th>শেষ অর্ডার</th><th>ধরন</th></tr></thead><tbody id="suiteCrmRows"><tr><td colspan="7" class="suite-empty">লোড হচ্ছে...</td></tr></tbody></table></div>
+   <div style="margin-top:22px;border-top:1px solid #ffffff18;padding-top:18px">
+    <div class="suite-panel-head"><div><h3>🔔 Customer Follow-up Reminder</h3><p>যে কাস্টমারকে পরে ফোন বা মেসেজ করতে হবে, তার রিমাইন্ডার লিখে রাখুন।</p></div></div>
+    <form onsubmit="addSuiteFollowup(event)">
+     <div class="suite-form-grid">
+      <div class="suite-field"><label for="suiteFollowupCustomer">কাস্টমার</label><select id="suiteFollowupCustomer" required><option value="">কাস্টমার নির্বাচন করুন</option></select></div>
+      <div class="suite-field"><label for="suiteFollowupDate">ফলো-আপের তারিখ</label><input id="suiteFollowupDate" type="date" required></div>
+      <div class="suite-field"><label for="suiteFollowupReason">কারণ / নোট</label><input id="suiteFollowupReason" maxlength="180" required placeholder="যেমন বকেয়া পেমেন্ট / নতুন অর্ডার"></div>
+     </div>
+     <div class="suite-actions"><button class="btn" type="submit">＋ রিমাইন্ডার যোগ করুন</button></div>
+    </form>
+    <div id="suiteFollowupRows" class="suite-list"></div>
+   </div>
    <p class="suite-note">Repeat Customer = একই মোবাইল/নামে একাধিক অর্ডার। বিক্রির হিসাবে শুধু Delivery Done অর্ডার গণনা করা হয়।</p>
   </div>
  </div>
@@ -1495,6 +1508,16 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
    </form>
    <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>তারিখ</th><th>ধরন</th><th>ক্যাটাগরি</th><th>পরিমাণ</th><th>মাধ্যম</th><th>বিবরণ</th><th>অ্যাকশন</th></tr></thead><tbody id="suiteCashRows"></tbody></table></div>
    <p class="suite-note">গুরুত্বপূর্ণ: অর্ডারের বিক্রি বা কাস্টমারের জমা টাকা এখানে আবার আয় হিসেবে যোগ করবেন না। এতে একই টাকা দুবার গণনা হতে পারে। এই Cashbook বর্তমানে আলাদা অন্যান্য আয়/খরচের হিসাব রাখে।</p>
+   <div style="margin-top:18px;border-top:1px solid #ffffff18;padding-top:17px">
+    <h3 style="margin:0 0 12px">📈 Cash Collection Outlook</h3>
+    <div class="suite-metrics">
+     <div class="suite-metric"><small>Delivered অর্ডারের বকেয়া</small><strong id="suiteDeliveredReceivable">৳০</strong></div>
+     <div class="suite-metric"><small>Pending অর্ডারের সম্ভাব্য আদায়</small><strong id="suitePendingPotential">৳০</strong></div>
+     <div class="suite-metric"><small>Pending অর্ডার সংখ্যা</small><strong id="suitePendingCount">০</strong></div>
+     <div class="suite-metric"><small>রেকর্ড করা Cash Net</small><strong id="suiteCashRecordedNet">৳০</strong></div>
+    </div>
+    <p class="suite-note">এটি পরিকল্পনার জন্য একটি সম্ভাব্য আদায়ের চিত্র, নিশ্চিত ভবিষ্যৎ ক্যাশফ্লো নয়। Delivered বকেয়া এখনো হাতে পাওয়া টাকা নয়; Pending অর্ডার ডেলিভারি না হওয়া পর্যন্ত বিক্রি বা নগদ আয় হিসেবে গণ্য নয়।</p>
+   </div>
   </div>
  </div>
 
@@ -1565,6 +1588,19 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   </div>
  </div>
 
+ <div class="suite-tab-panel" id="suitePanel-analytics" hidden>
+  <div class="glass suite-panel">
+   <div class="suite-panel-head"><div><h3>📊 Product Category Performance</h3><p>কোন ক্যাটাগরিতে কত বিক্রি, লাভ ও রিটার্ন হয়েছে—অর্ডারের বর্তমান তথ্য থেকে দেখুন।</p></div><span class="suite-status">Order data analysis</span></div>
+   <div class="suite-metrics">
+    <div class="suite-metric"><small>সেরা বিক্রির ক্যাটাগরি</small><strong id="suiteTopCategory">—</strong></div>
+    <div class="suite-metric"><small>Delivered Categories</small><strong id="suiteCategoryCount">০</strong></div>
+    <div class="suite-metric"><small>মোট Delivered Sales</small><strong id="suiteCategorySales">৳০</strong></div>
+    <div class="suite-metric"><small>Delivered Profit</small><strong id="suiteCategoryProfit">৳০</strong></div>
+   </div>
+   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>ক্যাটাগরি</th><th>অর্ডার</th><th>Delivered</th><th>রিটার্ন</th><th>Delivered Sales</th><th>Profit</th><th>Return Rate</th></tr></thead><tbody id="suiteCategoryRows"></tbody></table></div>
+   <p class="suite-note">লাভের হিসাব বিদ্যমান orderProfit() নিয়ম ব্যবহার করে। ক্যাটাগরির নাম অর্ডারে যেভাবে লেখা আছে সেভাবেই গণনা হয়; এটি স্টক বা ইনভেন্টরি ট্র্যাক করে না।</p>
+  </div>
+ </div>
  <div class="suite-tab-panel" id="suitePanel-workspace" hidden>
   <div class="glass suite-panel">
    <div class="suite-panel-head"><div><h3>⚙ Business Profile & Workspace</h3><p>ইনভয়েসে দেখানোর জন্য ব্যবসার নাম, যোগাযোগ ও ঠিকানা সংরক্ষণ করুন।</p></div><span class="suite-status">This browser</span></div>
