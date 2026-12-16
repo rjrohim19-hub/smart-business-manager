@@ -105,7 +105,8 @@
     "orderTimeline",
     "salesTargets",
     "dueReminderPreferences",
-    "reminderEvents"
+    "reminderEvents",
+    "notificationUserState"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -116,7 +117,8 @@
     "Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field.",
     "Order timeline events are append-only and scoped to one business and order; corrections are new events, not silent edits or deletions.",
     "Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded.",
-    "Due reminders require explicit customer consent, a positive outstanding balance, tenant scope, a reminder cap and cooldown; the system creates manual-review candidates only and never sends messages automatically."
+    "Due reminders require explicit customer consent, a positive outstanding balance, tenant scope, a reminder cap and cooldown; the system creates manual-review candidates only and never sends messages automatically.",
+    "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -332,5 +334,97 @@
     },
     "delivery": "manual-review-only; no automatic SMS, WhatsApp or email sending",
     "eligibility": "same-tenant customer, explicit consent, positive due balance, due date reached, below reminder cap and outside cooldown"
+  },
+  "dashboardNotificationModel": {
+    "collection": "businesses/{businessId}/notifications",
+    "userStateCollection": "businesses/{businessId}/members/{uid}/notificationUserState",
+    "eventTypes": [
+      "order_created",
+      "order_status_changed",
+      "payment_received",
+      "customer_due",
+      "due_reminder_ready",
+      "sales_target_reached",
+      "expense_recorded",
+      "system_notice"
+    ],
+    "fields": {
+      "type": {
+        "type": "enum",
+        "values": [
+          "order_created",
+          "order_status_changed",
+          "payment_received",
+          "customer_due",
+          "due_reminder_ready",
+          "sales_target_reached",
+          "expense_recorded",
+          "system_notice"
+        ],
+        "required": true
+      },
+      "severity": {
+        "type": "enum",
+        "values": [
+          "info",
+          "success",
+          "warning",
+          "critical"
+        ],
+        "default": "info"
+      },
+      "title": {
+        "type": "string",
+        "required": true,
+        "maxLength": 100
+      },
+      "body": {
+        "type": "string",
+        "required": true,
+        "maxLength": 240
+      },
+      "audience": {
+        "type": "string[]",
+        "values": [
+          "owner",
+          "admin",
+          "manager",
+          "staff"
+        ]
+      },
+      "metadata": {
+        "type": "object",
+        "validatedByServer": true,
+        "allowlistedKeys": [
+          "orderId",
+          "customerId",
+          "amount",
+          "status",
+          "targetId",
+          "expenseId"
+        ]
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "userStateFields": {
+      "notificationId": {
+        "type": "string",
+        "required": true
+      },
+      "isRead": {
+        "type": "boolean"
+      },
+      "isDismissed": {
+        "type": "boolean"
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "delivery": "in-app only; no automatic push, SMS, WhatsApp or email delivery"
   }
 }
