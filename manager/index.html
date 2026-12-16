@@ -323,21 +323,14 @@ body.printing-report{background:#fff!important}
  .report-box h2{font-size:20px}
 }
 
-/* AI assistant */
-.ai-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:16px;align-items:start}
-.ai-chat{min-height:430px;display:flex;flex-direction:column;gap:12px}
-.ai-messages{display:flex;flex-direction:column;gap:10px;min-height:250px;max-height:480px;overflow:auto;padding:4px 2px}
-.ai-msg{max-width:92%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:'Hind Siliguri',sans-serif;font-size:14px;line-height:1.75}
-.ai-msg.bot{align-self:flex-start;background:linear-gradient(145deg,rgba(20,112,190,.25),rgba(27,44,70,.8));border:1px solid #36aaff44}
-.ai-msg.user{align-self:flex-end;background:linear-gradient(120deg,#087fff,#354fcb);border:1px solid #5dbaff66}
-.ai-input-row{display:flex;gap:9px;align-items:end}
-.ai-input-row textarea{flex:1;min-height:58px;max-height:130px;resize:vertical;padding:12px;border-radius:14px;border:1px solid rgba(135,185,255,.25);background:rgba(16,21,29,.92);color:#fff}
-.ai-suggestions{display:flex;gap:8px;flex-wrap:wrap}
-.ai-suggestions button{border:1px solid #168fff66;border-radius:22px;padding:8px 11px;background:#0d315d;color:#dceeff;font-family:'Hind Siliguri',sans-serif;font-size:12px}
-.ai-status{padding:10px 12px;border-radius:12px;background:#0c2d4a;border:1px solid #2a8fc966;color:#bfeaff;font-size:13px}
-@media(max-width:900px){.ai-layout{grid-template-columns:1fr}}
-@media(max-width:560px){.ai-chat{min-height:360px}.ai-messages{max-height:390px}.ai-msg{max-width:98%}.ai-input-row .btn{padding:10px 12px}}
-
+/* AI system hub */
+.ai-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+.ai-hub-card{min-width:0;padding:20px;background:linear-gradient(145deg,rgba(24,69,115,.42),rgba(14,31,55,.86))}
+.ai-hub-card h3{font-size:19px;margin:13px 0 8px}
+.ai-hub-icon{font-size:34px;margin-bottom:10px}
+.ai-hub-card .btn{margin-top:12px;width:100%}
+.ai-hub-note{margin-top:16px;padding:14px 16px;border-radius:14px;background:#168fff12;border:1px solid #168fff35;color:#cfe2ff;font:14px/1.8 'Hind Siliguri',sans-serif}
+@media(max-width:700px){.ai-hub-grid{grid-template-columns:1fr}.ai-hub-card{padding:16px}}
 
 /* Mobile header overflow fix */
 @media(max-width:560px){
@@ -1394,43 +1387,28 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <article class="glass panel brain-card"><h3>🛡️ ৫. Smart Mistake Detector</h3><p class="note">সম্ভাব্য ডাটা-ভুল ও অস্বাভাবিকতা শনাক্ত করবে; নিজে থেকে কিছু সংশোধন করবে না।</p><div id="brainMistakes" class="brain-list"></div></article>
   <article class="glass panel brain-card brain-wide"><div class="panel-title"><h3>☀️ ৬. Daily Business Autopilot</h3><span class="status done">DAILY BRIEF</span></div><div id="brainDailyBrief" class="brain-list"></div></article>
  </div>
- <p class="note brain-disclaimer">এই পেজে ব্যবসার সংকেত, পূর্বাভাস, সিমুলেশন ও ভুল শনাক্তকরণ থাকবে। স্বাভাবিক ভাষায় প্রশ্নোত্তরের জন্য সাইডবারের AI Assistant ব্যবহার করুন।</p>
+ <p class="note brain-disclaimer">এই পেজে ব্যবসার সংকেত, পূর্বাভাস, সিমুলেশন ও ভুল শনাক্তকরণ থাকবে। সাধারণ ব্যবসায়িক প্রশ্নের জন্য AI সিস্টেম কেন্দ্র থেকে Business Knowledge Center খুলুন।</p>
 </section>
 
 <section class="page" id="aiassistant">
  <div class="glass panel">
-  <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🤖</span><h3>Offline Business Assistant</h3></div><span class="status done">NO API · OFFLINE</span></div>
-  <p class="note">নিজস্ব বাংলা প্রশ্ন-উত্তরভান্ডার থেকে উত্তর দিন। Gmail, Gemini API বা বাইরের AI সংযোগ প্রয়োজন নেই। প্রশ্নের ভাষা বদলালেও কাছাকাছি অর্থের প্রশ্ন খুঁজে উত্তর দেওয়ার চেষ্টা করবে।</p>
-  <div class="ai-layout">
-   <div class="glass panel ai-chat">
-    <div id="aiStatus" class="ai-status">অফলাইন জ্ঞানভান্ডার প্রস্তুত হচ্ছে…</div>
-    <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-msg bot">আসসালামু আলাইকুম! আমি আপনার নিজস্ব Business Knowledge Assistant।
-
-বিক্রি, মার্কেটিং, লাভ-ক্ষতি, কাস্টমার, ডেলিভারি ও ব্যবসা উন্নয়ন নিয়ে প্রশ্ন করুন। আমার উত্তরগুলো সংরক্ষিত জ্ঞানভান্ডার থেকে আসবে।</div></div>
-    <div class="ai-suggestions">
-     <button type="button" onclick="aiAskSuggestion('ফেসবুকে বিক্রি বাড়াব কীভাবে')">📣 বিক্রি বাড়ানো</button>
-     <button type="button" onclick="aiAskSuggestion('পণ্যের লাভ কীভাবে হিসাব করব')">💰 লাভের হিসাব</button>
-     <button type="button" onclick="aiAskSuggestion('কাস্টমার অভিযোগ করলে কী করব')">🤝 কাস্টমার সার্ভিস</button>
-     <button type="button" onclick="aiAskSuggestion('রিটার্ন অর্ডার কমাব কীভাবে')">📦 রিটার্ন কমানো</button>
-     <button type="button" onclick="aiAskSuggestion('কম বাজেটে বিজ্ঞাপন চালাব কীভাবে')">🎯 কম বাজেটের বিজ্ঞাপন</button>
-    </div>
-    <div class="ai-input-row"><textarea id="aiPrompt" placeholder="আপনার প্রশ্ন লিখুন…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSendMessage()}"></textarea><button class="btn" id="aiSendBtn" type="button" onclick="aiSendMessage()">পাঠান ➤</button></div>
-    <small class="note">Enter = পাঠান · Shift + Enter = নতুন লাইন</small>
-   </div>
-   <div class="glass panel">
-    <div class="panel-title"><h3>📚 জ্ঞানভান্ডারের অবস্থা</h3></div>
-    <div class="insight-grid"><div class="insight-metric"><span>প্রস্তুত প্রশ্ন-উত্তর</span><strong id="knowledgeCount">—</strong><small>অফলাইন লাইব্রেরি</small></div><div class="insight-metric"><span>বিষয়</span><strong id="knowledgeCategories">—</strong><small>ব্যবসার বিভাগ</small></div></div>
-    <div id="localInsight" class="note" style="margin-top:14px">এখানে সংরক্ষিত জ্ঞানভান্ডারের তথ্য দেখা যাবে।</div>
-    <div style="height:1px;background:var(--line);margin:20px 0"></div>
-    <h3 style="font-size:16px">➕ নিজের প্রশ্ন ও উত্তর যোগ করুন</h3>
-    <p class="note">আপনার ব্যবসায় কাজে লাগে এমন নতুন প্রশ্ন-উত্তর এখানে যোগ করলে এই ব্রাউজারে সংরক্ষিত থাকবে এবং পরে উত্তর দিতে ব্যবহার হবে।</p>
-    <div class="field"><label for="knowledgeCategory">বিষয়</label><select id="knowledgeCategory"><option>বিক্রয়</option><option>মার্কেটিং</option><option>হিসাব ও মূল্য</option><option>কাস্টমার সার্ভিস</option><option>ডেলিভারি ও কুরিয়ার</option><option>ব্যবসার উন্নতি</option><option>সাধারণ ব্যবসা</option></select></div>
-    <div class="field"><label for="knowledgeQuestion">প্রশ্ন</label><input id="knowledgeQuestion" maxlength="220" placeholder="যেমন: কাস্টমার অর্ডার বাতিল করলে কী করব?"></div>
-    <div class="field"><label for="knowledgeAnswer">উত্তর</label><textarea id="knowledgeAnswer" rows="4" maxlength="1800" placeholder="সহজ ভাষায় সঠিক উত্তর লিখুন…"></textarea></div>
-    <button class="btn" style="width:100%" type="button" onclick="saveKnowledgeEntry()">জ্ঞানভান্ডারে সংরক্ষণ</button>
-    <button class="btn secondary" style="width:100%;margin-top:9px" type="button" onclick="runLocalBusinessInsight()">📊 আমার ব্যবসার হিসাব দেখুন</button>
-   </div>
+  <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🤖</span><h3>AI সিস্টেম কেন্দ্র</h3></div><span class="status done">SMART TOOLS</span></div>
+  <p class="note">এখানে ব্যবসার বুদ্ধিমান বিশ্লেষণ এবং সাজানো প্রশ্ন-উত্তরভান্ডার—দুটি আলাদা টুল রাখা হয়েছে। কোনটি কী কাজ করে তা নিচে পরিষ্কারভাবে দেওয়া হলো।</p>
+  <div class="ai-hub-grid">
+   <article class="glass panel ai-hub-card">
+    <div class="ai-hub-icon">📚</div><span class="status done">OFFLINE KNOWLEDGE</span>
+    <h3>Business Knowledge Center</h3>
+    <p class="note">ব্যবসা, বিক্রি, লাভ-ক্ষতি, দাম, মার্কেটিং, কাস্টমার ও ডেলিভারি নিয়ে প্রশ্ন লিখে সাজানো জ্ঞানভান্ডার থেকে উত্তর খুঁজুন। নিজের প্রশ্ন-উত্তরও যোগ করতে পারবেন।</p>
+    <button class="btn" type="button" onclick="location.href='./knowledge-center.html'">প্রশ্নভান্ডার খুলুন →</button>
+   </article>
+   <article class="glass panel ai-hub-card">
+    <div class="ai-hub-icon">🧠</div><span class="status pending">BUSINESS DATA ANALYSIS</span>
+    <h3>AI Business Brain</h3>
+    <p class="note">আপনার অ্যাপের অর্ডার ও হিসাবের তথ্য থেকে ব্যবসার সংকেত, বিক্রির পূর্বাভাস, মূল্য পরিবর্তনের সিমুলেশন, কাস্টমার বিশ্লেষণ এবং সম্ভাব্য ভুল দেখুন।</p>
+    <button class="btn" type="button" onclick="showPage('aibrain')">ব্যবসার বিশ্লেষণ খুলুন →</button>
+   </article>
   </div>
+  <div class="ai-hub-note"><strong>একটি গুরুত্বপূর্ণ পার্থক্য:</strong> Knowledge Center সাধারণ ব্যবসায়িক প্রশ্নের উত্তর দেয়। Business Brain আপনার সংরক্ষিত ব্যবসার ডেটা বিশ্লেষণ করে। দুটোই আলাদা কাজ করে; কোনোটি আপনার অনুমতি ছাড়া অর্ডার বা হিসাব পরিবর্তন করে না।</div>
  </div>
 </section>
 
@@ -2537,23 +2515,7 @@ async function restoreSuiteBackup(event){const file=event.target.files&&event.ta
 </script>
 
 <script src="./business-knowledge-bn.js"></script>
-<script type="module">
-let aiBusy=false;
-const customKey="sbm_offline_business_knowledge_v1";
-const el=id=>document.getElementById(id);
-function setAIStatus(message,ok=false){const node=el("aiStatus");if(node){node.textContent=message;node.style.color=ok?"#8dffd6":"#bfeaff"}}
-function appendAIMessage(text,role="bot"){const host=el("aiMessages");if(!host)return;const div=document.createElement("div");div.className="ai-msg "+(role==="user"?"user":"bot");div.textContent=text;host.appendChild(div);host.scrollTop=host.scrollHeight}
-function readCustom(){try{const x=JSON.parse(localStorage.getItem(customKey)||"[]");return Array.isArray(x)?x:[]}catch(e){return[]}}
-function businessSnapshot(){const all=Array.isArray(orders)?orders:[];const delivered=all.filter(o=>o.status==="Delivery Done"),returned=all.filter(o=>o.status==="Returned"),pending=all.filter(o=>o.status==="Pending");const sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),profit=all.reduce((n,o)=>n+orderProfit(o),0),dueTotal=all.reduce((n,o)=>n+due(o),0);return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal}}
-function localInsightText(){const x=businessSnapshot();if(!x.totalOrders)return "এখনো কোনো অর্ডার সংরক্ষিত নেই। প্রথমে নতুন অর্ডার যোগ করুন।";return "মোট অর্ডার: "+x.totalOrders+"টি\nডেলিভারি সম্পন্ন: "+x.delivered+"টি\nপেন্ডিং: "+x.pending+"টি\nরিটার্ন: "+x.returned+"টি\nমোট বিক্রি: "+money(x.totalSales)+"\nআনুমানিক লাভ: "+money(x.totalProfit)+"\nমোট বাকি: "+money(x.totalDue)+"\n\nএই হিসাব অ্যাপের সংরক্ষিত অর্ডার থেকে তৈরি।"}
-window.runLocalBusinessInsight=function(){const out=el("localInsight");if(out)out.textContent=localInsightText()};
-function refreshKnowledgeStats(){const base=window.BusinessKnowledge?window.BusinessKnowledge.count():0,custom=readCustom();if(el("knowledgeCount"))el("knowledgeCount").textContent=(base+custom.length).toLocaleString("en-US");if(el("knowledgeCategories"))el("knowledgeCategories").textContent=window.BusinessKnowledge?window.BusinessKnowledge.categories().length+"টি":"—";if(el("localInsight"))el("localInsight").textContent="প্রস্তুত "+base+"টি প্রাথমিক প্রশ্ন-উত্তর এবং আপনার যোগ করা "+custom.length+"টি নিজস্ব প্রশ্ন-উত্তর।"}
-window.saveKnowledgeEntry=function(){const q=(el("knowledgeQuestion")?.value||"").trim(),answer=(el("knowledgeAnswer")?.value||"").trim(),category=el("knowledgeCategory")?.value||"সাধারণ ব্যবসা";if(q.length<5||answer.length<15){alert("প্রশ্ন কমপক্ষে ৫ অক্ষর এবং উত্তর কমপক্ষে ১৫ অক্ষর লিখুন।");return}const list=readCustom();list.unshift({id:"custom-"+Date.now(),category,questions:[q],keywords:q.split(/\s+/),answer});try{localStorage.setItem(customKey,JSON.stringify(list));el("knowledgeQuestion").value="";el("knowledgeAnswer").value="";refreshKnowledgeStats();setAIStatus("নতুন প্রশ্ন-উত্তর এই ব্রাউজারে সংরক্ষিত হয়েছে।",true);alert("প্রশ্ন-উত্তর জ্ঞানভান্ডারে যোগ হয়েছে।")}catch(e){alert("সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ পরীক্ষা করুন।")}};
-window.aiAskSuggestion=function(question){const input=el("aiPrompt");if(input){input.value=question;window.aiSendMessage()}};
-window.aiSendMessage=function(){const input=el("aiPrompt"),btn=el("aiSendBtn"),question=(input?.value||"").trim();if(!question||aiBusy)return;if(question.length>1200){alert("প্রশ্নটি ১২০০ অক্ষরের মধ্যে রাখুন।");return}appendAIMessage(question,"user");input.value="";aiBusy=true;if(btn)btn.disabled=true;try{let result=window.BusinessKnowledge?window.BusinessKnowledge.answer(question):{found:false,answer:"জ্ঞানভান্ডার লোড হয়নি। পেজ রিফ্রেশ করুন।"};if(!result.found){const words=question.toLowerCase().split(/[^a-z0-9\u0980-\u09ff]+/).filter(w=>w.length>2);let best=null,score=0;readCustom().forEach(e=>{const source=[...(e.questions||[]),...(e.keywords||[])].join(" ").toLowerCase();const n=words.filter(w=>source.includes(w)).length;if(n>score){score=n;best=e}});if(best&&score>=2)result={found:true,category:best.category,answer:best.answer}}if(result.found){appendAIMessage((result.category?"【"+result.category+"】\n":"")+result.answer);setAIStatus("নিজস্ব অফলাইন জ্ঞানভান্ডার থেকে উত্তর দেওয়া হয়েছে।",true)}else{appendAIMessage(result.answer);setAIStatus("মিল পাওয়া যায়নি — নতুন প্রশ্ন-উত্তর যোগ করা যেতে পারে।")}}catch(e){console.error(e);appendAIMessage("দুঃখিত, প্রশ্ন খুঁজতে সমস্যা হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");setAIStatus("জ্ঞানভান্ডারে সমস্যা হয়েছে।")}finally{aiBusy=false;if(btn)btn.disabled=false}};
-window.retryBusinessAI=function(){setAIStatus("এই Assistant সম্পূর্ণ অফলাইন — কোনো API সংযোগ লাগে না।",true)};
-document.addEventListener("DOMContentLoaded",function(){refreshKnowledgeStats();setAIStatus("অফলাইন জ্ঞানভান্ডার প্রস্তুত — "+(window.BusinessKnowledge?window.BusinessKnowledge.count():0)+"টি প্রশ্ন-উত্তর পাওয়া গেছে।",true)});
-</script>
+
 
 <script id="sbm-entry-screen-controller">
 (function(){
