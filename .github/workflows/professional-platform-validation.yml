@@ -38,5 +38,7 @@ jobs:
         run: node --test scripts/test-courier-domain.mjs
       - name: Test courier order and finance integration contract
         run: node --test scripts/test-courier-finance-integration.mjs
+      - name: Test employee HR and payroll finance domain
+        run: node --test scripts/test-hr-domain.mjs
       - name: Check schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
