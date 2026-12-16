@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rjrohim19-hub.github.io/smart-business-manager/sitemap.xml
