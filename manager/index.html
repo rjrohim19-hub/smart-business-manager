@@ -870,29 +870,110 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
  #dashboard .dashboard-middle .legend-row{font-size:8px}
  #dashboard .dashboard-middle .legend-row b{font-size:8px}
 }
-</style></head>
+</style><style id="glass-sidebar-v5">
+/* Glassy Sidebar V5 — isolated manager navigation redesign */
+.sidebar{
+ width:86px;box-sizing:border-box;padding:16px 10px 14px;gap:10px;
+ background:linear-gradient(160deg,rgba(30,34,43,.84),rgba(83,55,45,.78) 62%,rgba(132,76,45,.72));
+ border:1px solid rgba(255,255,255,.24);border-left:0;border-radius:0 25px 25px 0;
+ box-shadow:12px 0 38px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25);
+ backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);
+ transition:width .28s ease,transform .28s ease,padding .28s ease;overflow-x:hidden;
+}
+.sidebar.expanded{width:286px;padding:18px 15px 15px}
+.glass-side-head{position:relative;display:flex;align-items:center;justify-content:center;min-height:58px}
+.sidebar.expanded .glass-side-head{justify-content:flex-start}
+.sidebar .logo{padding:0;gap:11px;justify-content:center;min-width:0}
+.sidebar.expanded .logo{justify-content:flex-start}
+.sidebar .logo-icon{width:48px;height:48px;flex:0 0 48px;border-radius:16px;font-size:25px;box-shadow:0 7px 22px #ff8a4638,inset 0 1px 8px #ffffff55;background:linear-gradient(145deg,#ff9a5b,#d94b34 72%)}
+.logo-copy,.nav-label,.side-group-label,.side-search input,.side-search kbd,.side-profile-copy,.storage-copy{display:none}
+.sidebar.expanded .logo-copy,.sidebar.expanded .nav-label,.sidebar.expanded .side-group-label,.sidebar.expanded .side-search input,.sidebar.expanded .side-profile-copy,.sidebar.expanded .storage-copy{display:block}
+.logo-copy strong{font-size:17px;white-space:nowrap;letter-spacing:-.3px}
+.logo-copy small{font-size:11px;margin-top:3px;color:#f5e5dc;white-space:nowrap}
+.side-collapse{position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:1px solid #ffffff45;border-radius:50%;background:rgba(255,255,255,.88);color:#333;font-size:21px;line-height:1;display:grid;place-items:center;box-shadow:0 3px 12px #0003;z-index:2}
+.sidebar:not(.expanded) .side-collapse{right:-4px}
+.sidebar.expanded .side-collapse{right:-3px;transform:translateY(-50%) rotate(180deg)}
+.side-search{height:42px;min-height:42px;border-radius:14px;border:1px solid #ffffff26;background:rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;color:#fff}
+.sidebar.expanded .side-search{justify-content:flex-start}
+.side-search>span{font-size:21px;line-height:1}
+.side-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:13px}
+.side-search input::placeholder{color:#e6d9d2}
+.side-group-label{font-size:10px;letter-spacing:1.5px;color:#e8cbb8;font-weight:800;padding:4px 10px 0;text-transform:uppercase}
+.nav{gap:5px;flex:1;overflow-y:auto;overflow-x:hidden}
+.nav button,.side-extra button{position:relative;min-height:47px;padding:8px 0;justify-content:center;gap:12px;border:1px solid transparent;border-radius:15px;color:#fff;background:transparent;font-size:15px;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.sidebar.expanded .nav button,.sidebar.expanded .side-extra button{justify-content:flex-start;padding:8px 12px}
+.nav button .ico,.side-extra .ico{width:42px;height:42px;min-width:42px;display:grid;place-items:center;border-radius:13px;font-size:21px;background:rgba(255,255,255,.055);color:#fff}
+.sidebar.expanded .nav button .ico,.sidebar.expanded .side-extra .ico{width:32px;height:32px;min-width:32px;background:transparent}
+.nav button:hover,.side-extra button:hover{background:rgba(255,255,255,.13);border-color:#ffffff28;transform:translateX(2px)}
+.nav button.active{background:linear-gradient(110deg,rgba(255,255,255,.25),rgba(255,255,255,.08));border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 #ffffff30,0 5px 16px #0002}
+.nav button.active .ico{background:rgba(255,255,255,.16)}
+.sidebar:not(.expanded) .nav button{position:relative}
+.sidebar:not(.expanded) .nav button:hover:after{content:attr(title);position:absolute;left:57px;top:50%;transform:translateY(-50%);z-index:10;background:#24242a;color:#fff;border:1px solid #ffffff33;border-radius:9px;padding:7px 10px;font-size:12px;box-shadow:0 6px 18px #0005}
+.side-extra{display:flex;flex-direction:column;gap:4px;border-top:1px solid #ffffff24;padding-top:8px}
+.side-extra button{display:flex}
+.side-profile{display:flex;align-items:center;justify-content:center;position:relative;min-height:49px;border-top:1px solid #ffffff24;padding-top:9px}
+.sidebar.expanded .side-profile{justify-content:flex-start;gap:10px}
+.side-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff,#e8c7ad);color:#54382d;border:2px solid #ffffff9c}
+.side-profile-copy strong,.side-profile-copy small{display:block;white-space:nowrap}
+.side-profile-copy strong{font-size:13px}.side-profile-copy small{font-size:10px;color:#e9d8cd}
+.side-online{position:absolute;width:9px;height:9px;border-radius:50%;background:#45e6a1;border:2px solid #49352f;left:calc(50% + 11px);bottom:5px}
+.sidebar.expanded .side-online{left:29px}
+.side-bottom{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 2px 0;border-top:1px solid #ffffff20;color:#d8f9eb;font-size:10px;white-space:nowrap}
+.sidebar.expanded .side-bottom{justify-content:flex-start}
+.storage-shield{font-size:17px}
+.storage-copy small{display:block;color:#f2d6bd;font-size:9px;margin-top:2px}
+.main{margin-left:86px;width:calc(100% - 86px);transition:margin-left .28s ease,width .28s ease}
+body:has(.sidebar.expanded) .main{margin-left:286px;width:calc(100% - 286px)}
+.menu-backdrop{background:rgba(5,8,14,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+body[data-mood="day"] .sidebar{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(235,224,215,.9) 62%,rgba(224,190,164,.9));border-color:#ffffff;box-shadow:12px 0 38px #26374a20}
+body[data-mood="day"] .sidebar,body[data-mood="day"] .sidebar .nav button,body[data-mood="day"] .sidebar .side-extra button{color:#29384b}
+body[data-mood="day"] .logo-copy small,body[data-mood="day"] .side-group-label,body[data-mood="day"] .side-profile-copy small,body[data-mood="day"] .storage-copy small{color:#586477}
+body[data-mood="day"] .nav button .ico,body[data-mood="day"] .side-extra .ico{color:#34445a}
+@media(max-width:850px){
+ .sidebar,.sidebar.expanded{width:min(290px,86vw);padding:18px 15px 15px;left:0;top:10px;bottom:10px;height:auto;border-radius:0 25px 25px 0;transform:translateX(-110%);z-index:1300}
+ .sidebar.open{transform:translateX(0)}
+ .sidebar .glass-side-head,.sidebar.expanded .glass-side-head{justify-content:flex-start}
+ .sidebar .logo,.sidebar.expanded .logo{display:flex;justify-content:flex-start}.sidebar .side-bottom{display:flex;align-items:center;gap:8px}.sidebar .side-bottom span{margin:0}
+ .sidebar .logo-copy,.sidebar .nav-label,.sidebar .side-group-label,.sidebar .side-search input,.sidebar .side-profile-copy,.sidebar .storage-copy{display:block}
+ .sidebar .nav button,.sidebar .side-extra button{justify-content:flex-start;padding:8px 12px}
+ .sidebar .nav button .ico,.sidebar .side-extra button .ico{width:32px;height:32px;min-width:32px;background:transparent}
+ .sidebar .side-search{justify-content:flex-start}
+ .sidebar .side-online{left:29px}
+ .main,body:has(.sidebar.expanded) .main{margin:0;width:100%;padding-left:16px;padding-right:16px}
+}
+@media(prefers-reduced-motion:reduce){.sidebar,.main,.nav button,.side-extra button{transition:none!important}}
+</style>
+</head>
 <body>
 <div id="sbmToast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span class="toast-message"></span></div>
 <div class="app">
-<aside class="sidebar" id="sidebar">
- <div class="logo">
-  <div class="logo-icon">📈</div>
-  <div><strong>Smart<br>Business<br>Manager</strong><small>আপনার ব্যবসার সহজ হিসাব</small></div>
+<aside class="sidebar" id="sidebar" aria-label="প্রধান নেভিগেশন">
+ <div class="glass-side-head">
+  <div class="logo">
+   <div class="logo-icon">📈</div>
+   <div class="logo-copy"><strong>Smart Business</strong><small>আপনার ব্যবসার সহজ হিসাব</small></div>
+  </div>
+  <button class="side-collapse" type="button" onclick="toggleSidebarWidth()" aria-label="সাইডবার বড় বা ছোট করুন" title="সাইডবার বড় বা ছোট করুন">‹</button>
  </div>
+ <label class="side-search"><span>⌕</span><input id="sidebarSearch" type="search" placeholder="পেজ খুঁজুন..." aria-label="মেনু খুঁজুন"><kbd>⌕</kbd></label>
+ <div class="side-group-label">মূল মেনু</div>
  <nav class="nav">
-  <button class="active" data-page="dashboard"><span class="ico">⌂</span>হোম ড্যাশবোর্ড</button>
-  <button data-page="neworder"><span class="ico">＋</span>নতুন অর্ডার</button>
-  <button data-page="orders"><span class="ico">▣</span>অর্ডার লিস্ট</button>
-  <button data-page="customers"><span class="ico">♟</span>কাস্টমার হিসাব</button>
-  <button data-page="smarttools"><span class="ico">✦</span>স্মার্ট টুলস</button>
-  <button data-page="aiassistant"><span class="ico">🤖</span>AI Assistant</button>
-  <button data-page="reports"><span class="ico">▥</span>রিপোর্ট</button>
-  <button data-page="backup"><span class="ico">⇩</span>ডাউনলোড & ব্যাকআপ</button>
-  <button data-page="settings"><span class="ico">⚙</span>সেটিংস</button>
-  <button type="button" onclick="location.href='/store/admin.html'"><span class="ico">🛍️</span>Seller Store Admin</button>
-  <button type="button" onclick="logoutApp()"><span class="ico">⇥</span>লগআউট</button>
+  <button class="active" data-page="dashboard" title="হোম ড্যাশবোর্ড"><span class="ico">⌂</span><span class="nav-label">হোম ড্যাশবোর্ড</span></button>
+  <button data-page="neworder" title="নতুন অর্ডার"><span class="ico">＋</span><span class="nav-label">নতুন অর্ডার</span></button>
+  <button data-page="orders" title="অর্ডার লিস্ট"><span class="ico">▣</span><span class="nav-label">অর্ডার লিস্ট</span></button>
+  <button data-page="customers" title="কাস্টমার হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার হিসাব</span></button>
+  <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
+  <button data-page="aiassistant" title="AI Assistant"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
+  <button data-page="reports" title="রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
+  <button data-page="backup" title="ডাউনলোড & ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ডাউনলোড & ব্যাকআপ</span></button>
+  <button data-page="settings" title="সেটিংস"><span class="ico">⚙</span><span class="nav-label">সেটিংস</span></button>
  </nav>
- <div class="side-bottom">🛡️ Local Data Storage<span>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</span></div>
+ <div class="side-extra">
+  <button type="button" title="Seller Store Admin" onclick="location.href='/store/admin.html'"><span class="ico">🛍️</span><span class="nav-label">Seller Store Admin</span></button>
+  <button type="button" title="লগআউট" onclick="logoutApp()"><span class="ico">⇥</span><span class="nav-label">লগআউট</span></button>
+ </div>
+ <div class="side-profile"><div class="side-avatar">👤</div><div class="side-profile-copy"><strong>Admin</strong><small>Business Manager</small></div><span class="side-online"></span></div>
+ <div class="side-bottom"><span class="storage-shield">🛡️</span><span class="storage-copy">Local Data Storage<small>এই ব্রাউজারে হিসাব সংরক্ষিত হবে</small></span></div>
 </aside>
 <div class="menu-backdrop" id="menuBackdrop" onclick="closeMobileMenu()" aria-hidden="true"></div>
 
@@ -1502,6 +1583,9 @@ let sbmToastTimer=null;
 function showSuccessToast(message){const toast=$("sbmToast");if(!toast)return;toast.querySelector(".toast-message").textContent=message;toast.classList.add("show");clearTimeout(sbmToastTimer);sbmToastTimer=setTimeout(()=>toast.classList.remove("show"),3200)}
 function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
+function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches){closeMobileMenu();return;}const side=$("sidebar");side.classList.toggle("expanded");localStorage.setItem("sbmSidebarExpanded",side.classList.contains("expanded")?"1":"0");}
+(function(){const side=$("sidebar");if(side&&localStorage.getItem("sbmSidebarExpanded")==="1")side.classList.add("expanded");})();
+(function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
 function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll()}catch(e){console.error("Page refresh error:",e)}}
