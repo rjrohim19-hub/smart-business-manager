@@ -106,7 +106,10 @@
     "salesTargets",
     "dueReminderPreferences",
     "reminderEvents",
-    "notificationUserState"
+    "notificationUserState",
+    "suppliers",
+    "purchaseBills",
+    "supplierPayments"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -119,7 +122,8 @@
     "Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded.",
     "Due reminders require explicit customer consent, a positive outstanding balance, tenant scope, a reminder cap and cooldown; the system creates manual-review candidates only and never sends messages automatically.",
     "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets.",
-    "Profit and cash-flow reports are tenant-scoped; delivered order revenue is separate from recorded cash receipts, and customer receivables are never treated as cash."
+    "Profit and cash-flow reports are tenant-scoped; delivered order revenue is separate from recorded cash receipts, and customer receivables are never treated as cash.",
+    "Supplier balances are derived from active tenant-scoped purchase bills less recorded supplier payments; positive payable means the business owes the supplier."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -439,5 +443,126 @@
       "receivables": "customer ledger balance; never included in cash received",
       "status": "derived-report-only; no new persisted balance or live integration"
     }
+  },
+  "supplierPurchaseModel": {
+    "suppliersCollection": "businesses/{businessId}/suppliers",
+    "purchaseBillsCollection": "businesses/{businessId}/purchaseBills",
+    "supplierPaymentsCollection": "businesses/{businessId}/supplierPayments",
+    "supplierFields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "address": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1200
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      }
+    },
+    "billFields": {
+      "supplierId": {
+        "type": "string",
+        "required": true
+      },
+      "billNumber": {
+        "type": "string",
+        "required": true,
+        "maxLength": 80
+      },
+      "billDate": {
+        "type": "timestamp",
+        "required": true
+      },
+      "dueDate": {
+        "type": "timestamp"
+      },
+      "lines": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "description, quantity and unitCost; quantity is bill arithmetic only, not stock quantity"
+      },
+      "subtotal": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "adjustment": {
+        "type": "number",
+        "default": 0
+      },
+      "total": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "voided"
+        ],
+        "default": "active"
+      }
+    },
+    "paymentFields": {
+      "supplierId": {
+        "type": "string",
+        "required": true
+      },
+      "billId": {
+        "type": "string"
+      },
+      "amount": {
+        "type": "number",
+        "required": true,
+        "minimum": 0
+      },
+      "method": {
+        "type": "enum",
+        "values": [
+          "cash",
+          "bkash",
+          "nagad",
+          "rocket",
+          "bank_transfer",
+          "other"
+        ]
+      },
+      "date": {
+        "type": "timestamp",
+        "required": true
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "voided": {
+        "type": "boolean",
+        "serverManaged": true
+      }
+    },
+    "payableRule": "sum of active purchase bills less non-voided supplier payments; positive=business owes supplier; excess payment= supplier credit",
+    "stockTracking": "explicitly excluded; purchase quantities never mutate inventory or product stock",
+    "integration": "supplier payments must be linked to the finance ledger through a controlled server-side operation to avoid duplicate cash/expense entries",
+    "status": "design-only; no live integration"
   }
 }
