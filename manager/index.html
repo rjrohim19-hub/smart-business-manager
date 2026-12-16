@@ -2152,13 +2152,14 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item{background:#ffffff0c;borde
    const label=isDue?"বকেয়া টাকা পরিশোধ করতে হবে":isOrder?"নতুন অর্ডার এসেছে":isProblem?"কাস্টমারের সমস্যা দেখুন":isReminder?"নির্ধারিত সময়ে কাস্টমারকে কল করুন":"বিস্তারিত দেখতে চাপ দিন";
    const title=isDue?(String(x.title||"").includes("·")?x.title:(x.meta?.name?x.meta.name+"-এর বকেয়া টাকা":x.title||"কাস্টমারের বকেয়া টাকা")):x.title;
    const action='<div class="sbm-notif-actions"><button type="button" onclick="event.stopPropagation();openSBMNotificationTarget(\''+safeId+'\')">খুলুন ›</button><button type="button" class="done" onclick="event.stopPropagation();completeSBMNotification(\''+safeId+'\')">✓ সম্পন্ন</button></div>';
-   return '<article class="sbm-notif-item" role="button" tabindex="0" onclick="openSBMNotificationTarget(\''+safeId+'\')"><b>'+esc(title)+'</b><small>'+esc(isDue?label:isOrder?"অর্ডারের বিস্তারিত দেখতে চাপ দিন":isProblem?"সমস্যার বিবরণ দেখতে চাপ দিন":isReminder?"কল রিমাইন্ডার খুলতে চাপ দিন":label)+'</small>'+action+'</article>'
+    return '<article class="sbm-notif-item '+(x.read?"is-read":"is-unread")+'" role="button" tabindex="0" onclick="openSBMNotificationTarget(\''+safeId+'\')"><b>'+esc(title)+'</b><small>'+esc(isDue?label:isOrder?"অর্ডারের বিস্তারিত দেখতে চাপ দিন":isProblem?"সমস্যার বিবরণ দেখতে চাপ দিন":isReminder?"কল রিমাইন্ডার খুলতে চাপ দিন":label)+'</small><span class="sbm-notif-status">'+(x.read?"দেখা হয়েছে":"নতুন · দেখা হয়নি")+'</span>'+action+'</article>'
   }).join(""):'<div class="sbm-notif-empty">এখন কোনো নোটিফিকেশন নেই। নতুন অর্ডার, বকেয়া বা রিমাইন্ডার এলে এখানে দেখাবে।</div>';
   modal.classList.add("show");modal.setAttribute("aria-hidden","false");
   refreshBadge();
  };
  window.openSBMNotificationTarget=function(encoded){
-  const id=decodeURIComponent(encoded),item=all().find(x=>x.id===id);if(!item)return;
+   const id=decodeURIComponent(encoded);let items=all(),item=items.find(x=>x.id===id);if(!item)return;
+   if(!item.read){items=items.map(x=>x.id===id?({...x,read:true,readAt:new Date().toISOString()}):x);save(items);refreshBadge();}
   window.closeSBMNotifications();
   if(item.type==="due"&&item.meta&&item.meta.orderId!==undefined){
    const order=orders.find(o=>String(o.id)===String(item.meta.orderId));
