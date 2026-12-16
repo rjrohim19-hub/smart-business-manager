@@ -118,7 +118,8 @@
     "Order timeline events are append-only and scoped to one business and order; corrections are new events, not silent edits or deletions.",
     "Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded.",
     "Due reminders require explicit customer consent, a positive outstanding balance, tenant scope, a reminder cap and cooldown; the system creates manual-review candidates only and never sends messages automatically.",
-    "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets."
+    "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets.",
+    "Profit and cash-flow reports are tenant-scoped; delivered order revenue is separate from recorded cash receipts, and customer receivables are never treated as cash."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -426,5 +427,17 @@
       }
     },
     "delivery": "in-app only; no automatic push, SMS, WhatsApp or email delivery"
+  },
+  "reportingModel": {
+    "profitAndCashFlow": {
+      "salesRevenue": "sum of delivered/completed order totals in the selected tenant and inclusive date range; pending and returned orders excluded",
+      "otherIncome": "recorded income transactions not linked to order/customer payments",
+      "operatingExpenses": "recorded, non-voided expense transactions",
+      "profitLabel": "profit before unrecorded product costs; not final net profit until product costs are consistently recorded",
+      "cashFlow": "actual recorded income transactions minus actual recorded expense transactions",
+      "closingCash": "opening cash plus recorded cash received minus recorded cash paid",
+      "receivables": "customer ledger balance; never included in cash received",
+      "status": "derived-report-only; no new persisted balance or live integration"
+    }
   }
 }
