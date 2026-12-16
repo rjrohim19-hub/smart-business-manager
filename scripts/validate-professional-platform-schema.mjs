@@ -12,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -25,6 +25,10 @@ assert.ok(schema.invariants.includes("Customer account balances are derived from
 assert.equal(schema.customerModel.ledger.fields.type.values.join(","), "charge,payment,adjustment");
 assert.equal(schema.orderTimelineModel.fields.type.values.join(","), "order_created,status_changed,payment_recorded,return_recorded,courier_updated,note_added");
 assert.equal(schema.orderTimelineModel.immutability, "append-only; corrections are new events");
+assert.deepEqual(schema.salesTargetModel.fields.period.values, ["daily", "weekly", "monthly", "custom"]);
+assert.deepEqual(schema.salesTargetModel.fields.metric.values, ["revenue", "orders"]);
+assert.ok(schema.salesTargetModel.achievementRule.includes("unique delivered orders"));
+assert.ok(schema.invariants.includes("Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded."));
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
 console.log("Professional platform schema validation passed (design baseline only).");
