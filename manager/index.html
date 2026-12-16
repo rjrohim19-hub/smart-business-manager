@@ -2826,3 +2826,70 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 .insight-note{margin-top:13px;padding:12px 14px;border-radius:13px;background:#438bff12;border:1px solid #438bff30;color:#cfe2ff;font-size:13px;line-height:1.7}
 @media(max-width:760px){.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.insight-metric{padding:12px}.insight-metric span{font-size:12px}.insight-metric small{font-size:11px}}
 \n</style>
+
+
+<style id="mobile-sidebar-edge-refine">
+/* Mobile drawer: anchored to the left edge, narrower and neatly spaced */
+@media(max-width:850px){
+ .sidebar,.sidebar.expanded{
+  position:fixed!important;
+  left:0!important;right:auto!important;top:0!important;bottom:0!important;
+  width:min(264px,78vw)!important;
+  height:100vh!important;height:100dvh!important;
+  max-height:100vh!important;max-height:100dvh!important;
+  box-sizing:border-box!important;
+  padding:14px 12px calc(14px + env(safe-area-inset-bottom))!important;
+  margin:0!important;
+  border-left:0!important;
+  border-radius:0 20px 20px 0!important;
+  transform:translateX(-102%)!important;
+  transform-origin:left center!important;
+  z-index:1300!important;
+  display:flex!important;flex-direction:column!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain;
+  transition:transform .24s ease!important;
+ }
+ .sidebar.open,.sidebar.expanded.open{
+  transform:translateX(0)!important;
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ }
+ .sidebar .glass-side-head,.sidebar.expanded .glass-side-head{justify-content:flex-start!important;min-height:48px;margin-bottom:7px}
+ .sidebar .logo,.sidebar.expanded .logo{display:flex!important;align-items:center!important;justify-content:flex-start!important;padding:0!important;gap:9px!important}
+ .sidebar .logo-icon{width:39px!important;height:39px!important;flex:0 0 39px!important;border-radius:12px!important;font-size:20px!important}
+ .sidebar .logo-copy,.sidebar .nav-label,.sidebar .side-group-label,.sidebar .side-search input,.sidebar .side-profile-copy,.sidebar .storage-copy{display:block!important}
+ .sidebar .logo-copy strong{font-size:14px!important}
+ .sidebar .logo-copy small{font-size:9px!important;margin-top:2px!important}
+ .sidebar .side-collapse{display:none!important}
+ .sidebar .side-search{height:37px!important;min-height:37px!important;margin:2px 0 8px!important;padding:0 9px!important;justify-content:flex-start!important}
+ .sidebar .side-search>span{font-size:17px!important}
+ .sidebar .side-search input{font-size:12px!important}
+ .sidebar .side-group-label{font-size:9px!important;padding:3px 8px 1px!important}
+ .sidebar .nav{gap:3px!important;flex:1 0 auto!important}
+ .sidebar .nav button,.sidebar .side-extra button{
+  min-height:37px!important;padding:5px 8px!important;gap:9px!important;
+  border-radius:10px!important;font-size:12px!important;line-height:1.25!important;
+  justify-content:flex-start!important;
+ }
+ .sidebar .nav button .ico,.sidebar .side-extra button .ico{
+  width:27px!important;height:27px!important;min-width:27px!important;flex:0 0 27px!important;
+  border-radius:8px!important;font-size:15px!important;
+ }
+ .sidebar .nav-label{white-space:normal!important}
+ .sidebar .side-extra{gap:3px!important;padding-top:7px!important;margin-top:7px!important}
+ .sidebar .side-profile{min-height:40px!important;padding-top:7px!important;justify-content:flex-start!important;gap:8px!important}
+ .sidebar .side-avatar{width:31px!important;height:31px!important;flex:0 0 31px!important}
+ .sidebar .side-profile-copy strong{font-size:11px!important}
+ .sidebar .side-profile-copy small{font-size:9px!important}
+ .sidebar .side-online{left:24px!important;bottom:4px!important}
+ .sidebar .side-bottom{display:flex!important;justify-content:flex-start!important;gap:7px!important;padding-top:7px!important;font-size:9px!important}
+ .sidebar .storage-shield{font-size:14px!important}
+ .sidebar .storage-copy small{font-size:8px!important}
+ .menu-backdrop{position:fixed!important;inset:0!important;z-index:1200!important}
+ .main,body:has(.sidebar.expanded) .main{margin:0!important;width:100%!important}
+}
+@media(max-width:360px){
+ .sidebar,.sidebar.expanded{width:min(248px,82vw)!important;padding-left:10px!important;padding-right:10px!important}
+ .sidebar .nav button,.sidebar .side-extra button{min-height:35px!important;font-size:11px!important}
+}
+</style>
