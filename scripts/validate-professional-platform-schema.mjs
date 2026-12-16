@@ -12,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState", "suppliers", "purchaseBills", "supplierPayments", "shipments", "shipmentEvents"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState", "suppliers", "purchaseBills", "supplierPayments", "shipments", "shipmentEvents", "employees", "attendanceRecords", "leaveRequests", "payrollRecords", "payrollPayments"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -59,4 +59,12 @@ assert.ok(schema.invariants.some(value => value.includes("Courier status changes
 assert.ok(schema.invariants.some(value => value.includes("Courier COD remittance is Finance income only after verified receipt")));
 assert.ok(schema.invariants.some(value => value.includes("COD remittance and delivery charges")));
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
+assert.equal(schema.employeeHrModel.attendanceFields.status.values.join(","), "present,absent,half_day,leave,holiday");
+assert.ok(schema.employeeHrModel.attendanceRule.includes("one attendance record per employee"));
+assert.equal(schema.employeeHrModel.payrollFields.status.values.join(","), "draft,approved,voided");
+assert.ok(schema.employeeHrModel.payableRule.includes("approved payroll net less verified"));
+assert.equal(schema.employeeHrModel.financeIntegration.clientWrites, false);
+assert.ok(schema.employeeHrModel.financeIntegration.condition.includes("actual salary cash movement is verified"));
+assert.ok(schema.employeeHrModel.privacy.excluded.includes("nationalId"));
+assert.ok(schema.invariants.some(value => value.includes("Finance records salary expense only after an actual salary payment is verified")));
 console.log("Professional platform schema validation passed (design baseline only).");
