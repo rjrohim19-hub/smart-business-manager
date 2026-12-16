@@ -101,7 +101,8 @@
     "notes",
     "notifications",
     "auditLogs",
-    "customerLedger"
+    "customerLedger",
+    "orderTimeline"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -109,7 +110,8 @@
     "A client-provided businessId never grants access.",
     "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
     "Public catalog projections must not contain cost, margin, customer, or private order data.",
-    "Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field."
+    "Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field.",
+    "Order timeline events are append-only and scoped to one business and order; corrections are new events, not silent edits or deletions."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -187,5 +189,57 @@
       },
       "balanceRule": "positive=customer owes business; negative=customer credit"
     }
+  },
+  "orderTimelineModel": {
+    "collection": "businesses/{businessId}/orderTimeline",
+    "fields": {
+      "orderId": {
+        "type": "string",
+        "required": true
+      },
+      "type": {
+        "type": "enum",
+        "values": [
+          "order_created",
+          "status_changed",
+          "payment_recorded",
+          "return_recorded",
+          "courier_updated",
+          "note_added"
+        ]
+      },
+      "occurredAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      },
+      "actorId": {
+        "type": "string",
+        "serverManaged": true
+      },
+      "description": {
+        "type": "string",
+        "required": true,
+        "maxLength": 240
+      },
+      "metadata": {
+        "type": "object",
+        "validatedByServer": true,
+        "allowlistedKeys": [
+          "status",
+          "previousStatus",
+          "paymentMethod",
+          "amount",
+          "courier",
+          "trackingId",
+          "reason",
+          "note"
+        ]
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "immutability": "append-only; corrections are new events"
   }
 }
