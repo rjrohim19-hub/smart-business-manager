@@ -1246,7 +1246,20 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   </div>
  </div>
 
- <div class="dashboard-bottom">
+
+ <div class="glass panel business-insights" id="businessInsights">
+  <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🧠</span><h3>ব্যবসার বুদ্ধিমান বিশ্লেষণ</h3></div><small id="insightPeriodLabel">চলতি মাসের হিসাব</small></div>
+  <div class="insight-grid">
+   <div class="insight-metric"><span>এই মাসের বিক্রি</span><strong id="insightMonthSales">৳০</strong><small id="insightSalesChange">আগের মাসের তুলনায় —</small></div>
+   <div class="insight-metric"><span>এই মাসের লাভ</span><strong id="insightMonthProfit">৳০</strong><small>ডেলিভারি সম্পন্ন অর্ডার থেকে</small></div>
+   <div class="insight-metric"><span>গড় অর্ডার মূল্য</span><strong id="insightAverageOrder">৳০</strong><small id="insightAverageCount">০টি ডেলিভারি অর্ডার</small></div>
+   <div class="insight-metric"><span>ডেলিভারি সফলতার হার</span><strong id="insightDeliveryRate">০%</strong><small id="insightDeliveryCount">০টি সম্পন্ন / ০টি মোট</small></div>
+   <div class="insight-metric"><span>রিটার্নের হার</span><strong id="insightReturnRate">০%</strong><small id="insightReturnCount">০টি রিটার্ন</small></div>
+   <div class="insight-metric"><span>সেরা বিক্রির ক্যাটাগরি</span><strong class="insight-category" id="insightTopCategory">তথ্য নেই</strong><small id="insightTopCategoryCount">ডেলিভারি সম্পন্ন অর্ডার অনুযায়ী</small></div>
+  </div>
+  <div class="insight-note" id="insightRecommendation">অর্ডার ডেলিভারি হলে এখানে ব্যবসার গুরুত্বপূর্ণ বিশ্লেষণ দেখা যাবে।</div>
+ </div>
+\n <div class="dashboard-bottom">
   <div class="glass panel recent-panel">
    <div class="panel-title"><div class="panel-heading"><span class="heading-icon">☷</span><h3>সাম্প্রতিক অর্ডার</h3></div><button class="link-btn" onclick="showPage('orders')">সব দেখুন →</button></div>
    <div class="table-wrap"><table><thead><tr><th>নাম</th><th>পণ্য</th><th>মোট টাকা</th><th>স্ট্যাটাস</th></tr></thead><tbody id="recentRows"></tbody></table></div>
@@ -1969,7 +1982,7 @@ function openDashboardStat(type){
 }
 
 function newOrderForCustomer(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;showPage("neworder");$("name").value=c.name;$("phone").value=c.phone;$("address").value=c.address}
-function renderAll(){renderSmartTools();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport()}
+function renderAll(){renderSmartTools();renderBusinessInsights();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport()}
 
 document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=b.dataset.range;drawChart()}));
 function drawChart(){
@@ -2424,4 +2437,14 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  #settings .settings-actions{justify-content:stretch}
  #settings .settings-actions button{flex:1;min-width:0;padding:9px 7px;font-size:10px}
 }
-</style>
+
+.business-insights{margin:0 0 20px;overflow:hidden}
+.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.insight-metric{min-width:0;padding:15px;border:1px solid #ffffff14;border-radius:16px;background:linear-gradient(145deg,#ffffff0b,#ffffff04)}
+.insight-metric span{display:block;color:#b9cbe2;font-size:13px;margin-bottom:8px}
+.insight-metric strong{display:block;color:#f5f9ff;font-size:clamp(19px,2.3vw,25px);font-weight:850;overflow-wrap:anywhere}
+.insight-metric small{display:block;color:#9fb2cc;font-size:12px;line-height:1.55;margin-top:6px}
+.insight-metric .insight-category{font-size:18px}
+.insight-note{margin-top:13px;padding:12px 14px;border-radius:13px;background:#438bff12;border:1px solid #438bff30;color:#cfe2ff;font-size:13px;line-height:1.7}
+@media(max-width:760px){.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.insight-metric{padding:12px}.insight-metric span{font-size:12px}.insight-metric small{font-size:11px}}
+\n</style>
