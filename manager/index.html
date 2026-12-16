@@ -2079,7 +2079,16 @@ setupBusinessAI();
  const screen=document.getElementById('sbmEntryScreen');
  const button=document.getElementById('sbmEnterButton');
  if(!screen||!button)return;
+ const seenKey='sbm_entry_screen_seen_v1';
+ try{
+  if(localStorage.getItem(seenKey)==='1'){
+   screen.remove();
+   document.body.classList.remove('sbm-entry-locked');
+   return;
+  }
+ }catch(e){console.warn('Entry screen preference unavailable:',e)}
  button.addEventListener('click',function(){
+  try{localStorage.setItem(seenKey,'1')}catch(e){console.warn('Could not save entry screen preference:',e)}
   screen.classList.add('is-leaving');
   document.body.classList.remove('sbm-entry-locked');
   window.setTimeout(function(){screen.remove()},560);
