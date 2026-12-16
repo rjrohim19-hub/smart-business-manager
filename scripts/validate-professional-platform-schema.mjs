@@ -12,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState", "suppliers", "purchaseBills", "supplierPayments"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState", "suppliers", "purchaseBills", "supplierPayments", "shipments", "shipmentEvents"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -46,5 +46,11 @@ assert.equal(schema.supplierPurchaseModel.financeIntegration.clientWrites, false
 assert.ok(schema.invariants.some(value => value.includes("server-only atomic, idempotent operation")));
 assert.deepEqual(schema.dashboardNotificationModel.fields.metadata.allowlistedKeys, ["orderId","customerId","amount","status","targetId","expenseId"]);
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
+assert.deepEqual(schema.courierDeliveryModel.providers, ["steadfast","sundarban","other"]);
+assert.ok(schema.courierDeliveryModel.statuses.includes("delivered"));
+assert.ok(schema.courierDeliveryModel.codAccounting.includes("not cash received"));
+assert.ok(schema.courierDeliveryModel.eventPolicy.includes("append-only"));
+assert.equal(schema.courierDeliveryModel.clientWrites, false);
+assert.ok(schema.invariants.some(value => value.includes("COD remittance and delivery charges")));
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
 console.log("Professional platform schema validation passed (design baseline only).");
