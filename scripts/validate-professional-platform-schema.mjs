@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 
 const schema = JSON.parse(await readFile(new URL("../saas/SCHEMA.json", import.meta.url), "utf8"));
-
 assert.equal(schema.version, 1, "Schema version must be explicitly versioned");
 assert.equal(schema.status, "design-baseline-not-production", "Do not present the design as a live SaaS runtime");
 assert.equal(schema.tenant.collection, "businesses");
@@ -13,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "notes", "notifications", "auditLogs"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -22,6 +21,5 @@ for (const invariant of [
   "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
   "Public catalog projections must not contain cost, margin, customer, or private order data."
 ]) assert.ok(schema.invariants.includes(invariant), `Missing security invariant: ${invariant}`);
-
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
 console.log("Professional platform schema validation passed (design baseline only).");
