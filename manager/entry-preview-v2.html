@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061b2b">
+<script>
+(function(){
+ function setDeviceLayout(){
+  var isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.screen && Math.min(window.screen.width,window.screen.height)<=700) || window.innerWidth<=700 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && window.innerWidth<=1100);
+  document.documentElement.classList.toggle('mobile-mode',isPhone);
+ }
+ setDeviceLayout();
+ window.addEventListener('resize',setDeviceLayout,{passive:true});
+ if(window.matchMedia){var coarse=window.matchMedia('(pointer:coarse)');if(coarse.addEventListener)coarse.addEventListener('change',setDeviceLayout);}
+ window.addEventListener('orientationchange',function(){setTimeout(setDeviceLayout,80)});
+})();
+</script><title>Smart Business Manager — Split Login Preview</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--ink:#09243a;--teal:#08cdbd;--blue:#087df0;--muted:#73879a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,'Hind Siliguri',sans-serif;color:#f5fbff;background:radial-gradient(ellipse at 15% 15%,#0b8d9a55,transparent 38%),radial-gradient(ellipse at 90% 85%,#1267d655,transparent 38%),linear-gradient(135deg,#031421,#082b40 55%,#061a31);display:grid;place-items:center;padding:26px;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(#7bdfff18 1px,transparent 1px),linear-gradient(90deg,#7bdfff18 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000)}
+.preview-tag{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;padding:7px 14px;border:1px solid #a5efff44;border-radius:30px;background:#05253bd9;color:#bdefff;font:600 11px 'Hind Siliguri';backdrop-filter:blur(12px);white-space:nowrap}
+.shell{position:relative;width:min(100%,980px);min-height:610px;border:1px solid #c7efff66;border-radius:30px;overflow:hidden;background:#f7fbff;box-shadow:0 32px 100px #0008,0 0 65px #0bb9d833;display:grid;grid-template-columns:42% 58%;isolation:isolate;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(25px) scale(.98)}to{opacity:1;transform:none}}
+.welcome{position:relative;grid-column:1;grid-row:1;background:linear-gradient(145deg,#04bcb1,#087b9b 58%,#075b87);padding:52px 34px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;transition:transform .85s cubic-bezier(.7,0,.2,1);z-index:3}
+.welcome:before,.welcome:after{content:"";position:absolute;border:1px solid #c9ffff44;border-radius:50%;width:420px;height:420px;right:-210px;top:-160px;box-shadow:0 0 0 24px #bfffff0b,0 0 0 54px #bfffff09;animation:orbit 18s linear infinite}
+.welcome:after{width:300px;height:300px;right:-110px;top:auto;bottom:-180px;animation-direction:reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.brand-mark{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff44,#ffffff12);border:1px solid #ffffff88;box-shadow:0 12px 35px #003e5844,inset 0 1px #fff8;font-size:38px;margin-bottom:28px;position:relative;z-index:1;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px) rotate(3deg)}}
+.welcome h1{font-size:clamp(25px,3vw,36px);line-height:1.2;margin:0 0 12px;letter-spacing:-1px;position:relative;z-index:1}
+.welcome h1 span{color:#cafff7}.welcome p{font:500 15px/1.8 'Hind Siliguri';color:#e1fffb;margin:0 0 30px;max-width:300px;position:relative;z-index:1}
+.features{display:grid;gap:15px;position:relative;z-index:1}.feature{display:flex;align-items:center;gap:12px;font:600 14px 'Hind Siliguri';color:#efffff}.feature i{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:#ffffff22;border:1px solid #ffffff55;font-style:normal}
+.welcome-actions{position:relative;z-index:2;margin-top:22px}.welcome-login{border:1px solid #d4ffffaa;border-radius:13px;padding:12px 19px;color:#fff;background:linear-gradient(100deg,#ffffff30,#ffffff12);box-shadow:0 8px 22px #003c5444,inset 0 1px #ffffff55;font:700 14px 'Hind Siliguri';cursor:pointer;transition:.25s}.welcome-login:hover{transform:translateY(-2px);background:#ffffff35}.welcome-foot{position:relative;z-index:1;margin-top:23px;color:#c5fff5;font:700 10px Inter;letter-spacing:2px}
+.form-side{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;padding:45px 48px;background:linear-gradient(150deg,#fbfdff,#edf5fa);color:var(--ink);transition:transform .85s cubic-bezier(.7,0,.2,1)}
+.form-inner{width:min(100%,390px)}.form-back{border:0;background:transparent;color:#078d9c;font:600 12px 'Hind Siliguri';padding:0;margin-bottom:15px;cursor:pointer}.form-kicker{font:800 10px Inter;letter-spacing:2.5px;color:#079c9d}.form-inner h2{font:800 30px 'Hind Siliguri';margin:7px 0 3px;color:#0a2a43}.sub{font:14px 'Hind Siliguri';color:#71869a;margin:0 0 23px}
+.tabs{display:flex;padding:5px;border-radius:14px;background:#e4edf3;margin-bottom:22px;position:relative}.tabs button{flex:1;position:relative;z-index:1;border:0;background:transparent;padding:11px 8px;border-radius:10px;color:#6a8092;font:700 14px 'Hind Siliguri';cursor:pointer;transition:.3s}.tabs button.active{background:#fff;color:#087e91;box-shadow:0 3px 12px #153b5718}
+.field{margin:13px 0}.field label{display:block;font:600 12px 'Hind Siliguri';color:#466075;margin:0 0 7px}.field input{width:100%;height:49px;border:1px solid #d5e2eb;border-radius:12px;background:#fff;padding:0 14px;color:#12334b;font:14px 'Hind Siliguri';outline:none;transition:.2s}.field input:focus{border-color:#0aaeb1;box-shadow:0 0 0 3px #0aaeb122}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 18px;font:12px 'Hind Siliguri';color:#71869a}.remember{display:flex;align-items:center;gap:7px}.remember input{accent-color:#079fa5}.link{border:0;background:none;color:#078d9c;font:600 12px 'Hind Siliguri';cursor:pointer}
+.submit{width:100%;height:51px;border:0;border-radius:13px;background:linear-gradient(100deg,#06bdb5,#087bea);color:#fff;font:700 15px 'Hind Siliguri';box-shadow:0 10px 22px #0b9dbb40;cursor:pointer;transition:.2s}.submit:hover{transform:translateY(-2px);box-shadow:0 14px 26px #0b9dbb55}
+.or{display:flex;align-items:center;gap:12px;color:#9aabba;font:12px 'Hind Siliguri';margin:18px 0}.or:before,.or:after{content:"";height:1px;background:#dce6ed;flex:1}
+.google{width:100%;height:47px;border:1px solid #d6e2ea;border-radius:12px;background:#fff;color:#425b6f;font:600 13px 'Hind Siliguri';cursor:pointer}.secure{text-align:center;color:#91a2b1;font:11px 'Hind Siliguri';margin-top:17px}
+.register-fields{display:none}.shell.register .register-fields{display:block}.shell.register .login-only{display:none}
+/* Register: both complete panels exchange sides in one horizontal slide. */
+.shell.register .welcome{transform:translateX(138.1%)}.shell.register .form-side{transform:translateX(-72.4%)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#052c3c;color:#d9fffa;border:1px solid #3fe0cf66;border-radius:12px;padding:11px 16px;font:13px 'Hind Siliguri';transition:.3s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
+/* Responsive split-screen: both panels remain visible; Register swaps their sides. */
+html.mobile-mode body{padding:52px 10px 16px;min-height:100svh;display:grid;place-items:center}
+html.mobile-mode .shell{position:relative;width:min(100%,520px);height:min(76svh,620px);min-height:480px;max-height:620px;margin:auto;border-radius:22px;display:block;overflow:hidden}
+html.mobile-mode .welcome{position:absolute;left:0;top:0;width:42%;height:100%;padding:18px 10px;justify-content:center;transform:translateX(0);transition:transform .82s cubic-bezier(.7,0,.2,1);will-change:transform}
+html.mobile-mode .form-side{position:absolute;left:42%;top:0;width:58%;height:100%;padding:18px 12px;display:flex;align-items:center;justify-content:center;overflow-y:auto;transform:translateX(0);transition:transform .82s cubic-bezier(.7,0,.2,1);will-change:transform}
+html.mobile-mode .brand-mark{width:42px;height:42px;border-radius:13px;font-size:22px;margin-bottom:12px}
+html.mobile-mode .welcome h1{font-size:clamp(15px,4.5vw,22px);letter-spacing:-.5px;margin-bottom:8px;overflow-wrap:anywhere}
+html.mobile-mode .welcome p{font-size:11px;line-height:1.45;margin-bottom:12px}
+html.mobile-mode .features{gap:8px}
+html.mobile-mode .feature{font-size:10px;gap:5px;line-height:1.25}
+html.mobile-mode .feature i{width:22px;height:22px;min-width:22px;border-radius:7px;font-size:11px}
+html.mobile-mode .welcome-actions{margin-top:12px}
+html.mobile-mode .welcome-login{font-size:10px;padding:8px 7px;white-space:normal}
+html.mobile-mode .welcome-foot{margin-top:13px;font-size:7px;letter-spacing:1px}
+html.mobile-mode .welcome:before{width:220px;height:220px;right:-150px;top:-120px}
+html.mobile-mode .welcome:after{width:160px;height:160px;right:-110px;bottom:-100px}
+html.mobile-mode .form-inner{width:100%;max-width:390px}
+html.mobile-mode .form-back{font-size:10px;margin-bottom:10px}
+html.mobile-mode .form-kicker{font-size:8px;letter-spacing:1.5px}
+html.mobile-mode .form-inner h2{font-size:clamp(17px,5vw,23px);line-height:1.2;margin:5px 0 3px}
+html.mobile-mode .sub{font-size:11px;line-height:1.4;margin-bottom:12px}
+html.mobile-mode .tabs{margin-bottom:12px;padding:3px;border-radius:10px}
+html.mobile-mode .tabs button{padding:8px 3px;font-size:11px}
+html.mobile-mode .field{margin:8px 0}
+html.mobile-mode .field label{font-size:10px;margin-bottom:4px}
+html.mobile-mode .field input{height:39px;font-size:11px;padding:0 8px;border-radius:9px}
+html.mobile-mode .rowline{font-size:9px;margin:8px 0 11px;gap:4px;flex-wrap:wrap}
+html.mobile-mode .remember{gap:3px}
+html.mobile-mode .link{font-size:9px}
+html.mobile-mode .submit{height:42px;font-size:12px}
+html.mobile-mode .or{margin:10px 0;font-size:10px;gap:6px}
+html.mobile-mode .google{height:38px;font-size:10px}
+html.mobile-mode .secure{font-size:9px;margin-top:9px}
+html.mobile-mode .shell.register .welcome{transform:translateX(138.1%)}
+html.mobile-mode .shell.register .form-side{transform:translateX(-72.4%)}
+@media(max-height:560px){html.mobile-mode .shell{height:calc(100svh - 78px);min-height:440px}html.mobile-mode .welcome{padding-top:10px;padding-bottom:10px}html.mobile-mode .brand-mark{margin-bottom:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="preview-tag">শুধু ডিজাইন প্রিভিউ · Login/Register ডেমো</div>
+<main class="shell" id="shell">
+<section class="welcome">
+ <div class="brand-mark">📈</div>
+ <h1>Smart Business<br><span>Manager</span></h1>
+ <p>আপনার ব্যবসার হিসাব রাখুন আরও সহজে, দ্রুত ও স্মার্টভাবে।</p>
+ <div class="features">
+  <div class="feature"><i>▦</i> স্মার্ট ড্যাশবোর্ড</div>
+  <div class="feature"><i>🛒</i> অর্ডার ম্যানেজমেন্ট</div>
+  <div class="feature"><i>♟</i> কাস্টমার হিসাব</div>
+  <div class="feature"><i>▤</i> বিস্তারিত রিপোর্ট</div>
+ </div>
+ <div class="welcome-actions"><button class="welcome-login" id="openLogin" type="button">লগইন / নিবন্ধন করুন&nbsp; →</button></div>
+ <div class="welcome-foot">SMART · SIMPLE · SECURE</div>
+</section>
+<section class="form-side"><div class="form-inner">
+ <button class="form-back" id="backWelcome" type="button">← Welcome পেজে ফিরে যান</button>
+ <div class="form-kicker">WELCOME BACK</div><h2 id="formTitle">আবার স্বাগতম!</h2><p class="sub" id="formSub">আপনার অ্যাকাউন্টে প্রবেশ করুন</p>
+ <div class="tabs"><button class="active" id="loginTab" type="button">লগইন</button><button id="registerTab" type="button">নিবন্ধন</button></div>
+ <form id="demoForm">
+  <div class="register-fields field"><label>আপনার নাম</label><input placeholder="নাম লিখুন" autocomplete="off"></div>
+  <div class="field"><label>ইমেইল / মোবাইল নম্বর</label><input type="text" placeholder="আপনার ইমেইল বা মোবাইল" autocomplete="off"></div>
+  <div class="field"><label>পাসওয়ার্ড</label><input type="password" placeholder="পাসওয়ার্ড লিখুন" autocomplete="off"></div>
+  <div class="rowline login-only"><label class="remember"><input type="checkbox"> আমাকে মনে রাখুন</label><button class="link" type="button">পাসওয়ার্ড ভুলে গেছেন?</button></div>
+  <button class="submit" type="submit" id="submitBtn">লগইন করুন&nbsp; →</button>
+ </form>
+ <div class="or">অথবা</div><button class="google" type="button">G&nbsp; Google দিয়ে লগইন করুন</button>
+ <div class="secure">🛡️ আপনার তথ্য সুরক্ষিত থাকবে</div>
+</div></section>
+</main><div class="toast" id="toast">এটি শুধু ডিজাইন প্রিভিউ—কোনো তথ্য সংরক্ষণ বা লগইন হচ্ছে না।</div>
+<script>
+const shell=document.getElementById('shell'),openLogin=document.getElementById('openLogin'),backWelcome=document.getElementById('backWelcome'),login=document.getElementById('loginTab'),register=document.getElementById('registerTab'),title=document.getElementById('formTitle'),sub=document.getElementById('formSub'),submit=document.getElementById('submitBtn'),toast=document.getElementById('toast');
+function mode(isRegister){shell.classList.toggle('register',isRegister);login.classList.toggle('active',!isRegister);register.classList.toggle('active',isRegister);title.textContent=isRegister?'নতুন অ্যাকাউন্ট তৈরি করুন':'আবার স্বাগতম!';sub.textContent=isRegister?'আপনার ব্যবসার জন্য অ্যাকাউন্ট খুলুন':'আপনার অ্যাকাউন্টে প্রবেশ করুন';submit.textContent=isRegister?'নিবন্ধন করুন  →':'লগইন করুন  →'}
+openLogin.addEventListener('click',()=>mode(true));backWelcome.addEventListener('click',()=>mode(false));login.addEventListener('click',()=>mode(false));register.addEventListener('click',()=>mode(true));
+document.getElementById('demoForm').addEventListener('submit',e=>{e.preventDefault();toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2600)});
+document.querySelector('.google').addEventListener('click',()=>{toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2600)});
+</script></body></html>
