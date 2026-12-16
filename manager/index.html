@@ -2097,11 +2097,12 @@ setupBusinessAI();
 </script>
 
 <style id="sbm-notification-center-style">
-#sbmNotifModal{position:fixed;inset:0;z-index:99999;background:rgba(2,8,18,.18);backdrop-filter:blur(2px);display:block;visibility:hidden;pointer-events:none;opacity:0;transition:opacity .24s ease,visibility .24s ease}
+#sbmNotifModal{position:fixed;inset:0;z-index:99999;background:rgba(2,8,18,.08);backdrop-filter:blur(1px);display:block;visibility:hidden;pointer-events:none;opacity:0;transition:opacity .24s ease,visibility .24s ease}
 #sbmNotifModal.show{visibility:visible;pointer-events:auto;opacity:1}
-#sbmNotifModal .sbm-notif-card{position:absolute;top:0;right:0;width:min(390px,calc(100vw - 18px));height:100%;max-height:100dvh;overflow:auto;background:linear-gradient(160deg,#202d3d 0%,#121d2b 100%);border:1px solid #ffffff20;border-right:0;border-radius:20px 0 0 20px;padding:18px;color:#f2f7ff;box-shadow:-18px 0 55px #0007;transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sbmNotifModal .sbm-notif-card{position:absolute;top:0;left:0;right:auto;width:min(340px,78vw);height:100%;max-height:100dvh;overflow:auto;background:linear-gradient(160deg,#202d3d 0%,#121d2b 100%);border:1px solid #ffffff20;border-left:0;border-radius:0 18px 18px 0;padding:16px;color:#f2f7ff;box-shadow:18px 0 45px #0006;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 #sbmNotifModal.show .sbm-notif-card{transform:translateX(0)}
-@media(max-width:480px){#sbmNotifModal .sbm-notif-card{width:min(360px,calc(100vw - 14px));padding:15px}}
+@media(min-width:700px){#sbmNotifModal .sbm-notif-card{width:min(340px,34vw)}}
+@media(max-width:480px){#sbmNotifModal .sbm-notif-card{width:min(320px,78vw);padding:14px}}
 #sbmNotifModal .sbm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 #sbmNotifModal .sbm-notif-head h3{margin:0;font-size:18px}
 #sbmNotifModal .sbm-notif-close{border:1px solid #ffffff25;background:#ffffff12;color:#fff;border-radius:10px;padding:7px 12px}
@@ -2113,7 +2114,7 @@ setupBusinessAI();
 #sbmNotifModal .sbm-notif-empty{padding:25px;text-align:center;color:#b9c9dc}
 #sbmReminderAt{width:100%;margin:8px 0}
 </style>
-<div id="sbmNotifModal" aria-hidden="true"><div class="sbm-notif-card"><div class="sbm-notif-head"><h3>🔔 নোটিফিকেশন কেন্দ্র</h3><button type="button" class="sbm-notif-close" onclick="closeSBMNotifications()">বন্ধ করুন ✕</button></div><div id="sbmNotifList"></div></div></div>
+<div id="sbmNotifModal" aria-hidden="true" onclick="if(event.target===this)closeSBMNotifications()"><div class="sbm-notif-card"><div class="sbm-notif-head"><h3>🔔 নোটিফিকেশন কেন্দ্র</h3><button type="button" class="sbm-notif-close" onclick="closeSBMNotifications()">বন্ধ করুন ✕</button></div><div id="sbmNotifList"></div></div></div>
 <script id="sbm-notification-center-script">
 (function(){
  const KEY="sbm_notifications_v1",SEEN="sbm_notif_seen_orders_v1",DUE="sbm_notif_due_state_v1";
