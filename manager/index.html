@@ -1561,6 +1561,15 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
     <div class="suite-metric"><small>Delivered Profit</small><strong id="suiteAdvisorProfit">৳০</strong></div>
    </div>
    <div id="suiteAdvisorList" class="suite-list"></div>
+   <div style="margin-top:16px;padding:14px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff08">
+    <h4 style="margin:0 0 10px">📊 ক্যাটাগরি অনুযায়ী লাভ ও রিটার্ন</h4>
+    <div style="overflow-x:auto"><table class="suite-table"><thead><tr><th>ক্যাটাগরি</th><th>ডেলিভারি</th><th>লাভ</th><th>রিটার্ন</th><th>রিটার্ন হার</th></tr></thead><tbody id="suiteCategoryInsights"><tr><td colspan="5">তথ্য প্রস্তুত হচ্ছে…</td></tr></tbody></table></div>
+   </div>
+   <div style="margin-top:12px;padding:14px;border:1px solid #ffffff20;border-radius:15px;background:#ffffff08">
+    <h4 style="margin:0 0 6px">🔮 আনুমানিক মাসিক লাভের পূর্বাভাস</h4>
+    <div style="font-size:24px;font-weight:800" id="suiteProfitForecast">৳০</div>
+    <small id="suiteForecastNote" style="color:#aebdd0">সাম্প্রতিক ৯০ দিনের ডেলিভারি ও রিটার্নের ফল থেকে হিসাব হবে।</small>
+   </div>
    <p class="suite-note">এটি অ্যাপের সংরক্ষিত তথ্যভিত্তিক নিয়ম-নির্ভর পরামর্শ; বাহ্যিক AI সার্ভিসে আপনার কাস্টমারের তথ্য পাঠানো হয় না।</p>
   </div>
  </div>
@@ -2279,6 +2288,11 @@ function renderSuiteAdvisor(){
  if(!tips.length)tips.push(["ভালো অগ্রগতি","বর্তমান অর্ডারগুলোর অবস্থা নিয়মিত আপডেট রাখুন এবং পুনরায় কেনাকাটার জন্য পুরোনো কাস্টমারদের সঙ্গে যোগাযোগ করুন।"]);
  }
  $("suiteAdvisorList").innerHTML=tips.map(x=>'<div class="suite-list-item"><strong>'+esc(x[0])+'</strong><small>'+esc(x[1])+'</small></div>').join("");
+ const grouped={};delivered.concat(returned).forEach(o=>{const k=o.category||"অন্যান্য";if(!grouped[k])grouped[k]={delivered:0,returned:0,profit:0};if(o.status==="Delivery Done"){grouped[k].delivered++;grouped[k].profit+=orderProfit(o)}else grouped[k].returned++});
+ $("suiteCategoryInsights").innerHTML=Object.entries(grouped).sort((a,b)=>b[1].profit-a[1].profit).map(([name,v])=>{const count=v.delivered+v.returned,rate=count?v.returned/count*100:0;return "<tr><td>"+esc(name)+"</td><td>"+v.delivered.toLocaleString("bn-BD")+"</td><td>"+money(v.profit)+"</td><td>"+v.returned.toLocaleString("bn-BD")+"</td><td>"+rate.toFixed(1)+"%</td></tr>"}).join("")||'<tr><td colspan="5" class="suite-empty">এখনো বিশ্লেষণের মতো ডেলিভারি/রিটার্ন অর্ডার নেই।</td></tr>';
+ const cutoff=Date.now()-90*86400000,recent=orders.filter(o=>new Date(o.date||0).getTime()>=cutoff),recentProfit=recent.reduce((n,o)=>n+orderProfit(o),0),forecast=recentProfit/3;
+ $("suiteProfitForecast").textContent=money(forecast);
+ $("suiteForecastNote").textContent=recent.length?("শেষ ৯০ দিনের "+recent.length+"টি অর্ডারের বাস্তব লাভ/রিটার্ন ক্ষতির ভিত্তিতে মাসিক গড়। এটি নিশ্চিত আয় নয়; Cashbook ও ভবিষ্যৎ অর্ডার এতে অন্তর্ভুক্ত নয়।"):"গত ৯০ দিনের যথেষ্ট অর্ডার নেই—আরও তথ্য যোগ হলে পূর্বাভাস দেখাবে।";
 }
 function renderSuiteWorkspace(){const p=suiteRead(SUITE_PROFILE_KEY,{name:"Rubaiya Garments",phone:"",address:""});if($("suiteBusinessName")&&!$("suiteBusinessName").dataset.loaded){$("suiteBusinessName").value=p.name||"";$("suiteBusinessPhone").value=p.phone||"";$("suiteBusinessAddress").value=p.address||"";$("suiteBusinessName").dataset.loaded="1"}}
 function saveSuiteWorkspace(event){event.preventDefault();const p={name:$("suiteBusinessName").value.trim(),phone:$("suiteBusinessPhone").value.trim(),address:$("suiteBusinessAddress").value.trim(),updatedAt:new Date().toISOString()};suiteWrite(SUITE_PROFILE_KEY,p);$("suiteBusinessName").dataset.loaded="";suiteLog("Business Profile update",p.name);renderBusinessSuite();alert("ব্যবসার প্রোফাইল সংরক্ষণ হয়েছে।")}
