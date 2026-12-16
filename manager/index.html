@@ -1442,6 +1442,19 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
 </section>
 
 
+<section class="page" id="invoicepage">
+ <div class="glass suite-panel">
+  <div class="suite-panel-head"><div><span class="suite-eyebrow">ORDER INVOICE</span><h2 style="margin:8px 0">🧾 ইনভয়েস প্রস্তুত</h2><p>ইনভয়েসটি PDF হিসেবে সংরক্ষণ অথবা প্রিন্ট করুন।</p></div></div>
+  <div class="suite-actions" style="margin:18px 0">
+   <button class="btn" type="button" onclick="downloadOrderInvoice()">⬇️ PDF ডাউনলোড</button>
+   <button class="btn secondary" type="button" onclick="printOrderInvoice()">🖨️ প্রিন্ট</button>
+   <button class="btn secondary" type="button" onclick="showPage('orders')">← অর্ডার লিস্টে ফিরুন</button>
+  </div>
+  <div id="dedicatedInvoicePreview" class="suite-invoice-preview"></div>
+  <p class="suite-note">PDF ডাউনলোড চাপলে Print অপশন খুলবে—সেখানে Destination হিসেবে “Save as PDF” নির্বাচন করে সংরক্ষণ করুন।</p>
+ </div>
+</section>
+
 <section class="page" id="businesssuite">
  <div class="business-suite-hero">
   <span class="suite-eyebrow">PROFESSIONAL BUSINESS SUITE</span>
@@ -1929,7 +1942,7 @@ $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"short",mo
  function toggleHeaderMore(event){event?.stopPropagation();const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(!menu||!btn)return;const opening=menu.hidden;menu.hidden=!opening;btn.setAttribute("aria-expanded",String(opening))}
  function closeHeaderMore(){const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(menu)menu.hidden=true;if(btn)btn.setAttribute("aria-expanded","false")}
  document.addEventListener("click",event=>{if(!event.target.closest(".header-more-wrap"))closeHeaderMore()});
-$("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const orderId=old?old.id:Date.now();const customInvoiceId=$("invoiceId").value.trim();if(customInvoiceId&&orders.some(x=>String(x.invoiceId||("INV-"+String(x.id).slice(-8))).toLowerCase()===customInvoiceId.toLowerCase()&&String(x.id)!==String(old?.id||""))){alert("এই Invoice ID আগে ব্যবহার করা হয়েছে। অন্য একটি ID লিখুন।");$("invoiceId").focus();return}const invoiceId=customInvoiceId||old?.invoiceId||("INV-"+String(orderId).slice(-8));const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:orderId,invoiceId,sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:savedSelectValue("category","categoryCustom"),courier:savedSelectValue("courier","courierCustom"),trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[],statusHistory:old?(old.statusHistory||[{status:old.status,date:old.date}]):[{status:$("status").value,date:new Date().toISOString()}]};if(o.status==="Delivery Done")o.paid=total(o);if(old&&old.status!==o.status)o.statusHistory.push({status:o.status,date:new Date().toISOString()});if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();showPage("businesssuite");switchSuiteTab("invoice");$("suiteInvoiceOrder").value=String(o.id);syncCustomSelect($("suiteInvoiceOrder"));renderSuiteInvoice();showSuccessToast(old?"অর্ডার আপডেট হয়েছে — ইনভয়েস প্রস্তুত":"নতুন অর্ডার বুকিং সফল হয়েছে — ইনভয়েস প্রস্তুত")});
+$("orderForm").addEventListener("submit",e=>{e.preventDefault();const old=orders.find(o=>String(o.id)===$("editId").value);const orderId=old?old.id:Date.now();const customInvoiceId=$("invoiceId").value.trim();if(customInvoiceId&&orders.some(x=>String(x.invoiceId||("INV-"+String(x.id).slice(-8))).toLowerCase()===customInvoiceId.toLowerCase()&&String(x.id)!==String(old?.id||""))){alert("এই Invoice ID আগে ব্যবহার করা হয়েছে। অন্য একটি ID লিখুন।");$("invoiceId").focus();return}const invoiceId=customInvoiceId||old?.invoiceId||("INV-"+String(orderId).slice(-8));const fields=["price","cost","shipping","courierCost","returnCost","paid"],vals={};for(const k of fields){vals[k]=Number($(k).value||0);if(!Number.isFinite(vals[k])||vals[k]<0){alert("টাকার ঘরে সঠিক ধনাত্মক সংখ্যা লিখুন");return}}const o={id:orderId,invoiceId,sourceStoreOrderId:old?.sourceStoreOrderId||null,quantity:old?.quantity||1,trackingNumber:old?.trackingNumber||"",name:$("name").value.trim(),phone:$("phone").value.trim(),productName:$("productName").value.trim(),size:$("size").value.trim(),color:$("color").value.trim(),details:$("details").value.trim(),category:savedSelectValue("category","categoryCustom"),courier:savedSelectValue("courier","courierCustom"),trackingNumber:$("trackingNumber").value.trim()||(old?.trackingNumber||""),...vals,payment:$("payment").value,status:$("status").value,address:$("address").value.trim(),date:old?old.date:new Date().toISOString(),payments:old?paymentLedger(old):[],statusHistory:old?(old.statusHistory||[{status:old.status,date:old.date}]):[{status:$("status").value,date:new Date().toISOString()}]};if(o.status==="Delivery Done")o.paid=total(o);if(old&&old.status!==o.status)o.statusHistory.push({status:o.status,date:new Date().toISOString()});if(!o.name||!o.phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন");return}if(o.paid>total(o)){alert("জমা টাকা অর্ডারের মোট টাকার বেশি হতে পারবে না");return}if(!old&&o.paid>0)o.payments.push({amount:o.paid,method:o.payment,date:new Date().toISOString(),note:"অর্ডার তৈরির সময় জমা"});if(old){const delta=o.paid-Number(old.paid||0);if(delta>0)o.payments.push({amount:delta,method:o.payment,date:new Date().toISOString(),note:"অর্ডার এডিটের সময় অতিরিক্ত জমা"});else if(delta<0)o.payments.push({amount:delta,method:"সমন্বয়",date:new Date().toISOString(),note:"অর্ডার এডিটের সময় জমা সমন্বয়"});orders=orders.map(x=>String(x.id)===String(old.id)?o:x)}else orders.unshift(o);save();resetForm();openOrderInvoice(o.id);showSuccessToast(old?"অর্ডার আপডেট হয়েছে — ইনভয়েস প্রস্তুত":"নতুন অর্ডার বুকিং সফল হয়েছে — ইনভয়েস প্রস্তুত")});
 
 /* Build custom glass dropdowns while preserving native select values/events */
 function syncCustomSelect(select){
@@ -2268,6 +2281,19 @@ function addSuiteCampaign(event){
  const rows=suiteRead(SUITE_CAMPAIGN_KEY,[]);rows.push(row);suiteWrite(SUITE_CAMPAIGN_KEY,rows);suiteLog("Campaign যোগ",row.name);event.target.reset();$("suiteCampaignDate").value=suiteToday();renderBusinessSuite();
 }
 function deleteSuiteCampaign(id){if(!confirm("এই Campaign রেকর্ড মুছে ফেলবেন?"))return;const rows=suiteRead(SUITE_CAMPAIGN_KEY,[]).filter(x=>x.id!==id);suiteWrite(SUITE_CAMPAIGN_KEY,rows);suiteLog("Campaign মুছে ফেলা",id);renderBusinessSuite()}
+function openOrderInvoice(orderId){
+ const select=$("suiteInvoiceOrder");if(select){renderSuiteInvoice();select.value=String(orderId);syncCustomSelect(select);renderSuiteInvoice();$("dedicatedInvoicePreview").innerHTML=$("suiteInvoicePreview").innerHTML}
+ showPage("invoicepage");
+ if(select){select.value=String(orderId);renderSuiteInvoice();$("dedicatedInvoicePreview").innerHTML=$("suiteInvoicePreview").innerHTML}
+}
+function runDedicatedInvoicePrint(){
+ const preview=$("dedicatedInvoicePreview");if(!preview||!preview.innerHTML.trim()){alert("ইনভয়েস পাওয়া যায়নি।");return}
+ const invoiceId=(preview.innerText.match(/Invoice ID:\s*([^\n]+)/i)||[])[1]||"Invoice";
+ const w=window.open("","_blank","width=850,height=700");if(!w){alert("পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
+ w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(invoiceId)+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172033}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #d8e0ea;padding:10px;text-align:left}p{line-height:1.6}@page{size:A4;margin:14mm}</style></head><body>'+preview.innerHTML+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
+}
+function downloadOrderInvoice(){runDedicatedInvoicePrint();suiteLog("Invoice PDF download","Invoice saved through browser print dialog")}
+function printOrderInvoice(){runDedicatedInvoicePrint();suiteLog("Invoice print","Dedicated invoice page")}
 function renderSuiteInvoice(){
  const select=$("suiteInvoiceOrder");if(!select)return;const previous=select.value;
  select.innerHTML='<option value="">অর্ডার নির্বাচন করুন</option>'+orders.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(o=>'<option value="'+esc(String(o.id))+'">'+esc(o.name)+" · "+esc(o.phone||"")+" · "+suiteDate(o.date)+" · "+money(total(o))+"</option>").join("");
