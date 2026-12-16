@@ -2546,11 +2546,11 @@ function readCustom(){try{const x=JSON.parse(localStorage.getItem(customKey)||"[
 function appendAIMessage(text,role="bot"){const host=$("aiMessages");if(!host)return;const div=document.createElement("div");div.className="ai-msg "+(role==="user"?"user":"bot");div.textContent=text;host.appendChild(div);host.scrollTop=host.scrollHeight}
 function setAIStatus(text,ok=false){const el=$("aiStatus");if(el){el.textContent=text;el.style.color=ok?"#8dffd6":"#bfeaff"}}
 function businessSnapshot(){
- const all=Array.isArray(window.orders)?window.orders:[];
+ const all=typeof orders!=="undefined"&&Array.isArray(orders)?orders:[];
  const delivered=all.filter(o=>o.status==="Delivery Done"),returned=all.filter(o=>o.status==="Returned"),pending=all.filter(o=>o.status==="Pending");
  const sales=delivered.reduce((n,o)=>n+Number(o.price||0),0);
- const profit=all.reduce((n,o)=>n+(typeof window.orderProfit==="function"?Number(window.orderProfit(o)||0):0),0);
- const dueTotal=all.reduce((n,o)=>n+(typeof window.due==="function"?Number(window.due(o)||0):Math.max(0,Number(o.price||0)-Number(o.paid||0))),0);
+ const profit=all.reduce((n,o)=>n+(typeof orderProfit==="function"?Number(orderProfit(o)||0):0),0);
+ const dueTotal=all.reduce((n,o)=>n+(typeof due==="function"?Number(due(o)||0):Math.max(0,Number(o.price||0)-Number(o.paid||0))),0);
  return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal};
 }
 function localInsightText(){const x=businessSnapshot();if(!x.totalOrders)return "এখনো কোনো অর্ডার সংরক্ষিত নেই। প্রথমে নতুন অর্ডার যোগ করুন।";return "মোট অর্ডার: "+x.totalOrders+"টি\nডেলিভারি সম্পন্ন: "+x.delivered+"টি\nপেন্ডিং: "+x.pending+"টি\nরিটার্ন: "+x.returned+"টি\nমোট বিক্রি: ৳"+x.totalSales.toLocaleString("en-US")+"\nআনুমানিক লাভ: ৳"+x.totalProfit.toLocaleString("en-US")+"\nমোট বাকি: ৳"+x.totalDue.toLocaleString("en-US")+"\n\nএই হিসাব আপনার অ্যাপের সংরক্ষিত অর্ডার থেকে তৈরি।"}
