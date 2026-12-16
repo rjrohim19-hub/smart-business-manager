@@ -69,7 +69,7 @@ const stop = new Set(["কী","কি","কিভাবে","কীভাবে
 function norm(s){return String(s||"").toLowerCase().replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[^a-z0-9\u0980-\u09ff]+/g," ").trim().replace(/\s+/g," ")}
 function tokens(s){return norm(s).split(" ").filter(w=>w.length>1&&!stop.has(w))}
 function search(question){
- const q=norm(question),qt=tokens(q);let best=null,bestScore=0;
+ const q=norm(question),qt=tokens(q);let best=null,bestScore=0,bestOverlapCount=0;
  for(const e of entries){
   let score=0;
   const phrases=[...(e.questions||[]),...(e.keywords||[])].map(norm);
@@ -78,9 +78,9 @@ function search(question){
   const overlap=qt.filter(t=>unique.some(w=>w===t||((t.length>3&&w.length>3)&&(t.includes(w)||w.includes(t)))));
   score+=overlap.length*1.6;
   if(qt.length&&overlap.length)score+=overlap.length/qt.length*3;
-  if(score>bestScore){bestScore=score;best=e}
+  if(score>bestScore){bestScore=score;best=e;bestOverlapCount=overlap.length}
  }
- if(!best||bestScore<2.6)return {found:false,score:bestScore};
+ if(!best||bestScore<5||bestOverlapCount<2)return {found:false,score:bestScore};
  return {found:true,score:bestScore,entry:best};
 }
 window.BusinessKnowledge={
