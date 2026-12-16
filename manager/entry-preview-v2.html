@@ -41,7 +41,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 .or{display:flex;align-items:center;gap:12px;color:#9aabba;font:12px 'Hind Siliguri';margin:18px 0}.or:before,.or:after{content:"";height:1px;background:#dce6ed;flex:1}
 .google{width:100%;height:47px;border:1px solid #d6e2ea;border-radius:12px;background:#fff;color:#425b6f;font:600 13px 'Hind Siliguri';cursor:pointer}.secure{text-align:center;color:#91a2b1;font:11px 'Hind Siliguri';margin-top:17px}
 .register-fields{display:none}.shell.register .register-fields{display:block}.shell.register .login-only{display:none}
-.shell.show-form .welcome{transform:translateX(138.1%)}.shell.show-form .form-side{transform:translateX(-72.4%)}
+.shell.show-form .welcome{transform:translateX(-100%)}.shell.show-form .form-side{transform:translateX(0)}
+/* Register state: the welcome glass panel glides across and the form swaps sides. */
+.shell.show-form.register .welcome{transform:translateX(138.1%)}.shell.show-form.register .form-side{transform:translateX(-72.4%)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#052c3c;color:#d9fffa;border:1px solid #3fe0cf66;border-radius:12px;padding:11px 16px;font:13px 'Hind Siliguri';transition:.3s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
 /* Mobile layout is activated by device detection, even when Chrome requests Desktop Site. */
 html.mobile-mode body{padding:52px 12px 16px;min-height:100svh;display:grid;place-items:center}
@@ -75,6 +77,9 @@ html.mobile-mode .google{height:42px;font-size:12px}
 html.mobile-mode .secure{font-size:10px;margin-top:11px}
 html.mobile-mode .shell.show-form .welcome{transform:translateX(-100%)}
 html.mobile-mode .shell.show-form .form-side{transform:translateX(0)}
+/* On mobile, Register reverses the welcome-panel direction with a horizontal slide. */
+html.mobile-mode .shell.show-form.register .welcome{transform:translateX(100%)}
+html.mobile-mode .shell.show-form.register .form-side{transform:translateX(0)}
 @media(max-height:650px){html.mobile-mode .shell{height:calc(100svh - 86px);min-height:440px}html.mobile-mode .welcome{padding-top:18px;padding-bottom:18px}html.mobile-mode .brand-mark{margin-bottom:10px}html.mobile-mode .welcome p{margin-bottom:10px}html.mobile-mode .welcome-foot{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
