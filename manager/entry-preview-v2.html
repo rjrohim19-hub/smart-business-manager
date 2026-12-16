@@ -6,7 +6,7 @@
 <script>
 (function(){
  function setDeviceLayout(){
-  var isPhone=(window.screen && Math.min(window.screen.width,window.screen.height)<=700) || window.innerWidth<=700 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && window.innerWidth<=1100);
+  var isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.screen && Math.min(window.screen.width,window.screen.height)<=700) || window.innerWidth<=700 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && window.innerWidth<=1100);
   document.documentElement.classList.toggle('mobile-mode',isPhone);
  }
  setDeviceLayout();
