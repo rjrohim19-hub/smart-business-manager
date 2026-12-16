@@ -993,7 +993,40 @@ body.sbm-entry-locked .app{visibility:hidden;opacity:0}
 @keyframes sbmContentArrive{from{opacity:0;transform:translateY(32px) scale(.94);filter:blur(10px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
 @keyframes sbmButtonFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes sbmButtonShine{0%,45%{left:-40%}75%,100%{left:130%}}
-@media(max-width:600px){#sbmEntryScreen{padding:17px}.sbm-entry-content{padding:37px 19px 30px;border-radius:28px}.sbm-entry-mark{width:88px;height:88px;border-radius:27px;font-size:40px}.sbm-entry-mark:before{border-radius:35px}.sbm-entry-mark:after{border-radius:42px}.sbm-entry-eyebrow{margin-top:30px}.sbm-entry-content h1{font-size:clamp(25px,7.2vw,34px)}.sbm-entry-content p{font-size:13px;margin-bottom:26px}#sbmEnterButton{min-width:220px;min-height:54px;font-size:14px}.sbm-entry-orbit{width:130vw}.sbm-entry-orbit.two{width:95vw}.sbm-entry-grid{background-size:38px 38px}}
+@media(max-width:600px){
+ #sbmEntryScreen{padding:18px 16px;min-height:100svh}
+ .sbm-entry-content{width:min(100%,390px);padding:30px 20px 25px;border-radius:26px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ .sbm-entry-mark{width:78px;height:78px;border-radius:24px;font-size:36px}
+ .sbm-entry-mark:before{border-radius:31px}.sbm-entry-mark:after{border-radius:37px}
+ .sbm-entry-eyebrow{margin-top:24px;font-size:9px;letter-spacing:1.8px}
+ .sbm-entry-content h1{font-size:clamp(23px,6.6vw,29px);line-height:1.2;max-width:300px;margin:13px auto 9px;overflow-wrap:anywhere}
+ .sbm-entry-content p{font-size:13px;line-height:1.7;max-width:270px;margin:0 auto 23px}
+ #sbmEnterButton{width:100%;min-width:0;max-width:290px;min-height:52px;padding:0 14px;font-size:13px;border-radius:16px}
+ .sbm-entry-foot{margin-top:20px;font-size:9px;letter-spacing:2.4px}
+ .sbm-entry-orbit{width:145vw;opacity:.75}.sbm-entry-orbit.two{width:108vw;opacity:.65}
+ .sbm-entry-grid{background-size:42px 42px;opacity:.09}
+ .sbm-entry-aurora{width:115vw;height:115vw;filter:blur(48px);opacity:.23}
+ .sbm-entry-spark{transform:scale(.8)}
+}
+@media(max-width:380px){
+ #sbmEntryScreen{padding:13px}
+ .sbm-entry-content{padding:25px 15px 21px;border-radius:23px}
+ .sbm-entry-mark{width:68px;height:68px;border-radius:21px;font-size:32px}
+ .sbm-entry-eyebrow{margin-top:20px;font-size:8px}
+ .sbm-entry-content h1{font-size:23px}
+ .sbm-entry-content p{font-size:12px;margin-bottom:19px}
+ #sbmEnterButton{min-height:49px;font-size:12px}
+ .sbm-entry-foot{margin-top:16px;font-size:8px}
+}
+@media(max-height:700px) and (max-width:600px){
+ #sbmEntryScreen{padding-top:10px;padding-bottom:10px}
+ .sbm-entry-content{padding-top:19px;padding-bottom:17px}
+ .sbm-entry-mark{width:62px;height:62px;font-size:29px;border-radius:19px}
+ .sbm-entry-eyebrow{margin-top:16px}
+ .sbm-entry-content h1{margin-top:9px}
+ .sbm-entry-content p{margin-bottom:15px}
+ .sbm-entry-foot{margin-top:13px}
+}
 @media(prefers-reduced-motion:reduce){#sbmEntryScreen:before,.sbm-entry-aurora,.sbm-entry-grid,.sbm-entry-orbit,.sbm-entry-spark,.sbm-entry-mark,.sbm-entry-content,#sbmEnterButton,.sbm-entry-eyebrow,.sbm-entry-content h1,.sbm-entry-content p,.sbm-entry-foot{animation:none!important}#sbmEntryScreen,#sbmEnterButton,.sbm-entry-mark{transition:none}}
 </style>
 </head>
