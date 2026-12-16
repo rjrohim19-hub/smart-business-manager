@@ -2152,7 +2152,7 @@ setupBusinessAI();
  };
  window.openSBMCustomerFromNotif=function(encoded){
   const phone=decodeURIComponent(encoded),c=typeof customerMap==="function"?customerMap().find(x=>String(x.phone||"")===phone||String(x.key)===phone):null;
-  if(c&&typeof openCustomerDetails==="function"){window.closeSBMNotifications();openCustomerDetails(encodeURIComponent(c.key));return}
+  if(c&&typeof viewCustomer==="function"){window.closeSBMNotifications();viewCustomer(encodeURIComponent(c.key));return}
   alert("কাস্টমারের তথ্য পাওয়া যায়নি। ফোন নম্বর: "+phone);
  };
  function syncDue(){
