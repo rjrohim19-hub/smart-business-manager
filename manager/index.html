@@ -1919,6 +1919,27 @@ function refreshCustomerNoteOptions(){
  const first=document.createElement("option");first.value="";first.textContent=customers.length?"কাস্টমার নির্বাচন করুন":"কোনো কাস্টমার নেই — আগে অর্ডার যোগ করুন";select.appendChild(first);
  customers.forEach(c=>{const option=document.createElement("option");option.value=c.key;option.textContent=c.name+" · "+(c.phone||"ফোন নেই")+(c.count?" · "+c.count+"টি অর্ডার":" · প্রোফাইল");select.appendChild(option)});
  if(customers.some(c=>c.key===previous))select.value=previous;
+ // The app uses a custom visual dropdown. Rebuild its visible menu whenever
+ // the native select options change, otherwise it keeps showing stale options.
+ const wrap=select.closest(".custom-select-wrap");
+ if(wrap){
+  const menu=wrap.querySelector(".custom-select-menu");
+  if(menu){
+   menu.innerHTML="";
+   Array.from(select.options).forEach((option,index)=>{
+    const item=document.createElement("button");
+    item.type="button";item.className="custom-select-option";item.textContent=option.textContent.trim();
+    item.setAttribute("role","option");
+    item.addEventListener("click",()=>{
+     select.selectedIndex=index;
+     select.dispatchEvent(new Event("change",{bubbles:true}));
+     closeCustomSelects();
+    });
+    menu.appendChild(item);
+   });
+  }
+  syncCustomSelect(select);
+ }
 }
 function renderCustomers(){const q=($("customerSearch")?.value||"").toLowerCase();const all=customerMap(),arr=all.filter(c=>String(c.name||"").toLowerCase().includes(q)||String(c.phone||"").includes(q));$("customerTotalCount").textContent=all.length;$("customerTotalDue").textContent=money(all.reduce((s,c)=>s+c.balance,0));$("customerTotalPaid").textContent=money(all.reduce((s,c)=>s+c.paid,0));$("customerRows").innerHTML=arr.length?arr.map(c=>`<div class="customer-row"><div><b>${esc(c.name)}</b><small>${esc(c.phone)} · ${c.count}টি অর্ডার</small><small>${esc(c.address||"ঠিকানা দেওয়া হয়নি")}</small>${c.tags.length?`<small>🏷️ ${esc(c.tags.join(" · "))}</small>`:""}${c.notes?`<small>📝 ${esc(c.notes.slice(0,90))}${c.notes.length>90?"…":""}</small>`:""}</div><div class="customer-money">মোট ${money(c.total)}<small>জমা ${money(c.paid)} · বাকি ${money(c.balance)}</small></div><div class="customer-actions"><button class="btn secondary" onclick="viewCustomer('${encodeURIComponent(c.key)}')">বিস্তারিত</button><button class="btn" onclick="newOrderForCustomer('${encodeURIComponent(c.key)}')">নতুন অর্ডার</button></div></div>`).join(""):`<div class="empty">কাস্টমার পাওয়া যায়নি</div>`}
 function customerReminderText(c){return `আসসালামু আলাইকুম ${c.name},\nRubaiya garments থেকে বলছি। আপনার অর্ডারগুলোর মোট বাকি আছে ${money(c.balance)}। অনুগ্রহ করে সুবিধামতো বকেয়া টাকাটি পরিশোধ করবেন। টাকা পরিশোধ করে জানালে হিসাব আপডেট করে দেব।\nধন্যবাদ।`}
