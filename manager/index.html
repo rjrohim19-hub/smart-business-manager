@@ -1571,7 +1571,11 @@ async function initFirebase(){
     let member;
     try{
      // Verify only this signed-in user's own team membership document.
-     const memberSnap=await db.collection("teamMembers").doc(user.uid).get();
+     // Bound the admin lookup so a stalled Firestore/network request cannot leave the login gate spinning forever.
+     const memberSnap=await Promise.race([
+      db.collection("teamMembers").doc(user.uid).get({source:"server"}),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firestore Admin যাচাই ১২ সেকেন্ডেও উত্তর দেয়নি। নেটওয়ার্ক বা Firestore Rules পরীক্ষা করুন।")),12000))
+     ]);
      member=memberSnap.exists?memberSnap.data():null;
     }catch(e){
      console.error("Admin role document read failed:",e);
