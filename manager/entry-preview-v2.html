@@ -41,46 +41,45 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 .or{display:flex;align-items:center;gap:12px;color:#9aabba;font:12px 'Hind Siliguri';margin:18px 0}.or:before,.or:after{content:"";height:1px;background:#dce6ed;flex:1}
 .google{width:100%;height:47px;border:1px solid #d6e2ea;border-radius:12px;background:#fff;color:#425b6f;font:600 13px 'Hind Siliguri';cursor:pointer}.secure{text-align:center;color:#91a2b1;font:11px 'Hind Siliguri';margin-top:17px}
 .register-fields{display:none}.shell.register .register-fields{display:block}.shell.register .login-only{display:none}
-.shell.show-form .welcome{transform:translateX(-100%)}.shell.show-form .form-side{transform:translateX(0)}
-/* Register state: the welcome glass panel glides across and the form swaps sides. */
-.shell.show-form.register .welcome{transform:translateX(138.1%)}.shell.show-form.register .form-side{transform:translateX(-72.4%)}
+/* Register: both complete panels exchange sides in one horizontal slide. */
+.shell.register .welcome{transform:translateX(138.1%)}.shell.register .form-side{transform:translateX(-72.4%)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#052c3c;color:#d9fffa;border:1px solid #3fe0cf66;border-radius:12px;padding:11px 16px;font:13px 'Hind Siliguri';transition:.3s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
-/* Mobile layout is activated by device detection, even when Chrome requests Desktop Site. */
-html.mobile-mode body{padding:52px 12px 16px;min-height:100svh;display:grid;place-items:center}
-html.mobile-mode .shell{position:relative;width:min(100%,430px);height:min(76svh,650px);min-height:470px;max-height:650px;margin:auto;border-radius:23px;display:block;overflow:hidden}
-html.mobile-mode .welcome,html.mobile-mode .form-side{position:absolute;inset:0;width:100%;height:100%;min-height:0;grid-column:auto;grid-row:auto;transition:transform .78s cubic-bezier(.7,0,.2,1);will-change:transform}
-html.mobile-mode .welcome{padding:28px 23px;justify-content:center;transform:translateX(0)}
-html.mobile-mode .brand-mark{width:58px;height:58px;border-radius:18px;font-size:29px;margin-bottom:17px}
-html.mobile-mode .welcome h1{font-size:27px;margin-bottom:8px}
-html.mobile-mode .welcome p{font-size:13px;line-height:1.55;margin-bottom:18px;max-width:290px}
-html.mobile-mode .features{grid-template-columns:1fr 1fr;gap:9px 10px}
-html.mobile-mode .feature{font-size:11px;gap:7px}
-html.mobile-mode .feature i{width:28px;height:28px;border-radius:9px;font-size:13px}
-html.mobile-mode .welcome-actions{margin-top:17px}.welcome-login{font-size:12px;padding:10px 15px}html.mobile-mode .welcome-foot{margin-top:16px;font-size:9px;letter-spacing:1.6px}
-html.mobile-mode .welcome:before{width:300px;height:300px;right:-155px;top:-130px}
-html.mobile-mode .welcome:after{width:220px;height:220px;right:-100px;bottom:-135px}
-html.mobile-mode .form-side{transform:translateX(100%);padding:20px 22px;align-items:center;justify-content:center;overflow-y:auto}
+/* Responsive split-screen: both panels remain visible; Register swaps their sides. */
+html.mobile-mode body{padding:52px 10px 16px;min-height:100svh;display:grid;place-items:center}
+html.mobile-mode .shell{position:relative;width:min(100%,520px);height:min(76svh,620px);min-height:480px;max-height:620px;margin:auto;border-radius:22px;display:block;overflow:hidden}
+html.mobile-mode .welcome{position:absolute;left:0;top:0;width:42%;height:100%;padding:18px 10px;justify-content:center;transform:translateX(0);transition:transform .82s cubic-bezier(.7,0,.2,1);will-change:transform}
+html.mobile-mode .form-side{position:absolute;left:42%;top:0;width:58%;height:100%;padding:18px 12px;display:flex;align-items:center;justify-content:center;overflow-y:auto;transform:translateX(0);transition:transform .82s cubic-bezier(.7,0,.2,1);will-change:transform}
+html.mobile-mode .brand-mark{width:42px;height:42px;border-radius:13px;font-size:22px;margin-bottom:12px}
+html.mobile-mode .welcome h1{font-size:clamp(15px,4.5vw,22px);letter-spacing:-.5px;margin-bottom:8px;overflow-wrap:anywhere}
+html.mobile-mode .welcome p{font-size:11px;line-height:1.45;margin-bottom:12px}
+html.mobile-mode .features{gap:8px}
+html.mobile-mode .feature{font-size:10px;gap:5px;line-height:1.25}
+html.mobile-mode .feature i{width:22px;height:22px;min-width:22px;border-radius:7px;font-size:11px}
+html.mobile-mode .welcome-actions{margin-top:12px}
+html.mobile-mode .welcome-login{font-size:10px;padding:8px 7px;white-space:normal}
+html.mobile-mode .welcome-foot{margin-top:13px;font-size:7px;letter-spacing:1px}
+html.mobile-mode .welcome:before{width:220px;height:220px;right:-150px;top:-120px}
+html.mobile-mode .welcome:after{width:160px;height:160px;right:-110px;bottom:-100px}
 html.mobile-mode .form-inner{width:100%;max-width:390px}
-html.mobile-mode .form-kicker{font-size:9px}
-html.mobile-mode .form-inner h2{font-size:25px;margin:4px 0 1px}
-html.mobile-mode .sub{font-size:12px;margin-bottom:14px}
-html.mobile-mode .tabs{margin-bottom:13px;padding:4px}
-html.mobile-mode .tabs button{padding:9px;font-size:13px}
-html.mobile-mode .field{margin:9px 0}
-html.mobile-mode .field label{font-size:11px;margin-bottom:5px}
-html.mobile-mode .field input{height:42px;font-size:13px;border-radius:10px}
-html.mobile-mode .rowline{font-size:11px;margin:10px 0 13px}
-html.mobile-mode .link{font-size:11px}
-html.mobile-mode .submit{height:46px;font-size:14px}
-html.mobile-mode .or{margin:13px 0;font-size:11px}
-html.mobile-mode .google{height:42px;font-size:12px}
-html.mobile-mode .secure{font-size:10px;margin-top:11px}
-html.mobile-mode .shell.show-form .welcome{transform:translateX(-100%)}
-html.mobile-mode .shell.show-form .form-side{transform:translateX(0)}
-/* On mobile, Register reverses the welcome-panel direction with a horizontal slide. */
-html.mobile-mode .shell.show-form.register .welcome{transform:translateX(100%)}
-html.mobile-mode .shell.show-form.register .form-side{transform:translateX(0)}
-@media(max-height:650px){html.mobile-mode .shell{height:calc(100svh - 86px);min-height:440px}html.mobile-mode .welcome{padding-top:18px;padding-bottom:18px}html.mobile-mode .brand-mark{margin-bottom:10px}html.mobile-mode .welcome p{margin-bottom:10px}html.mobile-mode .welcome-foot{margin-top:14px}}
+html.mobile-mode .form-back{font-size:10px;margin-bottom:10px}
+html.mobile-mode .form-kicker{font-size:8px;letter-spacing:1.5px}
+html.mobile-mode .form-inner h2{font-size:clamp(17px,5vw,23px);line-height:1.2;margin:5px 0 3px}
+html.mobile-mode .sub{font-size:11px;line-height:1.4;margin-bottom:12px}
+html.mobile-mode .tabs{margin-bottom:12px;padding:3px;border-radius:10px}
+html.mobile-mode .tabs button{padding:8px 3px;font-size:11px}
+html.mobile-mode .field{margin:8px 0}
+html.mobile-mode .field label{font-size:10px;margin-bottom:4px}
+html.mobile-mode .field input{height:39px;font-size:11px;padding:0 8px;border-radius:9px}
+html.mobile-mode .rowline{font-size:9px;margin:8px 0 11px;gap:4px;flex-wrap:wrap}
+html.mobile-mode .remember{gap:3px}
+html.mobile-mode .link{font-size:9px}
+html.mobile-mode .submit{height:42px;font-size:12px}
+html.mobile-mode .or{margin:10px 0;font-size:10px;gap:6px}
+html.mobile-mode .google{height:38px;font-size:10px}
+html.mobile-mode .secure{font-size:9px;margin-top:9px}
+html.mobile-mode .shell.register .welcome{transform:translateX(138.1%)}
+html.mobile-mode .shell.register .form-side{transform:translateX(-72.4%)}
+@media(max-height:560px){html.mobile-mode .shell{height:calc(100svh - 78px);min-height:440px}html.mobile-mode .welcome{padding-top:10px;padding-bottom:10px}html.mobile-mode .brand-mark{margin-bottom:7px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
@@ -116,8 +115,8 @@ html.mobile-mode .shell.show-form.register .form-side{transform:translateX(0)}
 </main><div class="toast" id="toast">এটি শুধু ডিজাইন প্রিভিউ—কোনো তথ্য সংরক্ষণ বা লগইন হচ্ছে না।</div>
 <script>
 const shell=document.getElementById('shell'),openLogin=document.getElementById('openLogin'),backWelcome=document.getElementById('backWelcome'),login=document.getElementById('loginTab'),register=document.getElementById('registerTab'),title=document.getElementById('formTitle'),sub=document.getElementById('formSub'),submit=document.getElementById('submitBtn'),toast=document.getElementById('toast');
-function mode(isRegister){shell.classList.add('show-form');shell.classList.toggle('register',isRegister);login.classList.toggle('active',!isRegister);register.classList.toggle('active',isRegister);title.textContent=isRegister?'নতুন অ্যাকাউন্ট তৈরি করুন':'আবার স্বাগতম!';sub.textContent=isRegister?'আপনার ব্যবসার জন্য অ্যাকাউন্ট খুলুন':'আপনার অ্যাকাউন্টে প্রবেশ করুন';submit.textContent=isRegister?'নিবন্ধন করুন  →':'লগইন করুন  →'}
-openLogin.addEventListener('click',()=>mode(false));backWelcome.addEventListener('click',()=>{shell.classList.remove('show-form','register')});login.addEventListener('click',()=>mode(false));register.addEventListener('click',()=>mode(true));
+function mode(isRegister){shell.classList.toggle('register',isRegister);login.classList.toggle('active',!isRegister);register.classList.toggle('active',isRegister);title.textContent=isRegister?'নতুন অ্যাকাউন্ট তৈরি করুন':'আবার স্বাগতম!';sub.textContent=isRegister?'আপনার ব্যবসার জন্য অ্যাকাউন্ট খুলুন':'আপনার অ্যাকাউন্টে প্রবেশ করুন';submit.textContent=isRegister?'নিবন্ধন করুন  →':'লগইন করুন  →'}
+openLogin.addEventListener('click',()=>mode(true));backWelcome.addEventListener('click',()=>mode(false));login.addEventListener('click',()=>mode(false));register.addEventListener('click',()=>mode(true));
 document.getElementById('demoForm').addEventListener('submit',e=>{e.preventDefault();toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2600)});
 document.querySelector('.google').addEventListener('click',()=>{toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2600)});
 </script></body></html>
