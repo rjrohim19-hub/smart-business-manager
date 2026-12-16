@@ -110,3 +110,39 @@ No production deployment, Firestore rules publication, production data migration
 ## Current completion statement
 
 This file records an initial source audit and implementation plan. It does not claim that the listed modules have been built, that tests have passed, that Firebase production settings were inspected, or that anything has been deployed.
+
+
+## Mainline verification addendum — 2026-12-16
+
+**Audited source:** `main` at `04147a593f9751da9fd445e402201529aecdd810`.  
+**GitHub Pages workflow:** run `49771487470`; both build and deploy jobs completed successfully. This verifies publication of the static `manager/` artifact only; it does not verify Firebase sign-in, API authorization, or live data operations.
+
+### Confirmed UI and integration state
+
+- The actual Manager workspace and its nine sidebar destinations are in `manager/index.html`: Dashboard, New Order, Orders, Customer Accounts, Smart Tools, AI Assistant, Reports, Backup, and Settings.
+- The current Manager auth listener sends its Firebase ID token to the relative URL `/api/admin-access`.
+- The GitHub Pages workflow publishes only the `manager/` directory. GitHub Pages is static hosting and does not execute the repository's `api/admin-access.js` serverless function. Therefore the relative API request is not a valid same-origin backend route on the GitHub Pages site. This is a confirmed architecture mismatch and a login-release blocker until a separately hosted API origin and its CORS/authorization behavior are verified.
+- `api/admin-access.js` requires the Vercel environment variable `FIREBASE_SERVICE_ACCOUNT`. Repository access cannot establish whether that secret is configured in the active Vercel Production deployment. Never add the secret to Git or request it in chat.
+- The Manager contains local browser storage for order fallback, theme and some Smart Tools preferences. Browser-local values are not a substitute for a verified cloud backup.
+- The current visible sidebar does not yet expose dedicated Finance, Supplier/Purchase, Courier, HR, Marketing, Documents/Invoice, or Security/Permissions workspaces.
+
+### Module implementation classification
+
+The following files are pure domain/test helpers, not live UI or Firebase integrations: customer profile/ledger, finance transactions and cashflow, sales targets, due-reminder eligibility, order timeline, supplier/purchase, courier, HR/payroll, and dashboard notification helpers. Their source comments explicitly state that they are isolated or not wired to Firebase/UI. Treat them as prototypes/contracts until persistence, screens, access rules, and end-to-end tests are implemented.
+
+The repository contains SaaS schema, API, tenant, security and migration documents. These are architecture specifications; no production-ready tenant provisioning, business switching, subscription billing, or proven cross-tenant isolation runtime was confirmed.
+
+### Branch reconciliation
+
+At audit time, `work/professional-platform-foundation` was two commits behind `main` and had no unique commits ahead. Do not use it as a release source without rebasing. The audit changes are being prepared on a fresh branch from the audited main SHA.
+
+### Release blockers and safe next steps
+
+1. Resolve the GitHub Pages-to-serverless API origin mismatch using an explicitly configured, separately hosted backend endpoint; add strict origin allowlisting and CORS preflight handling. Verify the actual production deployment and required environment variables without exposing secrets.
+2. Run the Manager inline JavaScript syntax checker in CI alongside the isolated domain tests.
+3. Run Firestore Rules Emulator tests and confirm the live deployed rules separately; do not publish repository rules blindly.
+4. Verify an export and restore using a disposable copy before any schema migration.
+5. Only after the above, connect one module at a time to authenticated persistence and its UI. First candidates: customer profile/notes and a separate immutable due-payment ledger; then finance cashbook. Do not rewrite historical order amounts or payment ledgers.
+6. Keep production changes behind a reviewed pull request and successful preview checks. No production data migration, Firestore rules publication, or paid service activation is authorized by this audit.
+
+**Completion status:** source-level audit and CI hardening only. No new business module is claimed as fully implemented, no live Firebase configuration was inspected, and no live login/API success is claimed.
