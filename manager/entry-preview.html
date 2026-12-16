@@ -32,7 +32,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
 .register-fields{display:none}.shell.register .register-fields{display:block}.shell.register .login-only{display:none}
 .shell.register .welcome{transform:translateX(138.1%)}.shell.register .form-side{transform:translateX(-72.4%)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#052c3c;color:#d9fffa;border:1px solid #3fe0cf66;border-radius:12px;padding:11px 16px;font:13px 'Hind Siliguri';transition:.3s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:640px){
+@media(max-width:640px), (max-device-width:640px), (pointer:coarse) and (hover:none){
  body{padding:56px 12px 18px;min-height:100svh;display:grid;place-items:center}
  /* Compact, centered mobile card; panels still slide left-to-right. */
  .shell{position:relative;width:min(100%,430px);height:min(78svh,680px);min-height:min(480px,calc(100svh - 90px));max-height:720px;margin:auto;border-radius:23px;display:block;overflow:hidden}
@@ -51,7 +51,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;ba
  .shell.register .welcome{transform:translateX(-100%)}
  .shell.register .form-side{transform:translateX(0)}
 }
-@media(max-width:380px){.shell{width:min(100%,390px);border-radius:20px}.welcome{padding:22px 18px}.welcome h1{font-size:23px}.welcome p{font-size:11px}.feature{font-size:10px}.form-side{padding:16px 17px 18px}.field input{height:39px}}
+@media(max-width:380px), (max-device-width:380px){.shell{width:min(100%,390px);border-radius:20px}.welcome{padding:22px 18px}.welcome h1{font-size:23px}.welcome p{font-size:11px}.feature{font-size:10px}.form-side{padding:16px 17px 18px}.field input{height:39px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body>
