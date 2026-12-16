@@ -28,5 +28,7 @@ jobs:
         run: node --test scripts/test-due-reminder-domain.mjs
       - name: Test dashboard notification domain
         run: node --test scripts/test-dashboard-notification-domain.mjs
+      - name: Test profit and cash flow reporting domain
+        run: node --test scripts/test-profit-cashflow-domain.mjs
       - name: Check schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
