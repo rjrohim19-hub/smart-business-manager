@@ -111,7 +111,12 @@
     "purchaseBills",
     "supplierPayments",
     "shipments",
-    "shipmentEvents"
+    "shipmentEvents",
+    "employees",
+    "attendanceRecords",
+    "leaveRequests",
+    "payrollRecords",
+    "payrollPayments"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -130,7 +135,12 @@
     "Courier shipments and shipment events are tenant- and order-scoped; the server verifies shipment/order ownership and active membership before writes.",
     "Courier status is not proof of cash receipt; COD remittance and delivery charges enter Finance only through separately verified financial transactions.",
     "Courier status changes append a courier_updated order timeline event without copying recipient contact details.",
-    "Courier COD remittance is Finance income only after verified receipt; courier fees are Finance expenses only after actual payment; shipment status and customer delivery charges are not cash events."
+    "Courier COD remittance is Finance income only after verified receipt; courier fees are Finance expenses only after actual payment; shipment status and customer delivery charges are not cash events.",
+    "Employee, attendance, leave and payroll records are tenant-scoped; salary and private leave data require explicit HR permissions and audited changes.",
+    "Attendance has at most one record per employee per date; corrections are audited and tenant-scoped.",
+    "Employee payable is derived from approved payroll less verified salary payments; draft or approved payroll is not cash paid.",
+    "Finance records salary expense only after an actual salary payment is verified; payroll payment and Finance transaction are atomic and idempotent, and must not be double-counted.",
+    "Employee HR baseline excludes national IDs, passport data, bank credentials and biometric data."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -719,5 +729,260 @@
       "clientWrites": false,
       "status": "contract-only; no Firebase or courier API integration"
     }
+  },
+  "employeeHrModel": {
+    "employeesCollection": "businesses/{businessId}/employees",
+    "attendanceCollection": "businesses/{businessId}/attendanceRecords",
+    "leaveCollection": "businesses/{businessId}/leaveRequests",
+    "payrollCollection": "businesses/{businessId}/payrollRecords",
+    "payrollPaymentsCollection": "businesses/{businessId}/payrollPayments",
+    "employeeFields": {
+      "name": {
+        "type": "string",
+        "required": true,
+        "maxLength": 120
+      },
+      "phone": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "email": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "jobTitle": {
+        "type": "string",
+        "required": true,
+        "maxLength": 80
+      },
+      "employmentType": {
+        "type": "enum",
+        "values": [
+          "full_time",
+          "part_time",
+          "contract"
+        ]
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "active",
+          "inactive"
+        ],
+        "default": "active"
+      },
+      "monthlySalary": {
+        "type": "number",
+        "minimum": 0
+      },
+      "startDate": {
+        "type": "date"
+      },
+      "notes": {
+        "type": "string",
+        "maxLength": 1000
+      }
+    },
+    "attendanceFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "date": {
+        "type": "date",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "present",
+          "absent",
+          "half_day",
+          "leave",
+          "holiday"
+        ]
+      },
+      "checkIn": {
+        "type": "timestamp"
+      },
+      "checkOut": {
+        "type": "timestamp"
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 240
+      }
+    },
+    "attendanceRule": "maximum one attendance record per employee per business date; server validates check-out after check-in; audited corrections only",
+    "leaveFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "type": {
+        "type": "enum",
+        "values": [
+          "casual",
+          "sick",
+          "annual",
+          "unpaid",
+          "other"
+        ]
+      },
+      "startDate": {
+        "type": "date",
+        "required": true
+      },
+      "endDate": {
+        "type": "date",
+        "required": true
+      },
+      "days": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "reason": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled"
+        ],
+        "default": "pending"
+      },
+      "decisionNote": {
+        "type": "string",
+        "maxLength": 240
+      }
+    },
+    "payrollFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "period": {
+        "type": "string",
+        "pattern": "YYYY-MM"
+      },
+      "baseSalary": {
+        "type": "number",
+        "minimum": 0
+      },
+      "allowances": {
+        "type": "number",
+        "minimum": 0
+      },
+      "deductions": {
+        "type": "number",
+        "minimum": 0
+      },
+      "gross": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "net": {
+        "type": "number",
+        "serverCalculated": true
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "draft",
+          "approved",
+          "voided"
+        ],
+        "default": "draft"
+      },
+      "approvedAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "paymentFields": {
+      "employeeId": {
+        "type": "string",
+        "required": true
+      },
+      "payrollId": {
+        "type": "string",
+        "required": true
+      },
+      "amount": {
+        "type": "number",
+        "minimum": 0.01
+      },
+      "method": {
+        "type": "enum",
+        "values": [
+          "cash",
+          "bkash",
+          "nagad",
+          "rocket",
+          "bank_transfer",
+          "other"
+        ]
+      },
+      "date": {
+        "type": "timestamp",
+        "required": true
+      },
+      "reference": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "verified": {
+        "type": "boolean",
+        "serverManaged": true
+      },
+      "voided": {
+        "type": "boolean",
+        "serverManaged": true
+      }
+    },
+    "payableRule": "approved payroll net less verified, non-voided salary payments; positive=business owes employee; excess payment=employee credit",
+    "financeIntegration": {
+      "paymentRecord": "businesses/{businessId}/payrollPayments/{paymentId}",
+      "financeRecord": "businesses/{businessId}/financialTransactions/payroll-payment-{paymentId}",
+      "financeType": "expense",
+      "financeCategory": "Employee Salary",
+      "financeSource": {
+        "type": "payroll_payment",
+        "id": "paymentId"
+      },
+      "idempotencyKey": "payroll-payment:{businessId}:{paymentId}",
+      "condition": "only after actual salary cash movement is verified; approved payroll alone is not a payment",
+      "writeMode": "server-only atomic create of payment and Finance transaction",
+      "duplicateBehavior": "return existing result; no duplicate salary expense",
+      "reportingRule": "financialTransactions are the sole cash/expense source; payrollPayments are allocation records and must not be summed again",
+      "clientWrites": false,
+      "status": "contract-only; no Firebase integration"
+    },
+    "privacy": {
+      "restrictedFields": [
+        "monthlySalary",
+        "baseSalary",
+        "allowances",
+        "deductions",
+        "gross",
+        "net",
+        "payment records",
+        "leave reason"
+      ],
+      "defaultStaffAccess": "own attendance and own leave requests only; no other employees' salary or private leave reasons",
+      "excluded": [
+        "nationalId",
+        "passportNumber",
+        "bankAccount",
+        "bankCredentials",
+        "biometricData"
+      ]
+    },
+    "automation": "no automatic salary disbursement, tax calculation, overtime or statutory deduction in this baseline",
+    "status": "design-and-test-only; no UI, Firebase or production integration"
   }
 }
