@@ -1553,17 +1553,18 @@ async function initFirebase(){
   return
  }
  try{
-  // App Check initializes before Auth and Firestore services.
-  firebase.initializeApp(FIREBASE_CONFIG);
+  // Reuse an existing Firebase app when the page has already initialized it.
+  const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE_CONFIG);
+  // Auth and Firestore must remain available even if optional App Check setup fails.
+  auth=firebase.auth();db=firebase.firestore();firebaseReady=true;
   const siteKey=localStorage.getItem("sbm_ai_recaptcha_site_key_v1")||"";
   if(siteKey){
    window.__sbmAppCheckPromise=(async()=>{
     const sdk=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js");
-    return sdk.initializeAppCheck(firebase.app(),{provider:new sdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});
+    return sdk.initializeAppCheck(app,{provider:new sdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});
    })();
-   await window.__sbmAppCheckPromise;
+   window.__sbmAppCheckPromise.catch(e=>console.warn("Optional App Check initialization failed; Auth remains available:",e));
   }
-  auth=firebase.auth();db=firebase.firestore();firebaseReady=true;
   auth.onAuthStateChanged(async user=>{
    currentUser=null;
    if(user){
@@ -1575,8 +1576,8 @@ async function initFirebase(){
       await auth.signOut();$("authMessage").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Admin Access Required",false);return;
      }
      currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();await loadStoreNotifications();
-    }catch(e){console.error("Admin authorization failed:",e);await auth.signOut();$("authMessage").textContent="Admin অনুমতি যাচাই করা যায়নি।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);}
-   }else{if(storeNotificationUnsub){storeNotificationUnsub();storeNotificationUnsub=null;} $("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
+    }catch(e){console.error("Admin authorization failed:",e);$("authMessage").textContent="Admin অনুমতি যাচাই করা যায়নি।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);}
+   }else{currentUser=null;if(storeNotificationUnsub){storeNotificationUnsub();storeNotificationUnsub=null;} $("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
  }catch(e){
   console.error("Firebase initialization failed:",e);
