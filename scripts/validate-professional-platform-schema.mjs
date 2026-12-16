@@ -12,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents", "notificationUserState", "suppliers", "purchaseBills", "supplierPayments"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -37,6 +37,9 @@ assert.ok(schema.invariants.some(value => value.includes("Dashboard notification
 assert.ok(schema.invariants.some(value => value.includes("delivered order revenue is separate from recorded cash receipts")));
 assert.ok(schema.reportingModel.profitAndCashFlow.salesRevenue.includes("delivered/completed"));
 assert.ok(schema.reportingModel.profitAndCashFlow.receivables.includes("never included in cash received"));
+assert.ok(schema.invariants.some(value => value.includes("Supplier balances are derived")));
+assert.equal(schema.supplierPurchaseModel.stockTracking, "explicitly excluded; purchase quantities never mutate inventory or product stock");
+assert.ok(schema.supplierPurchaseModel.payableRule.includes("positive=business owes supplier"));
 assert.deepEqual(schema.dashboardNotificationModel.fields.metadata.allowlistedKeys, ["orderId","customerId","amount","status","targetId","expenseId"]);
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
