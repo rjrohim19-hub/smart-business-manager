@@ -1398,35 +1398,36 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
 
 <section class="page" id="aiassistant">
  <div class="glass panel">
-  <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🤖</span><h3>AI Business Assistant</h3></div><span class="status done">Free Tier</span></div>
-  <p class="note">স্বাভাবিক বাংলায় ব্যবসার যেকোনো প্রশ্ন করুন—হিসাব, লাভ, বাকি, পণ্য, কাস্টমার, মার্কেটিং, বিজ্ঞাপন, কুরিয়ার, ডেলিভারি বা ব্যবসা বাড়ানোর পরিকল্পনা। আগের কথার প্রসঙ্গ ধরেও উত্তর দিতে পারি। AI-কে অর্ডার বা পেমেন্ট পরিবর্তনের অনুমতি দেওয়া হয়নি।</p>
+  <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🤖</span><h3>Offline Business Assistant</h3></div><span class="status done">NO API · OFFLINE</span></div>
+  <p class="note">নিজস্ব বাংলা প্রশ্ন-উত্তরভান্ডার থেকে উত্তর দিন। Gmail, Gemini API বা বাইরের AI সংযোগ প্রয়োজন নেই। প্রশ্নের ভাষা বদলালেও কাছাকাছি অর্থের প্রশ্ন খুঁজে উত্তর দেওয়ার চেষ্টা করবে।</p>
   <div class="ai-layout">
    <div class="glass panel ai-chat">
-    <div id="aiStatus" class="ai-status">AI সংযোগ প্রস্তুত হচ্ছে…</div>
-    <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-msg bot">আসসালামু আলাইকুম! আমি আপনার Smart Business Assistant।
+    <div id="aiStatus" class="ai-status">অফলাইন জ্ঞানভান্ডার প্রস্তুত হচ্ছে…</div>
+    <div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-msg bot">আসসালামু আলাইকুম! আমি আপনার নিজস্ব Business Knowledge Assistant।
 
-আপনার ব্যবসার হিসাব বা যেকোনো ব্যবসায়িক বিষয়ে স্বাভাবিক ভাষায় প্রশ্ন করুন। আগের প্রশ্নের প্রসঙ্গ ধরে পরের প্রশ্নও করতে পারেন। ব্যক্তিগত ফোন নম্বর বা ঠিকানা AI-তে পাঠানো হবে না।</div></div>
+বিক্রি, মার্কেটিং, লাভ-ক্ষতি, কাস্টমার, ডেলিভারি ও ব্যবসা উন্নয়ন নিয়ে প্রশ্ন করুন। আমার উত্তরগুলো সংরক্ষিত জ্ঞানভান্ডার থেকে আসবে।</div></div>
     <div class="ai-suggestions">
-     <button type="button" onclick="aiAskSuggestion('আমার ব্যবসার বর্তমান অবস্থা বিশ্লেষণ করো')">📊 ব্যবসার অবস্থা</button>
-     <button type="button" onclick="aiAskSuggestion('আমার ব্যবসার সবচেয়ে জরুরি ৩টি সমস্যা কী এবং কীভাবে সমাধান করব?')">🧠 ব্যবসার প্রশ্ন</button>
-     <button type="button" onclick="aiAskSuggestion('এই মাসের বিক্রি ও লাভ বিশ্লেষণ করো')">💰 মাসের লাভ</button>
-     <button type="button" onclick="aiAskSuggestion('জ্যাকেট বিক্রির জন্য আকর্ষণীয় Facebook বিজ্ঞাপন লিখে দাও')">📣 বিজ্ঞাপন লিখুন</button>
-     <button type="button" onclick="aiAskSuggestion('কাস্টমারের বাকি টাকা চাওয়ার ভদ্র মেসেজ লিখে দাও')">💬 বাকি চাওয়ার মেসেজ</button>
+     <button type="button" onclick="aiAskSuggestion('ফেসবুকে বিক্রি বাড়াব কীভাবে')">📣 বিক্রি বাড়ানো</button>
+     <button type="button" onclick="aiAskSuggestion('পণ্যের লাভ কীভাবে হিসাব করব')">💰 লাভের হিসাব</button>
+     <button type="button" onclick="aiAskSuggestion('কাস্টমার অভিযোগ করলে কী করব')">🤝 কাস্টমার সার্ভিস</button>
+     <button type="button" onclick="aiAskSuggestion('রিটার্ন অর্ডার কমাব কীভাবে')">📦 রিটার্ন কমানো</button>
+     <button type="button" onclick="aiAskSuggestion('কম বাজেটে বিজ্ঞাপন চালাব কীভাবে')">🎯 কম বাজেটের বিজ্ঞাপন</button>
     </div>
     <div class="ai-input-row"><textarea id="aiPrompt" placeholder="আপনার প্রশ্ন লিখুন…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSendMessage()}"></textarea><button class="btn" id="aiSendBtn" type="button" onclick="aiSendMessage()">পাঠান ➤</button></div>
     <small class="note">Enter = পাঠান · Shift + Enter = নতুন লাইন</small>
    </div>
    <div class="glass panel">
-    <div class="panel-title"><h3>⚡ দ্রুত ব্যবসা বিশ্লেষণ</h3></div>
-    <p class="note">এটি সম্পূর্ণ লোকাল হিসাব। Gemini সংযোগ বা ইন্টারনেট ছাড়াও কাজ করবে।</p>
-    <button class="btn" style="width:100%" type="button" onclick="runLocalBusinessInsight()">📈 এখনই হিসাব বিশ্লেষণ</button>
-    <div id="localInsight" class="note" style="margin-top:14px">বিশ্লেষণ চালু করলে এখানে আপনার অর্ডার, বিক্রি, লাভ ও বাকি টাকার সারাংশ দেখাবে।</div>
+    <div class="panel-title"><h3>📚 জ্ঞানভান্ডারের অবস্থা</h3></div>
+    <div class="insight-grid"><div class="insight-metric"><span>প্রস্তুত প্রশ্ন-উত্তর</span><strong id="knowledgeCount">—</strong><small>অফলাইন লাইব্রেরি</small></div><div class="insight-metric"><span>বিষয়</span><strong id="knowledgeCategories">—</strong><small>ব্যবসার বিভাগ</small></div></div>
+    <div id="localInsight" class="note" style="margin-top:14px">এখানে সংরক্ষিত জ্ঞানভান্ডারের তথ্য দেখা যাবে।</div>
     <div style="height:1px;background:var(--line);margin:20px 0"></div>
-    <h3 style="font-size:16px">Gemini Free সংযোগ</h3>
-    <p class="note">Firebase Console-এ AI Logic চালু করার পর, App Check-এ reCAPTCHA Enterprise সেটআপ করলে নিচের Site Key বসান। এটি Public Site Key—Secret Key নয়।</p>
-    <div class="field"><label for="aiRecaptchaKey">reCAPTCHA Enterprise Site Key (Public)</label><input id="aiRecaptchaKey" placeholder="reCAPTCHA Enterprise-এর Public Site Key"></div>
-    <div class="form-actions"><button class="btn secondary" type="button" onclick="saveAIAppCheckKey()">Site Key সংরক্ষণ</button><button class="btn secondary" id="aiRetryBtn" type="button" onclick="retryBusinessAI()">AI পুনরায় সংযোগ</button></div>
-    <small class="note">কোনো Gemini API Key এই HTML ফাইলে রাখা হয়নি।</small>
+    <h3 style="font-size:16px">➕ নিজের প্রশ্ন ও উত্তর যোগ করুন</h3>
+    <p class="note">আপনার ব্যবসায় কাজে লাগে এমন নতুন প্রশ্ন-উত্তর এখানে যোগ করলে এই ব্রাউজারে সংরক্ষিত থাকবে এবং পরে উত্তর দিতে ব্যবহার হবে।</p>
+    <div class="field"><label for="knowledgeCategory">বিষয়</label><select id="knowledgeCategory"><option>বিক্রয়</option><option>মার্কেটিং</option><option>হিসাব ও মূল্য</option><option>কাস্টমার সার্ভিস</option><option>ডেলিভারি ও কুরিয়ার</option><option>ব্যবসার উন্নতি</option><option>সাধারণ ব্যবসা</option></select></div>
+    <div class="field"><label for="knowledgeQuestion">প্রশ্ন</label><input id="knowledgeQuestion" maxlength="220" placeholder="যেমন: কাস্টমার অর্ডার বাতিল করলে কী করব?"></div>
+    <div class="field"><label for="knowledgeAnswer">উত্তর</label><textarea id="knowledgeAnswer" rows="4" maxlength="1800" placeholder="সহজ ভাষায় সঠিক উত্তর লিখুন…"></textarea></div>
+    <button class="btn" style="width:100%" type="button" onclick="saveKnowledgeEntry()">জ্ঞানভান্ডারে সংরক্ষণ</button>
+    <button class="btn secondary" style="width:100%;margin-top:9px" type="button" onclick="runLocalBusinessInsight()">📊 আমার ব্যবসার হিসাব দেখুন</button>
    </div>
   </div>
  </div>
@@ -2534,112 +2535,55 @@ async function restoreSuiteBackup(event){const file=event.target.files&&event.ta
 
 </script>
 
-<script type="module">
-import { getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
-
-let businessAIModel=null;
-let businessAIReady=false;
+<script src="./business-knowledge-bn.js"></script>
+<script>
+(function(){
+"use strict";
 let aiBusy=false;
-const aiChatHistory=[];
-const aiKeyName="sbm_ai_recaptcha_site_key_v1";
-const aiStatusEl=()=>document.getElementById("aiStatus");
-function setAIStatus(message,ok=false){const el=aiStatusEl();if(el){el.textContent=message;el.style.color=ok?"#8dffd6":"#bfeaff"}}
-function appendAIMessage(text,role="bot"){
- const host=document.getElementById("aiMessages");if(!host)return;
- const div=document.createElement("div");div.className="ai-msg "+(role==="user"?"user":"bot");div.textContent=text;host.appendChild(div);host.scrollTop=host.scrollHeight;
-}
+const customKey="sbm_offline_business_knowledge_v1";
+const $=id=>document.getElementById(id);
+function readCustom(){try{const x=JSON.parse(localStorage.getItem(customKey)||"[]");return Array.isArray(x)?x:[]}catch(e){return[]}}
+function appendAIMessage(text,role="bot"){const host=$("aiMessages");if(!host)return;const div=document.createElement("div");div.className="ai-msg "+(role==="user"?"user":"bot");div.textContent=text;host.appendChild(div);host.scrollTop=host.scrollHeight}
+function setAIStatus(text,ok=false){const el=$("aiStatus");if(el){el.textContent=text;el.style.color=ok?"#8dffd6":"#bfeaff"}}
 function businessSnapshot(){
- const all=Array.isArray(orders)?orders:[];
- const delivered=all.filter(o=>o.status==="Delivery Done");
- const returned=all.filter(o=>o.status==="Returned");
- const pending=all.filter(o=>o.status==="Pending");
- const sales=delivered.reduce((s,o)=>s+Number(o.price||0),0);
- const profit=all.reduce((s,o)=>s+orderProfit(o),0);
- const dueTotal=all.reduce((s,o)=>s+due(o),0);
- const paid=all.reduce((s,o)=>s+Number(o.paid||0),0);
- const byCategory={},byProduct={},byPayment={},byCourier={};all.forEach(o=>{const k=String(o.category||"অন্যান্য");byCategory[k]=(byCategory[k]||0)+1;const p=String(o.productName||o.product||o.itemName||o.category||"নামহীন পণ্য");byProduct[p]=(byProduct[p]||0)+1;const pay=String(o.paymentMethod||o.payment||"উল্লেখ নেই");byPayment[pay]=(byPayment[pay]||0)+1;const courier=String(o.courier||o.deliveryCompany||"উল্লেখ নেই");byCourier[courier]=(byCourier[courier]||0)+1});
- const now=new Date();const monthOrders=all.filter(o=>{const d=new Date(o.date||o.createdAt||0);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
- const last30=all.filter(o=>{const d=new Date(o.date||o.createdAt||0);return d>=new Date(now.getTime()-30*86400000)&&d<=now});
- return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal,totalPaid:paid,monthOrders:monthOrders.length,monthSales:monthOrders.filter(o=>o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0),monthProfit:monthOrders.reduce((s,o)=>s+orderProfit(o),0),last30Orders:last30.length,last30Sales:last30.filter(o=>o.status==="Delivery Done").reduce((s,o)=>s+Number(o.price||0),0),categories:byCategory,products:byProduct,paymentMethods:byPayment,couriers:byCourier};
+ const all=Array.isArray(window.orders)?window.orders:[];
+ const delivered=all.filter(o=>o.status==="Delivery Done"),returned=all.filter(o=>o.status==="Returned"),pending=all.filter(o=>o.status==="Pending");
+ const sales=delivered.reduce((n,o)=>n+Number(o.price||0),0);
+ const profit=all.reduce((n,o)=>n+(typeof window.orderProfit==="function"?Number(window.orderProfit(o)||0):0),0);
+ const dueTotal=all.reduce((n,o)=>n+(typeof window.due==="function"?Number(window.due(o)||0):Math.max(0,Number(o.price||0)-Number(o.paid||0))),0);
+ return {totalOrders:all.length,delivered:delivered.length,pending:pending.length,returned:returned.length,totalSales:sales,totalProfit:profit,totalDue:dueTotal};
 }
-function localInsightText(){
- const x=businessSnapshot();
- if(!x.totalOrders)return "এখনো কোনো অর্ডার সংরক্ষিত নেই। প্রথমে নতুন অর্ডার যোগ করুন, তারপর ব্যবসার বিশ্লেষণ দেখা যাবে।";
- const rate=x.totalOrders?Math.round(x.delivered/x.totalOrders*100):0;
- const top=Object.entries(x.categories).sort((a,b)=>b[1]-a[1])[0];
- return `📊 ব্যবসার সারাংশ\n\nমোট অর্ডার: ${x.totalOrders}টি\nডেলিভারি সম্পন্ন: ${x.delivered}টি (${rate}%)\nপেন্ডিং: ${x.pending}টি\nরিটার্ন: ${x.returned}টি\nমোট বিক্রি (ডেলিভারি সম্পন্ন): ${money(x.totalSales)}\nআনুমানিক লাভ: ${money(x.totalProfit)}\nকাস্টমারের মোট বাকি: ${money(x.totalDue)}\nমোট জমা: ${money(x.totalPaid)}\n\nএই মাসে: ${x.monthOrders}টি অর্ডার · বিক্রি ${money(x.monthSales)} · লাভ ${money(x.monthProfit)}\nসবচেয়ে বেশি অর্ডারের ক্যাটাগরি: ${top?top[0]+" ("+top[1]+"টি)":"তথ্য নেই"}\n\nপরামর্শ: পেন্ডিং অর্ডারগুলো নিয়মিত ফলোআপ করুন এবং বকেয়া টাকা কাস্টমার হিসাব থেকে মিলিয়ে নিন। লাভের অঙ্কটি অ্যাপের বর্তমান orderProfit নিয়ম অনুযায়ী।`;
-}
-window.runLocalBusinessInsight=function(){const out=document.getElementById("localInsight");if(out)out.textContent=localInsightText()};
-window.aiAskSuggestion=function(text){const input=document.getElementById("aiPrompt");if(input){input.value=text;window.aiSendMessage()}};
-window.saveAIAppCheckKey=function(){const input=document.getElementById("aiRecaptchaKey");const key=(input?.value||"").trim();if(!key){alert("Firebase App Check-এর জন্য তৈরি reCAPTCHA Enterprise Public Site Key লিখুন।");return}localStorage.setItem(aiKeyName,key);alert("Site Key এই ব্রাউজারে সংরক্ষিত হয়েছে। পেজ রিলোড করে AI পুনরায় সংযোগ দিন।");location.reload()};
-window.retryBusinessAI=async function(){
- const btn=document.getElementById("aiRetryBtn");
- if(btn){btn.disabled=true;btn.textContent="সংযোগ হচ্ছে…"}
- setAIStatus("Firebase AI Logic ও App Check সংযোগ পরীক্ষা হচ্ছে…");
- try{await setupBusinessAI(true)}
- finally{if(btn){btn.disabled=false;btn.textContent="AI পুনরায় সংযোগ"}}
+function localInsightText(){const x=businessSnapshot();if(!x.totalOrders)return "এখনো কোনো অর্ডার সংরক্ষিত নেই। প্রথমে নতুন অর্ডার যোগ করুন।";return "মোট অর্ডার: "+x.totalOrders+"টি\nডেলিভারি সম্পন্ন: "+x.delivered+"টি\nপেন্ডিং: "+x.pending+"টি\nরিটার্ন: "+x.returned+"টি\nমোট বিক্রি: ৳"+x.totalSales.toLocaleString("en-US")+"\nআনুমানিক লাভ: ৳"+x.totalProfit.toLocaleString("en-US")+"\nমোট বাকি: ৳"+x.totalDue.toLocaleString("en-US")+"\n\nএই হিসাব আপনার অ্যাপের সংরক্ষিত অর্ডার থেকে তৈরি।"}
+window.runLocalBusinessInsight=function(){const out=$("localInsight");if(out)out.textContent=localInsightText()};
+function refreshKnowledgeStats(){const base=window.BusinessKnowledge?window.BusinessKnowledge.count():0,custom=readCustom();if($("knowledgeCount"))$("knowledgeCount").textContent=(base+custom.length).toLocaleString("en-US");if($("knowledgeCategories"))$("knowledgeCategories").textContent=window.BusinessKnowledge?window.BusinessKnowledge.categories().length+"টি":"—";if($("localInsight"))$("localInsight").textContent="প্রস্তুত "+base+"টি যাচাই করা প্রাথমিক প্রশ্ন-উত্তর এবং আপনার যোগ করা "+custom.length+"টি নিজস্ব প্রশ্ন-উত্তর।"}
+window.saveKnowledgeEntry=function(){
+ const q=($("knowledgeQuestion")?.value||"").trim(),answer=($("knowledgeAnswer")?.value||"").trim(),category=$("knowledgeCategory")?.value||"সাধারণ ব্যবসা";
+ if(q.length<5||answer.length<15){alert("প্রশ্ন কমপক্ষে ৫ অক্ষর এবং উত্তর কমপক্ষে ১৫ অক্ষর লিখুন।");return}
+ const list=readCustom();list.unshift({id:"custom-"+Date.now(),category,questions:[q],keywords:q.split(/\s+/),answer});
+ try{localStorage.setItem(customKey,JSON.stringify(list));$("knowledgeQuestion").value="";$("knowledgeAnswer").value="";refreshKnowledgeStats();setAIStatus("নতুন প্রশ্ন-উত্তর এই ব্রাউজারে সংরক্ষিত হয়েছে।",true);alert("প্রশ্ন-উত্তর জ্ঞানভান্ডারে যোগ হয়েছে।")}catch(e){alert("সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ পরীক্ষা করুন।")}
 };
-async function setupBusinessAI(force=false){
- const input=document.getElementById("aiRecaptchaKey");if(input)input.value=localStorage.getItem(aiKeyName)||"";
- if(businessAIReady&&!force){setAIStatus("Gemini Free সংযোগ প্রস্তুত। প্রশ্ন করতে পারেন।",true);return}
- try{
-  const app=getApp();
-  const siteKey=localStorage.getItem(aiKeyName)||"";
-  if(!siteKey){businessAIReady=false;setAIStatus("প্রথমে Firebase App Check-এর Public Site Key সংরক্ষণ করুন।");return}
-  if(window.__sbmAppCheckPromise){await window.__sbmAppCheckPromise;}
-  else{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});}
-  const ai=getAI(app,{backend:new GoogleAIBackend()});
-  businessAIModel=getGenerativeModel(ai,{model:"gemini-2.5-flash",generationConfig:{temperature:0.65,topP:0.9,maxOutputTokens:700}});
-  businessAIReady=true;
-  setAIStatus("Gemini SDK লোড হয়েছে। AI Logic ও App Check সেটআপ সম্পন্ন থাকলে প্রশ্নের উত্তর দেবে।",false);
- }catch(e){
-  businessAIReady=false;
-  console.error("Business AI setup failed:",e);
-  const detail=String(e?.message||e||"Unknown error").slice(0,220);
-  setAIStatus("Gemini সংযোগ ব্যর্থ: "+detail+" — লোকাল হিসাব বিশ্লেষণ চালু থাকবে।");
- }
-}
-window.aiSendMessage=async function(){
- const input=document.getElementById("aiPrompt"),btn=document.getElementById("aiSendBtn");
- const question=(input?.value||"").trim();if(!question||aiBusy)return;
- if(question.length>1200){alert("প্রশ্নটি ১২০০ অক্ষরের মধ্যে রাখুন।");return}
+window.aiAskSuggestion=function(text){const input=$("aiPrompt");if(input){input.value=text;window.aiSendMessage()}};
+window.aiSendMessage=function(){
+ const input=$("aiPrompt"),btn=$("aiSendBtn"),question=(input?.value||"").trim();if(!question||aiBusy)return;if(question.length>1200){alert("প্রশ্নটি ১২০০ অক্ষরের মধ্যে রাখুন।");return}
  appendAIMessage(question,"user");input.value="";aiBusy=true;if(btn)btn.disabled=true;
- if(!businessAIReady){appendAIMessage("Gemini AI সংযোগ এখনো প্রস্তুত নয়। Firebase App Check-এর Public Site Key সংরক্ষণ করে পেজ রিলোড করুন। আপাতত ‘এখনই হিসাব বিশ্লেষণ’ বোতামটি ইন্টারনেট ছাড়াই ব্যবহার করতে পারবেন।");aiBusy=false;if(btn)btn.disabled=false;return}
  try{
-  const snapshot=businessSnapshot();
-  const context=`ব্যবসার সারাংশ (শুধু সামগ্রিক তথ্য; কোনো কাস্টমারের নাম, ফোন বা ঠিকানা নেই): ${JSON.stringify(snapshot)}. ব্যবসার নাম Rubaiya garments; প্রধান পণ্য পোশাক ও জ্যাকেট। মুদ্রা বাংলাদেশি টাকা (BDT)।`;
-  const prior=aiChatHistory.slice(-6).map(m=>(m.role==="user"?"ব্যবহারকারী: ":"সহকারী: ")+m.text).join("\n");
-  const prompt=`তুমি Rubaiya Garments-এর Smart Business Manager-এর অভিজ্ঞ বাংলা ব্যবসায়িক সহকারী। ব্যবহারকারীর স্বাভাবিক কথার অর্থ বুঝে উত্তর দাও; নির্দিষ্ট কীওয়ার্ড বা আগে থেকে নির্ধারিত প্রশ্নের ওপর নির্ভর করবে না।
-তোমার বিস্তৃত জ্ঞানের ক্ষেত্র:
-- বাংলাদেশে ছোট অনলাইন পোশাক ব্যবসা, Facebook/WhatsApp বিক্রি, পণ্যের ছবি ও বর্ণনা, অফার, কনটেন্ট ও বিজ্ঞাপন।
-- মূল্য নির্ধারণ, ক্রয়মূল্য, বিক্রয়মূল্য, লাভ-ক্ষতি, ডেলিভারি চার্জ, ডিসকাউন্ট, কুপন, ব্রেক-ইভেন ও মূল্য কৌশল।
-- অর্ডার বুকিং, COD, bKash/Nagad/Rocket/Bank Transfer, পেমেন্ট মিলানো, বকেয়া আদায় ও ক্যাশফ্লো।
-- কাস্টমার সার্ভিস, অভিযোগ, রিটার্ন/এক্সচেঞ্জ, সাইজ-রঙ নিশ্চিতকরণ, পুনরায় কেনাকাটা, লয়্যালটি ও ফলোআপ।
-- কুরিয়ার নির্বাচন, পার্সেল প্রস্তুতি, ডেলিভারি ব্যর্থতা, রিটার্ন কমানো, অর্ডার স্ট্যাটাস।
-- বিক্রি/লাভ/ক্যাটাগরি বিশ্লেষণ, প্রচারণা পরিকল্পনা, দৈনিক-সাপ্তাহিক লক্ষ্য, ঝুঁকি ও ব্যবসা উন্নয়ন।
-উত্তরের নিয়ম:
-১) সহজ, স্বাভাবিক ও পরিষ্কার বাংলায় উত্তর দাও; দরকার হলে ধাপে ধাপে করণীয় দাও।
-২) বাস্তব হিসাব/অর্ডার/বিক্রি/লাভ/বাকি সম্পর্কে শুধু নিচের সংরক্ষিত সারাংশ ব্যবহার করো। কোনো সংখ্যা বা তথ্য বানাবে না; সারাংশে না থাকলে বলবে তথ্য নেই।
-৩) সাধারণ ব্যবসায়িক পরামর্শে বাস্তবসম্মত উদাহরণ দাও; অনুমানকে অনুমান হিসেবে চিহ্নিত করো।
-৪) প্রশ্ন অস্পষ্ট হলে সম্ভাব্য অর্থ ধরে উত্তর দাও; নির্ভুল হিসাবের জন্য দরকার হলে একটি নির্দিষ্ট প্রশ্ন করো।
-৫) কখনো বলবে না যে তুমি অর্ডার, পেমেন্ট, কুপন বা সেটিংস পরিবর্তন করেছ; তুমি বিশ্লেষণ ও নির্দেশনা দিতে পারো।
-৬) কাস্টমারের ফোন নম্বর বা ঠিকানা প্রকাশ করবে না।
-৭) বিনিয়োগ/ঋণ/আইনি/কর বিষয়ে চূড়ান্ত পেশাদার পরামর্শ দেবে না।
-৮) উত্তর সংক্ষিপ্ত কিন্তু কার্যকর রাখো।
-${context}\nআগের কথোপকথন:\n${prior}\nনতুন প্রশ্ন: ${question}`
-  const result=await businessAIModel.generateContent(prompt);
-  const answer=result?.response?.text?.()||"দুঃখিত, এই মুহূর্তে উত্তর পাওয়া যায়নি।";
-  appendAIMessage(answer,"bot");setAIStatus("Gemini Free সক্রিয় — উত্তর পাওয়া গেছে।",true);aiChatHistory.push({role:"user",text:question},{role:"assistant",text:answer});
-  if(aiChatHistory.length>12)aiChatHistory.splice(0,aiChatHistory.length-12);
- }catch(e){console.error("Gemini request failed:",e);const msg=String(e?.message||e);let help="Gemini অনুরোধ সম্পন্ন হয়নি।";if(/app.?check|403|permission|unauthorized/i.test(msg))help+=" Firebase Console-এ AI Logic চালু আছে কি না এবং App Check-এর reCAPTCHA Enterprise Site Key সঠিকভাবে বসানো হয়েছে কি না পরীক্ষা করুন।";else if(/quota|429|resource_exhausted/i.test(msg))help+=" Free Tier-এর সাময়িক ব্যবহারসীমা শেষ হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।";else help+=" ইন্টারনেট, Firebase AI Logic সেটআপ ও মডেল অনুমতি পরীক্ষা করুন।";appendAIMessage(help,"bot");setAIStatus(help,false)}
+  const result=window.BusinessKnowledge?window.BusinessKnowledge.answer(question):{found:false,answer:"জ্ঞানভান্ডার লোড হয়নি। পেজ রিফ্রেশ করুন।"};
+  const custom=readCustom();
+  if(!result.found&&custom.length){
+   const q=question.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff ]/g," ");
+   const words=q.split(/\s+/).filter(w=>w.length>2);
+   let best=null,score=0;
+   custom.forEach(e=>{const text=[...(e.questions||[]),...(e.keywords||[])].join(" ").toLowerCase();let n=0;words.forEach(w=>{if(text.includes(w))n++});if(n>score){score=n;best=e}});
+   if(best&&score>=2){result.found=true;result.category=best.category;result.answer=best.answer}
+  }
+  if(result.found){appendAIMessage((result.category?"【"+result.category+"】\n":"")+result.answer);setAIStatus("নিজস্ব অফলাইন জ্ঞানভান্ডার থেকে উত্তর দেওয়া হয়েছে।",true)}
+  else{appendAIMessage(result.answer);setAIStatus("মিল পাওয়া যায়নি — নতুন প্রশ্ন-উত্তর যোগ করা যেতে পারে।")}
+ }catch(e){console.error("Offline knowledge lookup failed:",e);appendAIMessage("দুঃখিত, জ্ঞানভান্ডার থেকে উত্তর খুঁজতে সমস্যা হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");setAIStatus("জ্ঞানভান্ডার অনুসন্ধানে সমস্যা হয়েছে।")}
  finally{aiBusy=false;if(btn)btn.disabled=false}
 };
-setupBusinessAI();
-
-
-
+window.retryBusinessAI=function(){setAIStatus("এই Assistant সম্পূর্ণ অফলাইন — কোনো API সংযোগ লাগে না।",true)};
+document.addEventListener("DOMContentLoaded",function(){refreshKnowledgeStats();setAIStatus("অফলাইন জ্ঞানভান্ডার প্রস্তুত — "+(window.BusinessKnowledge?window.BusinessKnowledge.count():0)+"টি প্রশ্ন-উত্তর পাওয়া গেছে।",true)});
+})();
 </script>
 
 <script id="sbm-entry-screen-controller">
