@@ -128,7 +128,9 @@
     "Supplier balances are derived from active tenant-scoped purchase bills less recorded supplier payments; positive payable means the business owes the supplier.",
     "Supplier payments and their Finance expense mirror are created together by a server-only atomic, idempotent operation; financialTransactions are the sole expense/cash-flow source and supplierPayments are never counted as a second expense.",
     "Courier shipments and shipment events are tenant- and order-scoped; the server verifies shipment/order ownership and active membership before writes.",
-    "Courier status is not proof of cash receipt; COD remittance and delivery charges enter Finance only through separately verified financial transactions."
+    "Courier status is not proof of cash receipt; COD remittance and delivery charges enter Finance only through separately verified financial transactions.",
+    "Courier status changes append a courier_updated order timeline event without copying recipient contact details.",
+    "Courier COD remittance is Finance income only after verified receipt; courier fees are Finance expenses only after actual payment; shipment status and customer delivery charges are not cash events."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -672,6 +674,11 @@
       "createdAt": {
         "type": "timestamp",
         "serverManaged": true
+      },
+      "courierFeePaid": {
+        "type": "number",
+        "minimum": 0,
+        "description": "actual paid courier fee; record in Finance only after payment is verified"
       }
     },
     "lifecycle": "booking_pending→booked→picked_up→in_transit→delivered; delivery_failed may retry transit, return or cancel; delivered, returned and cancelled are terminal",
@@ -687,6 +694,30 @@
     "deliveryChargeAccounting": "delivery charge is not automatically a paid expense; record actual cash movement once in Finance",
     "apiIntegration": "not implemented; no automatic courier booking, label purchase, webhook or messaging",
     "clientWrites": false,
-    "status": "design-and-test-only; no Firebase or UI integration"
+    "status": "design-and-test-only; no Firebase or UI integration",
+    "financeIntegration": {
+      "orderTimelineEvent": "courier_updated",
+      "orderTimelineMapping": "status changes append courier name, status, trackingId and short reason only; never recipient phone/address",
+      "codRemittance": {
+        "event": "cod_remittance_received",
+        "financeType": "income",
+        "condition": "record only after actual courier remittance is verified; delivered status alone is not proof of receipt"
+      },
+      "courierFee": {
+        "event": "courier_fee_paid",
+        "financeType": "expense",
+        "condition": "record only after courier fee is actually paid"
+      },
+      "customerDeliveryCharge": "order charge/receivable only; not proof of cash received and not automatically a courier expense",
+      "financeSource": {
+        "type": "courier_shipment",
+        "id": "verifiedCashEventId"
+      },
+      "idempotencyKey": "courier-finance:{businessId}:{eventId}",
+      "writeMode": "server-only atomic create with order/shipment validation and audit event",
+      "duplicateBehavior": "return existing result; no duplicate financial transaction",
+      "clientWrites": false,
+      "status": "contract-only; no Firebase or courier API integration"
+    }
   }
 }
