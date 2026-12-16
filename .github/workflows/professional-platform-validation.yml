@@ -1,0 +1,20 @@
+name: Validate Professional Platform Foundation
+on:
+  push:
+    branches:
+      - work/professional-platform-foundation
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate tenant schema and safety invariants
+        run: node scripts/validate-professional-platform-schema.mjs
+      - name: Check schema JSON syntax
+        run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
