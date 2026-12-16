@@ -1450,6 +1450,13 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <article class="backup-download-card"><div class="backup-card-top"><span class="backup-card-icon">♙</span><span class="backup-format">.CSV</span></div><h4>কাস্টমার তালিকা</h4><p>কাস্টমারের যোগাযোগ ও হিসাবের তথ্য আলাদা ফাইলে রাখুন।</p><button type="button" onclick="downloadCustomersCSV()">কাস্টমার CSV নিন <span>↗</span></button></article>
  </div>
  <p class="backup-live-note" id="backupInfo" aria-live="polite"><span>●</span> ব্যাকআপ তৈরি করতে উপরের একটি অপশন নির্বাচন করুন।</p>
+ <div class="backup-section-heading"><div><span>02 / CLOUD BACKUP</span><h3>☁️ ব্যক্তিগত ক্লাউড ব্যাকআপ</h3><p>আপনার অ্যাডমিন অ্যাকাউন্টে অর্ডার, কাস্টমার প্রোফাইল, কুপন, নোট ও ব্যবসার সেটিংসের ব্যাকআপ রাখুন।</p></div><span class="backup-section-mark">☁</span></div>
+ <div class="backup-download-grid">
+  <article class="backup-download-card backup-primary"><div class="backup-card-top"><span class="backup-card-icon">☁</span><span class="backup-format">FIRESTORE</span></div><h4>এখনই ক্লাউড ব্যাকআপ</h4><p>শুধু আপনার লগইন করা অ্যাডমিন অ্যাকাউন্টের ব্যক্তিগত ডেটা সংরক্ষণ হবে। বড় ডেটা নিরাপদ আকারের একাধিক অংশে রাখা হবে।</p><button type="button" id="cloudBackupCreateBtn" onclick="createCloudBackup()">ক্লাউড ব্যাকআপ তৈরি করুন <span>↗</span></button></article>
+  <article class="backup-download-card"><div class="backup-card-top"><span class="backup-card-icon">↻</span><span class="backup-format">RESTORE</span></div><h4>ক্লাউড থেকে ফিরিয়ে আনুন</h4><p>নিচের তালিকা থেকে আগের ব্যাকআপ বেছে নিয়ে এই ডিভাইসে ফিরিয়ে আনুন। Restore করার আগে বর্তমান ডেটার একটি স্থানীয় নিরাপত্তা কপি ডাউনলোড হবে।</p><button type="button" class="secondary" onclick="renderCloudBackupList()">ব্যাকআপ তালিকা রিফ্রেশ</button></article>
+ </div>
+ <p class="backup-live-note" id="cloudBackupStatus" aria-live="polite"><span>●</span> ক্লাউড ব্যাকআপ দেখতে অ্যাডমিন হিসেবে লগইন করুন।</p>
+ <div class="glass panel" style="padding:16px;margin:12px 0 22px"><h3 style="margin:0 0 10px">সাম্প্রতিক ক্লাউড ব্যাকআপ</h3><div id="cloudBackupRows" class="suite-table-wrap">লগইন যাচাই করা হচ্ছে…</div></div>
  <div class="backup-restore-panel"><div class="backup-restore-icon">⤴</div><div class="backup-restore-copy"><span>02 / RESTORE</span><h3>পুরোনো ব্যাকআপ ফিরিয়ে আনুন</h3><p>আগে ডাউনলোড করা JSON ফাইল নির্বাচন করে যাচাই করুন। Restore করলে বর্তমান ডেটা বদলে যেতে পারে—তাই আগে বর্তমান হিসাবের ব্যাকআপ রাখুন।</p><div class="backup-file-picker"><input type="file" id="restoreFile" accept=".json,application/json"><button type="button" class="btn secondary" onclick="restoreJSON()">ব্যাকআপ যাচাই করে Restore করুন</button></div></div></div>
  <div class="backup-footnote"><span>ⓘ</span><p><b>মনে রাখুন:</b> JSON হলো পুনরুদ্ধারের জন্য পূর্ণ ব্যাকআপ। CSV মূলত রিপোর্ট/স্প্রেডশিটে দেখার জন্য; CSV দিয়ে অ্যাপের সব তথ্য Restore করা যায় না। ডাউনলোড করা ফাইল ফোনের বাইরে নিরাপদ জায়গায় রাখুন।</p></div>
 </section>
@@ -1979,7 +1986,7 @@ function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches)
 (function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
-function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions()}catch(e){console.error("Page refresh error:",e)}}
+function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
 function cancelOrderForm(){resetForm();showPage(previousPageId||"dashboard")}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
@@ -2275,6 +2282,68 @@ function updateReport(){const period=$("reportPeriod"),startInput=$("reportStart
 function printReport(){updateReport();if($("reportStart").value>$("reportEnd").value){alert("সঠিক তারিখ নির্বাচন করুন");return}let style=$("reportPrintStyle");if(!style){style=document.createElement("style");style.id="reportPrintStyle";style.textContent=`@media print{@page{size:A4 landscape;margin:12mm}body.printing-report *{visibility:hidden!important}body.printing-report #reports,body.printing-report #reports *{visibility:visible!important}body.printing-report #reports{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;background:#fff!important;color:#111!important}body.printing-report #reports .glass,body.printing-report #reports .report-box{background:#fff!important;color:#111!important;box-shadow:none!important;border:1px solid #ddd!important}body.printing-report #reports .report-filter{display:none!important}body.printing-report #reports .report-grid{grid-template-columns:repeat(3,1fr)!important}body.printing-report #reports h2,body.printing-report #reports h3,body.printing-report #reports small,body.printing-report #reports p,body.printing-report #reports td,body.printing-report #reports th{color:#111!important}body.printing-report #reports .table-wrap{overflow:visible!important}body.printing-report #reports table{width:100%!important;min-width:0!important;border-collapse:collapse!important;font-size:10px!important}body.printing-report #reports th,body.printing-report #reports td{border:1px solid #ccc!important;padding:6px!important;white-space:normal!important}}`;document.head.appendChild(style)}document.body.classList.add("printing-report");window.addEventListener("afterprint",()=>document.body.classList.remove("printing-report"),{once:true});window.print();setTimeout(()=>document.body.classList.remove("printing-report"),1800)}
 
 function download(name,data,type){const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+
+// Cloud backup: admin-only Firestore storage under businessData/{uid}/backups.
+// Local app data is chunked to stay below Firestore's per-document size limit.
+const SBM_CLOUD_BACKUP_CHUNK_CHARS=250000;
+function cloudBackupRef(){if(!db||!currentUser||!currentUser.uid)throw new Error("ক্লাউড ব্যাকআপের জন্য অ্যাডমিন লগইন প্রয়োজন");return db.collection("businessData").doc(currentUser.uid).collection("backups")}
+function buildCloudBackupSnapshot(){
+ const entries=[];
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i);
+  if(!key)continue;
+  if(key.startsWith("sbm_")||key.startsWith("smartBusiness"))entries.push([key,localStorage.getItem(key)]);
+ }
+ if(typeof KEY==="string"&&!entries.some(x=>x[0]===KEY))entries.push([KEY,localStorage.getItem(KEY)||"[]"]);
+ return {app:"Smart Business Manager",format:"sbm-cloud-backup-v1",version:1,createdAt:new Date().toISOString(),entries};
+}
+function setCloudBackupStatus(message,isError=false){const el=$("cloudBackupStatus");if(el){el.textContent=message;el.style.color=isError?"#ff9b9b":""}}
+async function createCloudBackup(){
+ const btn=$("cloudBackupCreateBtn");if(btn)btn.disabled=true;
+ try{
+  const ref=cloudBackupRef(),snapshot=buildCloudBackupSnapshot(),raw=JSON.stringify(snapshot),chunks=[];
+  for(let i=0;i<raw.length;i+=SBM_CLOUD_BACKUP_CHUNK_CHARS)chunks.push(raw.slice(i,i+SBM_CLOUD_BACKUP_CHUNK_CHARS));
+  if(!chunks.length||chunks.length>400)throw new Error("ব্যাকআপের আকার সীমা ছাড়িয়েছে। আগে JSON ব্যাকআপ ডাউনলোড করুন।");
+  const backupId="backup_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+  for(let i=0;i<chunks.length;i+=400){
+   const batch=db.batch();
+   chunks.slice(i,i+400).forEach((data,j)=>batch.set(ref.doc(backupId).collection("chunks").doc(String(i+j).padStart(4,"0")),{index:i+j,data}));
+   await batch.commit();
+  }
+  await ref.doc(backupId).set({backupId,createdAt:new Date().toISOString(),chunkCount:chunks.length,entryCount:snapshot.entries.length,characterCount:raw.length,format:"sbm-cloud-backup-v1",deviceLabel:"Smart Business Manager"});
+  setCloudBackupStatus("✓ ক্লাউড ব্যাকআপ সফল হয়েছে · "+chunks.length+"টি অংশ · "+snapshot.entries.length+"টি ডেটা আইটেম");
+  await renderCloudBackupList();
+ }catch(e){console.error("Cloud backup failed:",e);setCloudBackupStatus("ক্লাউড ব্যাকআপ ব্যর্থ: "+(e&&e.message?e.message:"সংযোগ বা অনুমতি পরীক্ষা করুন"),true)}
+ finally{if(btn)btn.disabled=false}
+}
+async function renderCloudBackupList(){
+ const box=$("cloudBackupRows");if(!box)return;
+ if(!db||!currentUser){box.innerHTML='<div class="suite-empty">ক্লাউড ব্যাকআপের জন্য অ্যাডমিন অ্যাকাউন্টে লগইন করুন।</div>';setCloudBackupStatus("অ্যাডমিন লগইন না থাকায় ক্লাউড ব্যাকআপ পাওয়া যাচ্ছে না।",true);return}
+ box.textContent="ব্যাকআপ তালিকা লোড হচ্ছে…";
+ try{
+  const snap=await cloudBackupRef().orderBy("createdAt","desc").limit(10).get();
+  if(snap.empty){box.innerHTML='<div class="suite-empty">এখনো কোনো ক্লাউড ব্যাকআপ নেই।</div>';return}
+  box.innerHTML='<div class="table-wrap"><table class="report-table"><thead><tr><th>তারিখ</th><th>ডেটা</th><th>অ্যাকশন</th></tr></thead><tbody>'+snap.docs.map(doc=>{const x=doc.data()||{},id=doc.id;return '<tr><td>'+esc(new Date(x.createdAt||0).toLocaleString("bn-BD"))+'</td><td>'+Number(x.entryCount||0).toLocaleString("bn-BD")+'টি আইটেম · '+Number(x.chunkCount||0).toLocaleString("bn-BD")+' অংশ</td><td><button class="btn secondary" type="button" data-cloud-restore="'+esc(id)+'">Restore</button></td></tr>'}).join("")+'</tbody></table></div>';
+  box.querySelectorAll("[data-cloud-restore]").forEach(button=>button.addEventListener("click",()=>restoreCloudBackup(button.dataset.cloudRestore)));
+ }catch(e){console.error("Cloud backup list failed:",e);box.innerHTML='<div class="suite-empty">ব্যাকআপ তালিকা লোড করা যায়নি। Firestore Rules ও ইন্টারনেট পরীক্ষা করুন।</div>';setCloudBackupStatus("ক্লাউড ব্যাকআপ তালিকা পড়া যায়নি: "+(e.message||"Unknown error"),true)}
+}
+async function restoreCloudBackup(backupId){
+ if(!backupId||!confirm("এই ব্যাকআপটি বর্তমান ডিভাইসের Smart Business Manager ডেটা দিয়ে প্রতিস্থাপন করবে। Restore করার আগে বর্তমান ডেটা ডাউনলোড হবে। চালিয়ে যাবেন?"))return;
+ try{
+  const ref=cloudBackupRef().doc(backupId),metaSnap=await ref.get();if(!metaSnap.exists)throw new Error("ব্যাকআপটি পাওয়া যায়নি");
+  const meta=metaSnap.data()||{},chunksSnap=await ref.collection("chunks").orderBy("index").get();
+  if(!meta.chunkCount||chunksSnap.size!==Number(meta.chunkCount))throw new Error("ব্যাকআপের সব অংশ পাওয়া যায়নি; Restore বাতিল করা হয়েছে");
+  const raw=chunksSnap.docs.map(d=>String((d.data()||{}).data||"")).join(""),snapshot=JSON.parse(raw);
+  if(snapshot.format!=="sbm-cloud-backup-v1"||!Array.isArray(snapshot.entries))throw new Error("ব্যাকআপ ফরম্যাট সঠিক নয়");
+  const valid=snapshot.entries.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&(x[0].startsWith("sbm_")||x[0].startsWith("smartBusiness"))&&typeof x[1]==="string");
+  if(!valid.length)throw new Error("ব্যাকআপে পুনরুদ্ধারযোগ্য ডেটা নেই");
+  const safety=buildCloudBackupSnapshot();download("smart-business-before-cloud-restore-"+dateKey(new Date())+".json",JSON.stringify(safety,null,2),"application/json");
+  const remove=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith("sbm_")||k.startsWith("smartBusiness")))remove.push(k)}
+  remove.forEach(k=>localStorage.removeItem(k));valid.forEach(([k,v])=>localStorage.setItem(k,v));
+  setCloudBackupStatus("ব্যাকআপ Restore হয়েছে। অ্যাপ রিফ্রেশ হচ্ছে…");setTimeout(()=>location.reload(),500);
+ }catch(e){console.error("Cloud restore failed:",e);setCloudBackupStatus("Restore করা যায়নি: "+(e.message||"Unknown error"),true);alert("ক্লাউড ব্যাকআপ Restore করা যায়নি। "+(e.message||"তথ্য যাচাই করুন"))}
+}
+
 function downloadJSON(){const backup={app:"Smart Business Manager",version:3,createdAt:new Date().toISOString(),orders};download("smart-business-backup-"+dateKey(new Date())+".json",JSON.stringify(backup,null,2),"application/json")}
 function csvCell(value){return '"'+String(value??"").replace(/"/g,'""')+'"'}
 function downloadCSV(){const cols=["name","phone","category","courier","price","cost","shipping","courierCost","returnCost","paid","payment","status","address","date","paymentHistory"];const rows=[cols.map(csvCell).join(","),...orders.map(o=>cols.map(k=>csvCell(k==="paymentHistory"?paymentLedger(o).map(p=>`${p.date||""}: ${p.amount} ${p.method||""}`).join(" | "):o[k])).join(","))];download("smart-business-orders.csv","\uFEFF"+rows.join("\r\n"),"text/csv;charset=utf-8")}
