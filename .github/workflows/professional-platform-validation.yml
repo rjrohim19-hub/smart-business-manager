@@ -20,5 +20,7 @@ jobs:
         run: node --test scripts/test-finance-domain.mjs
       - name: Test customer profile and ledger domain
         run: node --test scripts/test-customer-domain.mjs
+      - name: Test order timeline domain
+        run: node --test scripts/test-order-timeline.mjs
       - name: Check schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
