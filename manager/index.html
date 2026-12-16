@@ -2608,7 +2608,6 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   alert("কাস্টমারের তথ্য পাওয়া যায়নি। ফোন নম্বর: "+phone);
  };
  function syncDue(){
-  ensureOrdersArray();
   if(!Array.isArray(orders))return;
   const state=read(DUE);
   orders.forEach(o=>{
@@ -2619,7 +2618,6 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   write(DUE,state);
  }
  function syncNewOrders(){
-  ensureOrdersArray();
   if(!Array.isArray(orders))return;
   const seen=read(SEEN),next={...seen};
   orders.forEach(o=>{const id=String(o.id);if(!seen[id]){if(seen.__ready)add("order","নতুন অর্ডার","নতুন অর্ডার: "+(o.name||"কাস্টমার")+" · "+(o.productName||o.category||"পণ্য"),o.phone,{id});next[id]=true}});
