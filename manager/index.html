@@ -2095,6 +2095,122 @@ setupBusinessAI();
  });
 })();
 </script>
+
+<style id="sbm-notification-center-style">
+#sbmNotifModal{position:fixed;inset:0;z-index:99999;background:#030914cc;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:14px}
+#sbmNotifModal.show{display:flex}
+#sbmNotifModal .sbm-notif-card{width:min(620px,100%);max-height:88vh;overflow:auto;background:#172333;border:1px solid #ffffff24;border-radius:20px;padding:18px;color:#f2f7ff;box-shadow:0 24px 80px #0009}
+#sbmNotifModal .sbm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#sbmNotifModal .sbm-notif-head h3{margin:0;font-size:18px}
+#sbmNotifModal .sbm-notif-close{border:1px solid #ffffff25;background:#ffffff12;color:#fff;border-radius:10px;padding:7px 12px}
+.sbm-notif-item{padding:12px;margin:9px 0;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08}
+.sbm-notif-item small{display:block;color:#b9c9dc;margin-top:5px;line-height:1.5}
+.sbm-notif-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.sbm-notif-actions button,.sbm-notif-actions a{font:inherit;font-size:12px;padding:7px 10px;border-radius:9px;border:1px solid #ffffff25;background:#ffffff12;color:#eaf4ff;text-decoration:none}
+.sbm-notif-actions .done{background:#126b55;border-color:#20bd91}
+#sbmNotifModal .sbm-notif-empty{padding:25px;text-align:center;color:#b9c9dc}
+#sbmReminderAt{width:100%;margin:8px 0}
+</style>
+<div id="sbmNotifModal" aria-hidden="true"><div class="sbm-notif-card"><div class="sbm-notif-head"><h3>🔔 নোটিফিকেশন কেন্দ্র</h3><button type="button" class="sbm-notif-close" onclick="closeSBMNotifications()">বন্ধ করুন ✕</button></div><div id="sbmNotifList"></div></div></div>
+<script id="sbm-notification-center-script">
+(function(){
+ const KEY="sbm_notifications_v1",SEEN="sbm_notif_seen_orders_v1",DUE="sbm_notif_due_state_v1";
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
+ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn("Notification storage unavailable",e)}};
+ function all(){const v=read(KEY);return Array.isArray(v.items)?v.items:[]}
+ function save(items){write(KEY,{items:items.slice(-250)})}
+ function add(type,title,message,phone,meta){
+  const items=all(),id=type+"_"+String(meta&&meta.id||Date.now());
+  if(items.some(x=>x.id===id))return;
+  items.push({id,type,title,message,phone:phone||"",createdAt:new Date().toISOString(),read:false,done:false,meta:meta||{}});
+  save(items);refreshBadge();
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification(title,{body:message,tag:id})}catch(e){}
+ }
+ function phoneLink(phone){const n=String(phone||"").replace(/[^0-9+]/g,"");return n?'tel:'+n:''}
+ function refreshBadge(){
+  const items=all(),unread=items.filter(x=>!x.read&&!x.done).length,btn=document.getElementById("storeNotifyBtn"),count=document.getElementById("storeNotifyCount");
+  if(count)count.textContent=String(unread);
+  if(btn){btn.style.display="inline-flex";btn.setAttribute("aria-label","নোটিফিকেশন "+unread+"টি")}
+ }
+ window.closeSBMNotifications=function(){const m=document.getElementById("sbmNotifModal");if(m){m.classList.remove("show");m.setAttribute("aria-hidden","true")}};
+ window.openStoreNotifications=function(){
+  const modal=document.getElementById("sbmNotifModal"),list=document.getElementById("sbmNotifList");
+  if(!modal||!list)return;
+  const items=all().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  list.innerHTML=items.length?items.map(x=>{
+   const p=x.phone?'<div class="sbm-notif-actions"><a href="'+phoneLink(x.phone)+'">📞 কল করুন · '+esc(x.phone)+'</a><button type="button" onclick="openSBMCustomerFromNotif(\''+encodeURIComponent(x.phone)+'\')">কাস্টমারের বিবরণ</button><button type="button" class="done" onclick="completeSBMNotification(\''+encodeURIComponent(x.id)+'\')">✓ সম্পন্ন</button></div>':'<div class="sbm-notif-actions"><button type="button" class="done" onclick="completeSBMNotification(\''+encodeURIComponent(x.id)+'\')">✓ সম্পন্ন</button></div>';
+   return '<article class="sbm-notif-item"><b>'+esc(x.title)+'</b><small>'+esc(x.message)+'<br>'+new Date(x.createdAt).toLocaleString("bn-BD")+(x.done?' · সম্পন্ন':'')+'</small>'+p+'</article>'
+  }).join(""):'<div class="sbm-notif-empty">এখন কোনো নোটিফিকেশন নেই। নতুন অর্ডার, বকেয়া বা নির্ধারিত রিমাইন্ডার এখানে দেখা যাবে।</div>';
+  modal.classList.add("show");modal.setAttribute("aria-hidden","false");
+  save(items.map(x=>({...x,read:true})));refreshBadge();
+ };
+ window.completeSBMNotification=function(encoded){
+  const id=decodeURIComponent(encoded),items=all().map(x=>x.id===id?({...x,read:true,done:true,completedAt:new Date().toISOString()}):x);save(items);
+  const item=items.find(x=>x.id===id);
+  if(item&&item.type==="reminder"&&item.phone){const notes=read(SBM_NOTES_KEY),n=notes[item.phone];if(n){n.completed=true;notes[item.phone]=n;write(SBM_NOTES_KEY,notes)}}
+  window.openStoreNotifications();
+ };
+ window.openSBMCustomerFromNotif=function(encoded){
+  const phone=decodeURIComponent(encoded),c=typeof customerMap==="function"?customerMap().find(x=>String(x.phone||"")===phone||String(x.key)===phone):null;
+  if(c&&typeof openCustomerDetails==="function"){window.closeSBMNotifications();openCustomerDetails(encodeURIComponent(c.key));return}
+  alert("কাস্টমারের তথ্য পাওয়া যায়নি। ফোন নম্বর: "+phone);
+ };
+ function syncDue(){
+  if(typeof orders==="undefined")return;
+  const state=read(DUE);
+  orders.forEach(o=>{
+   const amount=typeof due==="function"?due(o):0;if(amount<=0)return;
+   const id=String(o.id),stamp=String(amount);
+   if(state[id]!==stamp){add("due","কাস্টমারের বকেয়া","কাস্টমার: "+(o.name||"নাম নেই")+" · বাকি "+money(amount),o.phone,{id:id+"_"+stamp});state[id]=stamp}
+  });
+  write(DUE,state);
+ }
+ function syncNewOrders(){
+  if(typeof orders==="undefined")return;
+  const seen=read(SEEN),next={...seen};
+  orders.forEach(o=>{const id=String(o.id);if(!seen[id]){if(seen.__ready)add("order","নতুন অর্ডার","নতুন অর্ডার: "+(o.name||"কাস্টমার")+" · "+(o.productName||o.category||"পণ্য"),o.phone,{id});next[id]=true}});
+  next.__ready=true;write(SEEN,next);
+ }
+ function fireReminders(){
+  const notes=read(SBM_NOTES_KEY),now=Date.now();let changed=false;
+  Object.keys(notes).forEach(phone=>{
+   const n=notes[phone];if(!n||!n.reminderAt||n.completed||n.reminderFired)return;
+   const at=new Date(n.reminderAt).getTime();if(Number.isFinite(at)&&at<=now){
+    add("reminder","কাস্টমারকে কল করার সময় হয়েছে",(n.text||"কাস্টমারের সঙ্গে যোগাযোগ করুন")+" · "+(n.name||""),phone,{id:phone+"_"+n.reminderAt});
+    n.reminderFired=true;notes[phone]=n;changed=true;
+   }
+  });
+  if(changed)write(SBM_NOTES_KEY,notes);
+ }
+ function check(){syncNewOrders();syncDue();fireReminders()}
+ window.saveCustomerNote=function(){
+  const phone=document.getElementById("customerNoteSelect").value,txt=document.getElementById("customerNoteText").value.trim(),type=document.getElementById("sbmCustomerNoteType")?.value||"note",reminderAt=document.getElementById("sbmReminderAt")?.value||"";
+  if(!phone||!txt){alert("কাস্টমার নির্বাচন করে নোট বা সমস্যার বিবরণ লিখুন");return}
+  if(type==="reminder"&&!reminderAt){alert("কল করার তারিখ ও সময় নির্বাচন করুন");return}
+  const c=typeof customerMap==="function"?customerMap().find(x=>String(x.key)===phone):null,notes=read(SBM_NOTES_KEY),old=notes[phone]||{};
+  notes[phone]={...old,text:txt,type,reminderAt:reminderAt?new Date(reminderAt).toISOString():"",reminderFired:false,completed:false,name:c?.name||"",phone:c?.phone||phone,updatedAt:new Date().toISOString()};
+  write(SBM_NOTES_KEY,notes);
+  if(type==="problem")add("problem","কাস্টমার সমস্যা/অভিযোগ",txt,c?.phone||phone,{id:phone+"_"+Date.now()});
+  document.getElementById("customerNoteText").value="";if(document.getElementById("sbmReminderAt"))document.getElementById("sbmReminderAt").value="";
+  if(typeof renderSmartTools==="function")renderSmartTools();check();if(typeof showSuccessToast==="function")showSuccessToast(type==="reminder"?"কল রিমাইন্ডার সেভ হয়েছে":type==="problem"?"কাস্টমার সমস্যা সেভ হয়েছে":"কাস্টমার নোট সেভ হয়েছে");
+ };
+ function enhanceNoteForm(){
+  const form=document.querySelector(".smart-note-form");if(!form||document.getElementById("sbmCustomerNoteType"))return;
+  const type=document.createElement("select");type.id="sbmCustomerNoteType";type.innerHTML='<option value="note">সাধারণ নোট</option><option value="problem">সমস্যা / অভিযোগ</option><option value="reminder">নির্দিষ্ট সময়ে কল রিমাইন্ডার</option>';
+  const label=document.createElement("label");label.textContent="নোটের ধরন";label.style.cssText="display:block;margin:8px 0 4px;color:#cbd8e8";
+  const time=document.createElement("input");time.type="datetime-local";time.id="sbmReminderAt";time.style.cssText="display:none;width:100%;margin:7px 0;padding:11px;border-radius:10px;background:#101a29;color:#fff;border:1px solid #ffffff28";
+  const timeLabel=document.createElement("label");timeLabel.textContent="কল করার তারিখ ও সময়";timeLabel.htmlFor=time.id;timeLabel.style.cssText="display:none;margin:5px 0;color:#cbd8e8";
+  const textarea=document.getElementById("customerNoteText");form.insertBefore(label,textarea);form.insertBefore(type,textarea);form.insertBefore(timeLabel,textarea);form.insertBefore(time,textarea);
+  type.addEventListener("change",()=>{const show=type.value==="reminder";time.style.display=show?"block":"none";timeLabel.style.display=show?"block":"none"});
+  if("Notification" in window&&Notification.permission==="default"){const ask=document.createElement("button");ask.type="button";ask.className="btn secondary";ask.textContent="🔔 ব্রাউজার নোটিফিকেশন চালু করুন";ask.style.marginTop="8px";ask.onclick=()=>Notification.requestPermission().then(p=>{ask.textContent=p==="granted"?"✓ নোটিফিকেশন অনুমতি চালু":"অনুমতি দেওয়া হয়নি"});form.appendChild(ask)}
+ }
+ document.addEventListener("DOMContentLoaded",enhanceNoteForm);enhanceNoteForm();
+ const seen=read(SEEN);if(!seen.__ready){const initial={__ready:true};if(typeof orders!=="undefined")orders.forEach(o=>initial[String(o.id)]=true);write(SEEN,initial)}
+ document.getElementById("orderForm")?.addEventListener("submit",()=>setTimeout(()=>{syncNewOrders();syncDue()},50));
+ refreshBadge();check();setInterval(check,15000);
+ window.addEventListener("focus",check);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+})();
+</script>
 </body>
      </html>
 
