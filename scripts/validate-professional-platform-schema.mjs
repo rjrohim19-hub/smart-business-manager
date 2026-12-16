@@ -40,6 +40,10 @@ assert.ok(schema.reportingModel.profitAndCashFlow.receivables.includes("never in
 assert.ok(schema.invariants.some(value => value.includes("Supplier balances are derived")));
 assert.equal(schema.supplierPurchaseModel.stockTracking, "explicitly excluded; purchase quantities never mutate inventory or product stock");
 assert.ok(schema.supplierPurchaseModel.payableRule.includes("positive=business owes supplier"));
+assert.equal(schema.supplierPurchaseModel.financeIntegration.writeMode, "server-only atomic create of both records; all-or-nothing");
+assert.equal(schema.supplierPurchaseModel.financeIntegration.reportingRule, "supplierPayments are payable-allocation records; financialTransactions are the sole cash/expense source; never sum both as expenses");
+assert.equal(schema.supplierPurchaseModel.financeIntegration.clientWrites, false);
+assert.ok(schema.invariants.some(value => value.includes("server-only atomic, idempotent operation")));
 assert.deepEqual(schema.dashboardNotificationModel.fields.metadata.allowlistedKeys, ["orderId","customerId","amount","status","targetId","expenseId"]);
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
