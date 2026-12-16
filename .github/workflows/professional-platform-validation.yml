@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check inline JavaScript syntax in application pages
+        run: node scripts/check-inline-js.cjs
       - name: Validate tenant schema and safety invariants
         run: node scripts/validate-professional-platform-schema.mjs
       - name: Test isolated finance domain
