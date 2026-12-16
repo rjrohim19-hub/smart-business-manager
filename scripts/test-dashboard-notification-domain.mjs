@@ -33,9 +33,9 @@ test("tenant and role filters are applied and newest appears first", () => {
 test("dismissed notifications are excluded and staff audience is respected", () => {
   const result = getDashboardNotifications([
     { ...base, audience: ["staff"] },
-    { ...base, id: "n-2" }
+    { ...base, id: "n-2", audience: ["staff"] }
   ], { businessId: "biz-a", role: "staff", dismissedIds: ["n-1"] });
-  assert.deepEqual(result.items.map(item => item.id), ["n-1"]);
+  assert.deepEqual(result.items.map(item => item.id), ["n-2"]);
 });
 test("read state is tenant and user scoped", () => {
   const state = createNotificationReadState({
