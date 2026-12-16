@@ -12,7 +12,7 @@ assert.equal(schema.tenant.fields.planId.serverManaged, true);
 assert.deepEqual(schema.membership.fields.role.values, ["owner", "admin", "manager", "staff"]);
 assert.deepEqual(schema.membership.fields.status.values, ["invited", "active", "disabled"]);
 
-const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets"];
+const requiredCollections = ["orders", "customers", "expenses", "financialTransactions", "cashAccounts", "notes", "notifications", "auditLogs", "customerLedger", "orderTimeline", "salesTargets", "dueReminderPreferences", "reminderEvents"];
 for (const name of requiredCollections) assert.ok(schema.tenantCollections.includes(name), `Missing tenant collection: ${name}`);
 for (const invariant of [
   "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -29,6 +29,9 @@ assert.deepEqual(schema.salesTargetModel.fields.period.values, ["daily", "weekly
 assert.deepEqual(schema.salesTargetModel.fields.metric.values, ["revenue", "orders"]);
 assert.ok(schema.salesTargetModel.achievementRule.includes("unique delivered orders"));
 assert.ok(schema.invariants.includes("Sales target progress is calculated from unique delivered orders within the same tenant and target date window; pending and returned orders are excluded."));
+assert.equal(schema.dueReminderModel.fields.reminderConsent.default, false);
+assert.equal(schema.dueReminderModel.delivery, "manual-review-only; no automatic SMS, WhatsApp or email sending");
+assert.ok(schema.invariants.some(value => value.includes("Due reminders require explicit customer consent")));
 assert.deepEqual(schema.orderTimelineModel.fields.metadata.allowlistedKeys, ["status","previousStatus","paymentMethod","amount","courier","trackingId","reason","note"]);
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
 console.log("Professional platform schema validation passed (design baseline only).");
