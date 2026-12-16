@@ -1568,16 +1568,23 @@ async function initFirebase(){
   auth.onAuthStateChanged(async user=>{
    currentUser=null;
    if(user){
+    let member;
     try{
-     // GitHub Pages has no server API route; verify the signed-in user's
-     // own teamMembers document. Firestore rules permit only this self-read.
+     // Verify only this signed-in user's own team membership document.
      const memberSnap=await db.collection("teamMembers").doc(user.uid).get();
-     const member=memberSnap.exists?memberSnap.data():null;
-     if(!member||member.role!=="admin"){
-      await auth.signOut();$("authMessage").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Admin Access Required",false);return;
-     }
-     currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();await loadStoreNotifications();
-    }catch(e){console.error("Admin authorization failed:",e);$("authMessage").textContent="Admin অনুমতি যাচাই করা যায়নি।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);}
+     member=memberSnap.exists?memberSnap.data():null;
+    }catch(e){
+     console.error("Admin role document read failed:",e);
+     const detail=[e&&e.code,e&&e.message].filter(Boolean).join(" — ");
+     $("authMessage").textContent="Admin অনুমতি যাচাই ব্যর্থ: "+(detail||"Firestore থেকে তথ্য পাওয়া যায়নি")+". Firebase Firestore Rules/সংযোগ পরীক্ষা প্রয়োজন।";
+     $("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Access Check Failed",false);return;
+    }
+    if(!member||member.role!=="admin"){
+     await auth.signOut();$("authMessage").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Admin Access Required",false);return;
+    }
+    currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);
+    try{await loadCloudOrders();}catch(e){console.error("Cloud orders loading failed:",e);setCloudStatus("Admin Connected · Orders Sync Error",true);}
+    try{await loadStoreNotifications();}catch(e){console.error("Notifications loading failed:",e);}
    }else{currentUser=null;if(storeNotificationUnsub){storeNotificationUnsub();storeNotificationUnsub=null;} $("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
  }catch(e){
