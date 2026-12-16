@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "status": "design-baseline-not-production",
+  "tenant": {
+    "collection": "businesses",
+    "id": "server-generated-immutable",
+    "fields": {
+      "name": {"type":"string","required":true,"maxLength":100},
+      "slug": {"type":"string","required":true,"unique":true,"normalized":true},
+      "logoPath": {"type":"string","required":false},
+      "businessType": {"type":"string","required":true,"maxLength":60},
+      "ownerUid": {"type":"string","required":true,"serverManaged":true},
+      "status": {"type":"enum","values":["provisioning","active","suspended","closing"],"serverManaged":true},
+      "planId": {"type":"string","serverManaged":true},
+      "createdAt": {"type":"timestamp","serverManaged":true},
+      "updatedAt": {"type":"timestamp","serverManaged":true}
+    }
+  },
+  "membership": {
+    "collection": "businesses/{businessId}/members",
+    "documentId": "firebase-auth-uid",
+    "fields": {
+      "uid": {"type":"string","required":true},
+      "role": {"type":"enum","values":["owner","admin","manager","staff"],"serverManaged":true},
+      "status": {"type":"enum","values":["invited","active","disabled"],"serverManaged":true},
+      "permissions": {"type":"object","required":false,"validatedByServer":true},
+      "joinedAt": {"type":"timestamp","serverManaged":true}
+    }
+  },
+  "tenantCollections": ["orders","customers","expenses","notes","notifications","auditLogs"],
+  "invariants": [
+    "Every tenant-owned record is nested beneath businesses/{businessId}.",
+    "The server verifies Firebase ID token and active membership on every protected request.",
+    "A client-provided businessId never grants access.",
+    "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
+    "Public catalog projections must not contain cost, margin, customer, or private order data."
+  ]
+}
