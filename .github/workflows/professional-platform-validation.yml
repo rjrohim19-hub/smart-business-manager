@@ -18,5 +18,7 @@ jobs:
         run: node scripts/validate-professional-platform-schema.mjs
       - name: Test isolated finance domain
         run: node --test scripts/test-finance-domain.mjs
-      - name: Test customer profile and ledger domain\n        run: node --test scripts/test-customer-domain.mjs\n      - name: Check schema JSON syntax
+      - name: Test customer profile and ledger domain
+        run: node --test scripts/test-customer-domain.mjs
+      - name: Check schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
