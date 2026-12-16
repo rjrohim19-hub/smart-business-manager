@@ -109,7 +109,9 @@
     "notificationUserState",
     "suppliers",
     "purchaseBills",
-    "supplierPayments"
+    "supplierPayments",
+    "shipments",
+    "shipmentEvents"
   ],
   "invariants": [
     "Every tenant-owned record is nested beneath businesses/{businessId}.",
@@ -124,7 +126,9 @@
     "Dashboard notifications are tenant-scoped, role-filtered and use per-user read state; notification metadata is allowlisted and excludes customer contact details and secrets.",
     "Profit and cash-flow reports are tenant-scoped; delivered order revenue is separate from recorded cash receipts, and customer receivables are never treated as cash.",
     "Supplier balances are derived from active tenant-scoped purchase bills less recorded supplier payments; positive payable means the business owes the supplier.",
-    "Supplier payments and their Finance expense mirror are created together by a server-only atomic, idempotent operation; financialTransactions are the sole expense/cash-flow source and supplierPayments are never counted as a second expense."
+    "Supplier payments and their Finance expense mirror are created together by a server-only atomic, idempotent operation; financialTransactions are the sole expense/cash-flow source and supplierPayments are never counted as a second expense.",
+    "Courier shipments and shipment events are tenant- and order-scoped; the server verifies shipment/order ownership and active membership before writes.",
+    "Courier status is not proof of cash receipt; COD remittance and delivery charges enter Finance only through separately verified financial transactions."
   ],
   "customerModel": {
     "collection": "businesses/{businessId}/customers",
@@ -582,5 +586,107 @@
       "clientWrites": false,
       "status": "contract-only; API and Firestore integration not implemented"
     }
+  },
+  "courierDeliveryModel": {
+    "shipmentsCollection": "businesses/{businessId}/shipments",
+    "eventsCollection": "businesses/{businessId}/shipmentEvents",
+    "providers": [
+      "steadfast",
+      "sundarban",
+      "other"
+    ],
+    "statuses": [
+      "booking_pending",
+      "booked",
+      "picked_up",
+      "in_transit",
+      "delivered",
+      "delivery_failed",
+      "returned",
+      "cancelled"
+    ],
+    "fields": {
+      "orderId": {
+        "type": "string",
+        "required": true
+      },
+      "provider": {
+        "type": "enum",
+        "values": [
+          "steadfast",
+          "sundarban",
+          "other"
+        ],
+        "required": true
+      },
+      "providerName": {
+        "type": "string",
+        "maxLength": 80,
+        "requiredFor": "other"
+      },
+      "trackingId": {
+        "type": "string",
+        "maxLength": 100,
+        "requiredAfterStatus": "booked"
+      },
+      "status": {
+        "type": "enum",
+        "values": [
+          "booking_pending",
+          "booked",
+          "picked_up",
+          "in_transit",
+          "delivered",
+          "delivery_failed",
+          "returned",
+          "cancelled"
+        ],
+        "default": "booking_pending"
+      },
+      "deliveryCharge": {
+        "type": "number",
+        "minimum": 0
+      },
+      "codAmount": {
+        "type": "number",
+        "minimum": 0
+      },
+      "recipientName": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "recipientPhone": {
+        "type": "string",
+        "maxLength": 32
+      },
+      "destination": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "bookedAt": {
+        "type": "timestamp"
+      },
+      "deliveredAt": {
+        "type": "timestamp"
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "serverManaged": true
+      }
+    },
+    "lifecycle": "booking_pending→booked→picked_up→in_transit→delivered; delivery_failed may retry transit, return or cancel; delivered, returned and cancelled are terminal",
+    "eventTypes": [
+      "shipment_created",
+      "status_changed",
+      "tracking_updated",
+      "charge_updated",
+      "delivery_note"
+    ],
+    "eventPolicy": "append-only, tenant/shipment/order-scoped; allowlisted metadata only",
+    "codAccounting": "COD shipment amount is not cash received; record courier remittance only after verified receipt",
+    "deliveryChargeAccounting": "delivery charge is not automatically a paid expense; record actual cash movement once in Finance",
+    "apiIntegration": "not implemented; no automatic courier booking, label purchase, webhook or messaging",
+    "clientWrites": false,
+    "status": "design-and-test-only; no Firebase or UI integration"
   }
 }
