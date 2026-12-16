@@ -2233,6 +2233,53 @@ function renderGrowthReminders(){const box=$("growthReminders");if(!box)return;c
 function openGrowthReminder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const type=due(o)>0?"due":"confirm",msg=growthMessageForOrder(o,type),phone=String(o.phone||"").replace(/\D/g,"");if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}const choice=prompt("রিমাইন্ডার মেসেজ সম্পাদনা করুন:",msg);if(choice===null)return;const wa=confirm("OK চাপলে WhatsApp খুলবে। Cancel চাপলে SMS অ্যাপ খুলবে।");if(wa){const bd=phone.startsWith("0")?"88"+phone:phone;window.open("https://wa.me/"+bd+"?text="+encodeURIComponent(choice),"_blank")}else{const local=phone.startsWith("8801")?"0"+phone.slice(3):phone;const a=document.createElement("a");a.href="smsto:"+local+"?body="+encodeURIComponent(choice);document.body.appendChild(a);a.click();a.remove()}}
 function renderGrowthHub(){if(!$("growthhub"))return;loadGrowthTemplate();renderGrowthLoyalty();renderGrowthAnalytics();renderGrowthReminders()}
 
+function renderBusinessInsights(){
+ const ids=["insightMonthSales","insightMonthProfit","insightAverageOrder","insightAverageCount","insightDeliveryRate","insightDeliveryCount","insightReturnRate","insightReturnCount","insightTopCategory","insightTopCategoryCount","insightSalesChange","insightRecommendation","insightPeriodLabel"];
+ if(!ids.some(id=>$(id)))return;
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+ const valid=ensureOrdersArray().map(o=>({order:o,date:new Date(o.date)})).filter(x=>!Number.isNaN(x.date.getTime()));
+ const inMonth=(x,y,m)=>x.getFullYear()===y&&x.getMonth()===m;
+ const current=valid.filter(x=>inMonth(x.date,year,month));
+ const previousDate=new Date(year,month-1,1),previous=valid.filter(x=>inMonth(x.date,previousDate.getFullYear(),previousDate.getMonth()));
+ const delivered=current.filter(x=>x.order.status==="Delivery Done");
+ const returned=current.filter(x=>x.order.status==="Returned");
+ const currentSales=delivered.reduce((sum,x)=>sum+Number(x.order.price||0),0);
+ const previousSales=previous.filter(x=>x.order.status==="Delivery Done").reduce((sum,x)=>sum+Number(x.order.price||0),0);
+ const profit=delivered.reduce((sum,x)=>sum+orderProfit(x.order),0);
+ const total=current.length,done=delivered.length,returns=returned.length;
+ const percent=n=>total?Math.round(n/total*100):0;
+ const el=(id,value)=>{const node=$(id);if(node)node.textContent=value};
+ const bn=n=>Number(n||0).toLocaleString("bn-BD");
+ el("insightPeriodLabel",now.toLocaleDateString("bn-BD",{month:"long",year:"numeric"})+" · মাসিক হিসাব");
+ el("insightMonthSales",money(currentSales));
+ el("insightMonthProfit",money(profit));
+ el("insightAverageOrder",money(done?Math.round(currentSales/done):0));
+ el("insightAverageCount",bn(done)+"টি ডেলিভারি অর্ডার");
+ el("insightDeliveryRate",bn(percent(done))+"%");
+ el("insightDeliveryCount",bn(done)+"টি সম্পন্ন / "+bn(total)+"টি মোট");
+ el("insightReturnRate",bn(percent(returns))+"%");
+ el("insightReturnCount",bn(returns)+"টি রিটার্ন");
+ if(previousSales===0)el("insightSalesChange",currentSales>0?"আগের মাসে বিক্রি ছিল না":"আগের মাসের তুলনায় —");
+ else{const change=((currentSales-previousSales)/previousSales)*100;el("insightSalesChange",(change>0?"↑ ":change<0?"↓ ":"→ ")+bn(Math.abs(Math.round(change*10)/10))+"% আগের মাসের তুলনায়");}
+ const categories={};
+ delivered.forEach(x=>{const name=String(x.order.category||"অন্যান্য").trim()||"অন্যান্য";categories[name]=(categories[name]||0)+1});
+ const top=Object.entries(categories).sort((a,b)=>b[1]-a[1])[0];
+ el("insightTopCategory",top?top[0]:"তথ্য নেই");
+ el("insightTopCategoryCount",top?bn(top[1])+"টি ডেলিভারি অর্ডার":"এই মাসে ডেলিভারি সম্পন্ন অর্ডার নেই");
+ let note;
+ if(!total)note="এই মাসে এখনো কোনো অর্ডার নেই। নতুন অর্ডার যোগ হলে বিশ্লেষণ স্বয়ংক্রিয়ভাবে আপডেট হবে।";
+ else if(!done)note=bn(total)+"টি অর্ডার আছে, তবে এই মাসে এখনো ডেলিভারি সম্পন্ন হয়নি। ডেলিভারি সম্পন্ন হলে বিক্রি, লাভ ও গড় অর্ডার মূল্য দেখা যাবে।";
+ else{
+  const parts=[];
+  parts.push("এই মাসে "+bn(done)+"টি অর্ডার ডেলিভারি হয়েছে এবং বিক্রি "+money(currentSales)+"।");
+  if(returns)parts.push(bn(returns)+"টি রিটার্ন হয়েছে—রিটার্নের কারণগুলো পর্যালোচনা করুন।");
+  if(profit<0)parts.push("হিসাব অনুযায়ী লাভ ঋণাত্মক; ক্রয়মূল্য ও কুরিয়ার খরচ যাচাই করুন।");
+  else parts.push("ডেলিভারি সম্পন্ন অর্ডার থেকে হিসাব করা লাভ "+money(profit)+"।");
+  if(top)parts.push("সেরা ক্যাটাগরি: "+top[0]+"।");
+  note=parts.join(" ");
+ }
+ el("insightRecommendation",note);
+}
 function renderAll(){ensureOrdersArray();renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
 
 document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=b.dataset.range;drawChart()}));
