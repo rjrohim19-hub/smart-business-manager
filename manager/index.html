@@ -2074,37 +2074,29 @@ Rubaiya Garments`;
    }else{prompt("কপি করার জন্য নিচের লেখাটি সিলেক্ট করুন:",msg)}
  }catch(e){prompt("কপি করার জন্য নিচের লেখাটি সিলেক্ট করুন:",msg)}
 }
-function sendWhatsApp(id){
- const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
- const val=(v)=>String(v??"").trim()||"উল্লেখ নেই";
- const msg=`আসসালামু আলাইকুম ${val(o.name)}।
-
-আপনার অর্ডারের বিস্তারিত:
-
-📦 প্রোডাক্টের নাম: ${val(o.productName||o.category)}
-💰 পণ্যের দাম: ${money(o.price)} টাকা
-🚚 ডেলিভারি চার্জ: ${money(o.shipping)} টাকা
-📏 সাইজ: ${val(o.size)}
-🎨 রং: ${val(o.color)}
-📱 মোবাইল নম্বর: ${val(o.phone)}
-📍 সম্পূর্ণ ঠিকানা: ${val(o.address)}
-📝 অন্যান্য বিস্তারিত: ${val(o.details)}
-
-অর্ডারের মোট: ${money(total(o))} টাকা
-জমা: ${money(o.paid)} টাকা
-বাকি: ${money(due(o))} টাকা
-
-ধন্যবাদ,
-Rubaiya Garments`;
- const phone=phoneForWhatsApp(o.phone);if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}
- window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
+let waCurrentOrderId=null;
+function buildWhatsAppTemplate(o,type){
+ const val=v=>String(v??'').trim()||'—',inv=o.invoiceId||('INV-'+String(o.id).slice(-8)),product=val(o.productName||o.category),head='আসসালামু আলাইকুম '+val(o.name)+'।\n\n',thanks='\n\nধন্যবাদ — Rubaiya Garments';
+ const data={
+ confirm:head+'আপনার অর্ডারটি সফলভাবে কনফার্ম করা হয়েছে।\n🧾 Invoice ID: '+inv+'\n📦 পণ্য: '+product+'\n💰 মোট: '+money(total(o))+' টাকা\n🚚 ডেলিভারি চার্জ: '+money(o.shipping)+' টাকা'+thanks,
+ shipped:head+'আপনার অর্ডারটি কুরিয়ারে পাঠানো হয়েছে।\n🧾 Invoice ID: '+inv+'\n📦 পণ্য: '+product+'\n🚚 কুরিয়ার: '+val(o.courier)+'\n🔎 ট্র্যাকিং: '+val(o.trackingNumber)+'\n\nপণ্য হাতে পেলে আমাদের জানাবেন।'+thanks,
+ delivered:head+'আপনার অর্ডারটি ডেলিভারি সম্পন্ন হয়েছে। আশা করি পণ্যটি আপনার ভালো লাগবে।\n🧾 Invoice ID: '+inv+'\n💰 মোট: '+money(total(o))+' টাকা\n\nআমাদের সঙ্গে থাকার জন্য ধন্যবাদ।'+thanks,
+ due:head+'আপনার অর্ডারের বকেয়া টাকার বিষয়ে ছোট্ট একটি স্মরণ করিয়ে দিচ্ছি।\n🧾 Invoice ID: '+inv+'\n💰 মোট: '+money(total(o))+' টাকা\n✅ জমা: '+money(o.paid)+' টাকা\n⏳ বাকি: '+money(due(o))+' টাকা\n\nসুবিধামতো বকেয়া পরিশোধ করবেন।'+thanks,
+ returned:head+'আপনার অর্ডারটি রিটার্ন হিসেবে আপডেট করা হয়েছে। কোনো অসুবিধা হয়ে থাকলে আমরা আন্তরিকভাবে দুঃখিত।\n🧾 Invoice ID: '+inv+'\n📦 পণ্য: '+product+thanks,
+ details:head+'আপনার অর্ডারের বিস্তারিত:\n🧾 Invoice ID: '+inv+'\n📦 পণ্য: '+product+'\n💰 পণ্যের দাম: '+money(o.price)+' টাকা\n🚚 ডেলিভারি: '+money(o.shipping)+' টাকা\n📏 সাইজ: '+val(o.size)+'\n🎨 রং: '+val(o.color)+'\n💵 মোট: '+money(total(o))+' টাকা\n✅ জমা: '+money(o.paid)+' টাকা\n⏳ বাকি: '+money(due(o))+' টাকা'+thanks
+ };return data[type]||data.confirm;
 }
+function openWhatsAppComposer(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;if(!phoneForWhatsApp(o.phone)){alert('কাস্টমারের ফোন নম্বর নেই।');return}waCurrentOrderId=String(id);const modal=$('whatsAppComposer');if(!modal){sendWhatsApp(id);return}$('waTemplateType').value='confirm';$('waMessage').value=buildWhatsAppTemplate(o,'confirm');$('waCustomerLabel').textContent=o.name+' · '+o.phone;modal.classList.add('show')}
+function updateWhatsAppTemplate(){const o=orders.find(x=>String(x.id)===String(waCurrentOrderId));if(o)$('waMessage').value=buildWhatsAppTemplate(o,$('waTemplateType').value)}
+function closeWhatsAppComposer(){$('whatsAppComposer')?.classList.remove('show');waCurrentOrderId=null}
+function sendWhatsAppTemplate(){const o=orders.find(x=>String(x.id)===String(waCurrentOrderId));if(!o)return;const phone=phoneForWhatsApp(o.phone),msg=$('waMessage').value.trim();if(!phone){alert('কাস্টমারের ফোন নম্বর নেই।');return}if(!msg){alert('মেসেজ লিখুন।');return}window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank');closeWhatsAppComposer();suiteLog('WhatsApp message prepared','Order '+String(o.invoiceId||o.id))}
+function sendWhatsApp(id){openWhatsAppComposer(id)}
 async function sendMessenger(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const messengerWindow=window.open("https://m.me/rubaiyag","_blank");const msg=`আসসালামু আলাইকুম ${o.name}, আপনার অর্ডারের মোট ${money(total(o))}, জমা ${money(o.paid)}, বাকি ${money(due(o))}। ধন্যবাদ — Rubaiya garments`;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(msg);alert("মেসেজটি কপি হয়েছে। Messenger খুলে চ্যাটে Paste করে পাঠান।")}else{prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}}catch(e){prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}if(!messengerWindow)alert("Messenger খুলতে ব্রাউজারের pop-up অনুমতি দিন।") }
 
 function showPaymentHistory(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const ledger=paymentLedger(o);$("paymentModalTitle").textContent=o.name+" — পেমেন্টের ইতিহাস";$("paymentModalBody").innerHTML=`<p class="note">অর্ডার মোট: <b>${money(total(o))}</b> · মোট জমা: <b>${money(o.paid)}</b> · বাকি: <b>${money(due(o))}</b></p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পরিমাণ</th><th>পদ্ধতি</th><th>বিবরণ</th></tr></thead><tbody>${ledger.map(p=>`<tr><td>${new Date(p.date||o.date).toLocaleString("bn-BD")}</td><td>${money(p.amount)}</td><td>${esc(p.method||"—")}</td><td>${esc(p.note||"—")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">কোনো পেমেন্টের তথ্য নেই</td></tr>'}</tbody></table></div>`;$("paymentModal").classList.add("show")}
 function closePaymentHistory(){$("paymentModal").classList.remove("show")}
 function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
-function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="sendWhatsApp('${String(o.id).replace(/'/g,"")}')">WhatsApp</button> <button class="btn secondary" onclick="copyOrderDetails('${String(o.id).replace(/'/g,"")}')">📋 কপি</button> <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
+function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>`<tr><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="customer-actions"><button class="btn secondary" onclick="openWhatsAppComposer('${String(o.id).replace(/'/g,"")}')">মেসেজ</button> <button class="btn secondary" onclick="copyOrderDetails('${String(o.id).replace(/'/g,"")}')">📋 কপি</button> <button class="btn secondary" onclick="editOrder('${String(o.id).replace(/'/g,"")}')">✎</button> <button class="btn danger" onclick="deleteOrder('${String(o.id).replace(/'/g,"")}')">×</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
 function getCustomerProfiles(){try{const value=JSON.parse(localStorage.getItem(SBM_CUSTOMER_PROFILES_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}}
 function getCustomerProfile(key){const p=getCustomerProfiles()[String(key)]||{};return {address:String(p.address||""),notes:String(p.notes||""),tags:Array.isArray(p.tags)?p.tags:[],createdAt:p.createdAt||"",updatedAt:p.updatedAt||""}}
 function saveCustomerProfile(encoded){const key=decodeURIComponent(encoded),name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),address=$("profileAddress").value.trim(),notes=$("profileNotes").value.trim(),tags=$("profileTags").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);if(!name||!phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন।");return}const all=getCustomerProfiles(),old=all[key]||{};all[key]={...old,name,phone,address,notes,tags,createdAt:old.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};try{localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,JSON.stringify(all));renderCustomers();closeCustomerModal();showSuccessToast("কাস্টমার প্রোফাইল সেভ হয়েছে");}catch(e){console.error(e);alert("প্রোফাইল সেভ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।")}}
@@ -2624,6 +2616,15 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  window.addEventListener("focus",check);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 })();
 </script>
+<div id="whatsAppComposer" class="confirm-backdrop" style="z-index:280" onclick="if(event.target===this)closeWhatsAppComposer()">
+ <div class="confirm-card" style="width:min(520px,100%);text-align:left">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0">💬 WhatsApp মেসেজ</h3><button type="button" class="confirm-cancel" style="padding:7px 12px" onclick="closeWhatsAppComposer()">✕</button></div>
+  <p id="waCustomerLabel" style="margin:8px 0 14px"></p><label for="waTemplateType" style="display:block;margin:10px 0 6px">মেসেজের ধরন</label>
+  <select id="waTemplateType" onchange="updateWhatsAppTemplate()" style="width:100%;padding:12px;border-radius:12px;margin-bottom:12px"><option value="confirm">অর্ডার কনফার্মেশন</option><option value="shipped">কুরিয়ারে পাঠানো হয়েছে</option><option value="delivered">ডেলিভারি সম্পন্ন</option><option value="due">বকেয়া টাকার রিমাইন্ডার</option><option value="returned">অর্ডার রিটার্ন</option><option value="details">সম্পূর্ণ অর্ডারের বিবরণ</option></select>
+  <label for="waMessage" style="display:block;margin:4px 0 6px">মেসেজ (পাঠানোর আগে সম্পাদনা করতে পারবেন)</label><textarea id="waMessage" rows="10" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;resize:vertical"></textarea>
+  <div class="confirm-actions"><button type="button" class="confirm-cancel" onclick="closeWhatsAppComposer()">বাতিল</button><button type="button" class="confirm-delete" style="background:linear-gradient(120deg,#20c878,#12804d)" onclick="sendWhatsAppTemplate()">WhatsApp খুলুন</button></div>
+  <small style="display:block;margin-top:10px;opacity:.8">মেসেজটি WhatsApp-এ প্রস্তুত হবে; পাঠানোর আগে আপনাকে Send চাপতে হবে।</small>
+ </div></div>
 </body>
      </html>
 
