@@ -2473,8 +2473,6 @@ function renderSuiteTeam(){
 }
 function addSuiteTeamMember(event){event.preventDefault();const row={id:suiteId(),name:$("suiteStaffName").value.trim(),role:$("suiteStaffRole").value,phone:$("suiteStaffPhone").value.trim(),joinedAt:suiteToday()};if(!row.name)return;const rows=suiteRead(SUITE_TEAM_KEY,[]);rows.push(row);suiteWrite(SUITE_TEAM_KEY,rows);suiteLog("কর্মী যোগ",row.name+" · "+row.role);event.target.reset();renderBusinessSuite()}
 function deleteSuiteTeamMember(id){if(!confirm("কর্মীর তালিকা থেকে বাদ দেবেন?"))return;const rows=suiteRead(SUITE_TEAM_KEY,[]).filter(x=>x.id!==id);suiteWrite(SUITE_TEAM_KEY,rows);suiteLog("কর্মী তালিকা থেকে বাদ",id);renderBusinessSuite()}
-function renderSuiteAdvisor(){
- const delivered=orders.filter(o=>o.status==="Delivery Done"),pending=orders.filter(o=>o.status==="Pending"),returned=orders.filter(o=>o.status==="Returned"),dueTotal=orders
 /* AI Business Brain: privacy-first local analysis */
 function brainOrders(){try{return typeof ensureOrdersArray==="function"?ensureOrdersArray():(Array.isArray(orders)?orders:[])}catch(e){return Array.isArray(orders)?orders:[]}}
 function brainDate(o){const d=new Date(o.date||o.createdAt||0);return Number.isNaN(d.getTime())?null:d}
@@ -2522,8 +2520,8 @@ function askAIBrain(){
  else answer="আমি এখন স্থানীয়ভাবে বিক্রি, লাভ, বাকি, অর্ডার ও কাস্টমারের সারাংশের প্রশ্ন বুঝতে পারি। যেমন: “মোট লাভ কত?”, “কত টাকা বাকি?”, “এই মাসের বিক্রি কত?”";
  const el=$("brainAnswer");if(el)el.textContent=answer;
 }
-
-.reduce((n,o)=>n+due(o),0),profit=orders.reduce((n,o)=>n+orderProfit(o),0),returnRate=orders.length?returned.length/orders.length*100:0;
+function renderSuiteAdvisor(){
+ const delivered=orders.filter(o=>o.status==="Delivery Done"),pending=orders.filter(o=>o.status==="Pending"),returned=orders.filter(o=>o.status==="Returned"),dueTotal=orders.reduce((n,o)=>n+due(o),0),profit=orders.reduce((n,o)=>n+orderProfit(o),0),returnRate=orders.length?returned.length/orders.length*100:0;
  $("suiteAdvisorPending").textContent=pending.length.toLocaleString("bn-BD");$("suiteAdvisorReturn").textContent=returnRate.toFixed(1)+"%";$("suiteAdvisorDue").textContent=money(dueTotal);$("suiteAdvisorProfit").textContent=money(profit);
  const tips=[];if(!orders.length)tips.push(["প্রথম অর্ডার যোগ করুন","অর্ডার যুক্ত হলে বিক্রি, লাভ, বকেয়া ও কাস্টমার বিশ্লেষণ এখানে দেখা যাবে।"]);else{
  if(pending.length)tips.push(["Pending অর্ডার ফলো-আপ করুন",pending.length+"টি অর্ডারের ডেলিভারি স্ট্যাটাস আপডেট করা বাকি।"]);
