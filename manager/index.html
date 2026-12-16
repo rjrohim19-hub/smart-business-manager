@@ -1866,14 +1866,6 @@ async function initFirebase(){
   const app=firebase.apps&&firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE_CONFIG);
   // Auth and Firestore must remain available even if optional App Check setup fails.
   auth=firebase.auth();db=firebase.firestore();firebaseReady=true;
-  const siteKey=localStorage.getItem("sbm_ai_recaptcha_site_key_v1")||"";
-  if(siteKey){
-   window.__sbmAppCheckPromise=(async()=>{
-    const sdk=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js");
-    return sdk.initializeAppCheck(app,{provider:new sdk.ReCaptchaEnterpriseProvider(siteKey),isTokenAutoRefreshEnabled:true});
-   })();
-   window.__sbmAppCheckPromise.catch(e=>console.warn("Optional App Check initialization failed; Auth remains available:",e));
-  }
   auth.onAuthStateChanged(async user=>{
    currentUser=null;
    if(user){
