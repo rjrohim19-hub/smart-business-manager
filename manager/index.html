@@ -2112,7 +2112,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item{background:#ffffff0c;borde
 #sbmNotifModal .sbm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 #sbmNotifModal .sbm-notif-head h3{margin:0;font-size:15px}
 #sbmNotifModal .sbm-notif-close{border:1px solid #ffffff25;background:#ffffff12;color:inherit;border-radius:9px;padding:6px 9px;font-size:11px}
-.sbm-notif-item{padding:10px;margin:8px 0;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;cursor:pointer}
+.sbm-notif-item{padding:10px;margin:8px 0;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;cursor:pointer;transition:background .2s,border-color .2s}\n .sbm-notif-item.is-unread{background:rgba(55,145,255,.19);border:1px solid rgba(73,160,255,.72);box-shadow:inset 3px 0 0 #4b9cff}\n .sbm-notif-item.is-read{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);opacity:.78}\n .sbm-notif-status{display:inline-block;margin-top:7px;padding:3px 7px;border-radius:20px;font-size:10px;background:rgba(65,145,255,.2);color:#8fc4ff}\n .sbm-notif-item.is-read .sbm-notif-status{background:rgba(140,155,175,.14);color:inherit;opacity:.75}\n body[data-mood="day"] #sbmNotifModal .sbm-notif-item.is-unread{background:#e3f1ff;border-color:#78b7f5;box-shadow:inset 3px 0 0 #2785df}\n body[data-mood="day"] #sbmNotifModal .sbm-notif-item.is-read{background:#f5f7fa;border-color:#dce3eb}\n body[data-mood="day"] #sbmNotifModal .sbm-notif-status{background:#d7eaff;color:#145da5}\n body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-unread{background:#49335f;border-color:#a77bd3;box-shadow:inset 3px 0 0 #c18cff}\n body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read{background:#ffffff08;border-color:#ffffff18}
 .sbm-notif-item small{display:block;color:inherit;opacity:.76;margin-top:4px;line-height:1.4;font-size:11px}
 .sbm-notif-item b{font-size:13px;line-height:1.4}
 .sbm-notif-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -2155,7 +2155,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item{background:#ffffff0c;borde
    return '<article class="sbm-notif-item" role="button" tabindex="0" onclick="openSBMNotificationTarget(\''+safeId+'\')"><b>'+esc(title)+'</b><small>'+esc(isDue?label:isOrder?"অর্ডারের বিস্তারিত দেখতে চাপ দিন":isProblem?"সমস্যার বিবরণ দেখতে চাপ দিন":isReminder?"কল রিমাইন্ডার খুলতে চাপ দিন":label)+'</small>'+action+'</article>'
   }).join(""):'<div class="sbm-notif-empty">এখন কোনো নোটিফিকেশন নেই। নতুন অর্ডার, বকেয়া বা রিমাইন্ডার এলে এখানে দেখাবে।</div>';
   modal.classList.add("show");modal.setAttribute("aria-hidden","false");
-  save(items.map(x=>({...x,read:true})));refreshBadge();
+  refreshBadge();
  };
  window.openSBMNotificationTarget=function(encoded){
   const id=decodeURIComponent(encoded),item=all().find(x=>x.id===id);if(!item)return;
