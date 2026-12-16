@@ -6,11 +6,12 @@
 <script>
 (function(){
  function setDeviceLayout(){
-  var isPhone=(window.screen && Math.min(window.screen.width,window.screen.height)<=700) || window.innerWidth<=640;
+  var isPhone=(window.screen && Math.min(window.screen.width,window.screen.height)<=700) || window.innerWidth<=700 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches && window.innerWidth<=1100);
   document.documentElement.classList.toggle('mobile-mode',isPhone);
  }
  setDeviceLayout();
  window.addEventListener('resize',setDeviceLayout,{passive:true});
+ if(window.matchMedia){var coarse=window.matchMedia('(pointer:coarse)');if(coarse.addEventListener)coarse.addEventListener('change',setDeviceLayout);}
  window.addEventListener('orientationchange',function(){setTimeout(setDeviceLayout,80)});
 })();
 </script><title>Smart Business Manager — Split Login Preview</title>
