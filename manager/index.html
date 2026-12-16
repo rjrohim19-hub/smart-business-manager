@@ -728,6 +728,14 @@ body[data-mood="dusk"] .report-hero{background:radial-gradient(circle at 82% 20%
 @media(max-width:850px){.suite-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.suite-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.business-suite-hero{padding:19px}.business-suite-hero h2{font-size:23px}.suite-metrics{gap:8px}.suite-metric{padding:11px}.suite-metric strong{font-size:17px}.suite-form-grid{grid-template-columns:1fr}.suite-panel{padding:14px}.suite-panel-head{display:block}}
 
+
+/* AI Business Brain */
+.brain-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px;margin-bottom:16px;border:1px solid rgba(63,177,255,.35);border-radius:22px;background:linear-gradient(120deg,rgba(0,139,255,.22),rgba(17,215,255,.07),rgba(120,76,255,.13));box-shadow:0 12px 35px #0003}
+.brain-hero small{color:#70dfff;letter-spacing:1.5px;font-weight:800}.brain-hero h2{margin:7px 0;font-size:26px}.brain-hero p{margin:0;color:var(--muted);font-size:14px}
+.brain-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.brain-metric{padding:16px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.045)}.brain-metric small{display:block;color:var(--muted)}.brain-metric strong{display:block;font-size:22px;margin-top:7px}
+.brain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.brain-card{min-width:0}.brain-card h3{margin:0 0 10px;font-size:17px}.brain-wide{grid-column:1/-1}.brain-list{display:grid;gap:9px}.brain-item{padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.035);font-size:14px;line-height:1.55}.brain-item b{display:block;margin-bottom:3px}.brain-item.warn{border-color:#e9a84b66}.brain-item.good{border-color:#18d6a566}.brain-highlight{padding:15px;border-radius:14px;background:rgba(0,145,255,.12);font-size:15px;line-height:1.8}.brain-form{display:grid;gap:10px}.brain-form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.brain-form input,.brain-ask input{width:100%;min-width:0;padding:11px 12px;color:var(--text);background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:11px}.brain-ask{display:flex;gap:8px}.brain-answer{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:13px;white-space:pre-wrap;line-height:1.7}.brain-disclaimer{margin:14px 2px}
+@media(max-width:700px){.brain-grid{grid-template-columns:1fr}.brain-wide{grid-column:auto}.brain-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.brain-hero{align-items:flex-start;flex-direction:column}.brain-hero h2{font-size:22px}.brain-ask{flex-direction:column}.brain-metric strong{font-size:19px}}
+
 </style>
 <style>
 /* Compact mobile sidebar navigation */
@@ -1113,6 +1121,7 @@ body.sbm-entry-locked .app{visibility:hidden;opacity:0}
   <button data-page="customers" title="কাস্টমার হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার হিসাব</span></button>
   <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
   <button data-page="growthhub" title="স্মার্ট গ্রোথ সেন্টার"><span class="ico">🚀</span><span class="nav-label">স্মার্ট গ্রোথ সেন্টার</span></button>
+  <button data-page="aibrain" title="AI Business Brain"><span class="ico">🧠</span><span class="nav-label">AI Business Brain</span></button>
   <button data-page="businesssuite" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
   <button data-page="aiassistant" title="AI Assistant"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
   <button data-page="reports" title="রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
@@ -1371,6 +1380,21 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <p class="note">উপরের সার্চ থেকে কাস্টমার বা অর্ডার খুঁজে “কাস্টমার হিসাব” খুলুন। কাস্টমারের বিস্তারিত বাটনে আগের অর্ডার, জমা, বাকি ও পেমেন্ট ইতিহাস পাওয়া যাবে।</p>
   <button class="btn" type="button" onclick="showPage('customers')">কাস্টমার হিসাব খুলুন</button>
  </div>
+</section>
+
+<section class="page" id="aibrain">
+ <div class="brain-hero"><div><small>SMART BUSINESS INTELLIGENCE · LOCAL MODE</small><h2>🧠 AI Business Brain</h2><p>আপনার ব্যবসার তথ্য বিশ্লেষণ করে সিদ্ধান্ত নিতে সাহায্য করবে। সব বিশ্লেষণ এই ডিভাইসেই হবে।</p></div><button class="btn" type="button" onclick="renderAIBrain()">↻ আপডেট</button></div>
+ <div class="brain-metrics" id="brainMetrics"></div>
+ <div class="brain-grid">
+  <article class="glass panel brain-card brain-wide"><div class="panel-title"><h3>📡 ১. Business Radar · আগাম সংকেত</h3><span class="status done">LIVE ANALYSIS</span></div><div id="brainRadar" class="brain-list"></div></article>
+  <article class="glass panel brain-card"><h3>🔮 ২. Future Sales Predictor</h3><p class="note">সাম্প্রতিক ৭ দিনের গড় ডেলিভারি বিক্রির ভিত্তিতে ৩০ দিনের সরল অনুমান। নিশ্চয়তা নয়।</p><div id="brainForecast" class="brain-highlight"></div></article>
+  <article class="glass panel brain-card"><h3>🧪 ৩. What-if Simulator</h3><p class="note">মূল্য পরিবর্তনের সম্ভাব্য প্রভাব পরীক্ষা করুন। আসল অর্ডার বদলাবে না।</p><div class="brain-form"><label>বর্তমান বিক্রয় মূল্য (৳)<input id="brainCurrentPrice" type="number" min="0" value="650"></label><label>পরীক্ষার নতুন মূল্য (৳)<input id="brainNewPrice" type="number" min="0" value="550"></label><label>সম্ভাব্য অর্ডার সংখ্যা<input id="brainQty" type="number" min="1" value="10"></label><button class="btn" type="button" onclick="runBrainSimulation()">হিসাব পরীক্ষা করুন</button></div><div id="brainSimulation" class="note"></div></article>
+  <article class="glass panel brain-card"><h3>👥 ৪. Customer Memory</h3><p class="note">ফোন নম্বর প্রকাশ না করে অর্ডার-ইতিহাস থেকে কাস্টমার সম্পর্ক বিশ্লেষণ।</p><div id="brainCustomers" class="brain-list"></div></article>
+  <article class="glass panel brain-card"><h3>🛡️ ৫. Smart Mistake Detector</h3><p class="note">সম্ভাব্য ডাটা-ভুল ও অস্বাভাবিকতা শনাক্ত করবে; নিজে থেকে কিছু সংশোধন করবে না।</p><div id="brainMistakes" class="brain-list"></div></article>
+  <article class="glass panel brain-card brain-wide"><h3>💬 ৬. কথায় ব্যবসার হিসাব জিজ্ঞাসা করুন</h3><p class="note">যেমন: “মোট লাভ কত?”, “কত টাকা বাকি?”, “এই মাসের বিক্রি কত?”</p><div class="brain-ask"><input id="brainQuestion" type="text" placeholder="আপনার প্রশ্ন লিখুন…"><button class="btn" type="button" onclick="askAIBrain()">জিজ্ঞাসা করুন</button></div><div id="brainAnswer" class="brain-answer">আপনার প্রশ্নের উত্তর এখানে দেখানো হবে।</div></article>
+  <article class="glass panel brain-card brain-wide"><div class="panel-title"><h3>☀️ ৭. Daily Business Autopilot</h3><span class="status done">DAILY BRIEF</span></div><div id="brainDailyBrief" class="brain-list"></div></article>
+ </div>
+ <p class="note brain-disclaimer">গুরুত্বপূর্ণ: এই সংস্করণে AI Business Brain স্থানীয় নিয়মভিত্তিক বিশ্লেষণ ব্যবহার করছে—এটি Gemini-র মতো জেনারেটিভ AI নয়। পূর্বাভাস ও সংকেত আপনার সংরক্ষিত অর্ডারের তথ্যের ওপর নির্ভরশীল।</p>
 </section>
 
 <section class="page" id="aiassistant">
@@ -1986,7 +2010,7 @@ function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches)
 (function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
-function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
+function showPage(id){const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id)previousPageId=currentPage;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="aibrain")renderAIBrain();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
 function cancelOrderForm(){resetForm();showPage(previousPageId||"dashboard")}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 initMoodTheme();
@@ -2450,7 +2474,56 @@ function renderSuiteTeam(){
 function addSuiteTeamMember(event){event.preventDefault();const row={id:suiteId(),name:$("suiteStaffName").value.trim(),role:$("suiteStaffRole").value,phone:$("suiteStaffPhone").value.trim(),joinedAt:suiteToday()};if(!row.name)return;const rows=suiteRead(SUITE_TEAM_KEY,[]);rows.push(row);suiteWrite(SUITE_TEAM_KEY,rows);suiteLog("কর্মী যোগ",row.name+" · "+row.role);event.target.reset();renderBusinessSuite()}
 function deleteSuiteTeamMember(id){if(!confirm("কর্মীর তালিকা থেকে বাদ দেবেন?"))return;const rows=suiteRead(SUITE_TEAM_KEY,[]).filter(x=>x.id!==id);suiteWrite(SUITE_TEAM_KEY,rows);suiteLog("কর্মী তালিকা থেকে বাদ",id);renderBusinessSuite()}
 function renderSuiteAdvisor(){
- const delivered=orders.filter(o=>o.status==="Delivery Done"),pending=orders.filter(o=>o.status==="Pending"),returned=orders.filter(o=>o.status==="Returned"),dueTotal=orders.reduce((n,o)=>n+due(o),0),profit=orders.reduce((n,o)=>n+orderProfit(o),0),returnRate=orders.length?returned.length/orders.length*100:0;
+ const delivered=orders.filter(o=>o.status==="Delivery Done"),pending=orders.filter(o=>o.status==="Pending"),returned=orders.filter(o=>o.status==="Returned"),dueTotal=orders
+/* AI Business Brain: privacy-first local analysis */
+function brainOrders(){try{return typeof ensureOrdersArray==="function"?ensureOrdersArray():(Array.isArray(orders)?orders:[])}catch(e){return Array.isArray(orders)?orders:[]}}
+function brainDate(o){const d=new Date(o.date||o.createdAt||0);return Number.isNaN(d.getTime())?null:d}
+function brainMoney(n){return "৳"+Math.round(Number(n)||0).toLocaleString("en-US")}
+function brainData(){
+ const all=brainOrders(),del=all.filter(o=>o.status==="Delivery Done"),pending=all.filter(o=>o.status==="Pending"),ret=all.filter(o=>o.status==="Returned");
+ const profit=all.reduce((s,o)=>s+(typeof orderProfit==="function"?orderProfit(o):0),0),dueTotal=all.reduce((s,o)=>s+(typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0))),0);
+ const sales=del.reduce((s,o)=>s+Number(o.price||0),0),now=new Date(),month=del.filter(o=>{const d=brainDate(o);return d&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+ const sevenAgo=new Date(now);sevenAgo.setDate(now.getDate()-6);const last7=del.filter(o=>{const d=brainDate(o);return d&&d>=new Date(sevenAgo.getFullYear(),sevenAgo.getMonth(),sevenAgo.getDate())&&d<=now});
+ const last7Sales=last7.reduce((s,o)=>s+Number(o.price||0),0);
+ return {all,del,pending,ret,profit,dueTotal,sales,monthSales:month.reduce((s,o)=>s+Number(o.price||0),0),last7Sales,last7Count:last7.length,forecast:last7Sales/7*30};
+}
+function brainCustomerGroups(data){
+ const m=new Map();data.all.forEach(o=>{const k=String(o.phone||o.name||"unknown").replace(/\s/g,"");if(!m.has(k))m.set(k,{name:o.name||"নাম নেই",orders:0,delivered:0,due:0,last:null});const x=m.get(k);x.orders++;if(o.status==="Delivery Done")x.delivered++;x.due+=typeof due==="function"?due(o):0;const d=brainDate(o);if(d&&(!x.last||d>x.last))x.last=d});
+ return [...m.values()].sort((a,b)=>b.orders-a.orders);
+}
+function brainAlerts(d){
+ const a=[],seen=new Set();d.all.forEach(o=>{const date=brainDate(o),day=date?date.toISOString().slice(0,10):"unknown",sig=[String(o.phone||""),String(o.productName||o.product||""),String(o.price||""),day].join("|");if(seen.has(sig)&&o.phone)a.push("একই কাস্টমার, পণ্য ও মূল্যের কাছাকাছি ডুপ্লিকেট অর্ডার থাকতে পারে: "+(o.name||"কাস্টমার"));seen.add(sig);if(Number(o.price||0)<=0)a.push("শূন্য বা অস্বাভাবিক পণ্যমূল্যের অর্ডার: "+(o.name||"নাম নেই"));if(o.status==="Delivery Done"&&Number(o.price||0)>0&&!Number(o.cost||0))a.push("ডেলিভারি সম্পন্ন অর্ডারে পণ্যের খরচ দেওয়া নেই; লাভের হিসাব কম/ভুল হতে পারে: "+(o.name||"নাম নেই"));if(Number(o.paid||0)>Number(o.price||0)+Number(o.shipping||0))a.push("অর্ডারের মোট টাকার চেয়ে জমা বেশি দেখাচ্ছে: "+(o.name||"নাম নেই"));});
+ if(d.pending.length>8)a.push("পেন্ডিং অর্ডার "+d.pending.length+"টি—ডেলিভারি আপডেট পর্যালোচনা করুন।");return [...new Set(a)].slice(0,12);
+}
+function renderAIBrain(){
+ const d=brainData(),put=(id,html)=>{const el=$(id);if(el)el.innerHTML=html;};
+ put("brainMetrics",[['মোট অর্ডার',d.all.length+'টি'],['ডেলিভারি সম্পন্ন',d.del.length+'টি'],['মোট বিক্রি',brainMoney(d.sales)],['হিসাবি লাভ / ক্ষতি',brainMoney(d.profit)]].map(x=>'<div class="brain-metric"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join(""));
+ const alerts=brainAlerts(d);put("brainRadar",alerts.length?alerts.map(x=>'<div class="brain-item warn">⚠️ '+esc(x)+'</div>').join(""):'<div class="brain-item good">✅ এখন পর্যন্ত বড় কোনো ডাটা-অস্বাভাবিকতা ধরা পড়েনি।</div>');
+ put("brainForecast",'<b>শেষ ৭ দিনের বিক্রি:</b> '+brainMoney(d.last7Sales)+'<br><b>৩০ দিনের সম্ভাব্য বিক্রি:</b> '+brainMoney(d.forecast)+'<br><small>শেষ ৭ দিনের দৈনিক গড় × ৩০। '+(d.last7Count?'এটি সরল অনুমান, নিশ্চিত ফল নয়।':'সাম্প্রতিক ডেলিভারি ডেটা নেই; পূর্বাভাস শূন্য দেখানো হচ্ছে।')+'</small>');
+ const cs=brainCustomerGroups(d);put("brainCustomers",cs.length?cs.slice(0,5).map(c=>'<div class="brain-item"><b>'+esc(c.name)+'</b>'+c.orders+'টি অর্ডার · '+c.delivered+'টি ডেলিভারি · বাকি '+brainMoney(c.due)+'</div>').join(""):'<div class="brain-item">কাস্টমার তথ্য পাওয়া যায়নি।</div>');
+ put("brainMistakes",alerts.length?alerts.map(x=>'<div class="brain-item warn">⚠️ '+esc(x)+'</div>').join(""):'<div class="brain-item good">কোনো সম্ভাব্য ভুল শনাক্ত হয়নি।</div>');
+ const dueCount=d.all.filter(o=>typeof due==="function"?due(o)>0:Number(o.paid||0)<Number(o.price||0)+Number(o.shipping||0)).length;
+ put("brainDailyBrief",'<div class="brain-item"><b>আজকের ব্যবসার সারাংশ</b>মোট অর্ডার '+d.all.length+'টি · ডেলিভারি '+d.del.length+'টি · পেন্ডিং '+d.pending.length+'টি · রিটার্ন '+d.ret.length+'টি।</div><div class="brain-item"><b>টাকা-পয়সার অবস্থা</b>ডেলিভারি বিক্রি '+brainMoney(d.sales)+' · হিসাবি লাভ/ক্ষতি '+brainMoney(d.profit)+' · বাকি থাকা অর্ডার '+dueCount+'টি ('+brainMoney(d.dueTotal)+')।</div><div class="brain-item"><b>আজকের করণীয়</b>'+(d.pending.length?'পেন্ডিং অর্ডারগুলো যাচাই করুন। ':'')+(dueCount?'বকেয়া কাস্টমারদের রিমাইন্ডার দিন। ':'')+(alerts.length?'ডাটা সতর্কতাগুলো পরীক্ষা করুন।':'অর্ডারের তথ্য নিয়মিত আপডেট রাখুন।')+'</div>');
+ runBrainSimulation();
+}
+function runBrainSimulation(){
+ const d=brainData(),current=Math.max(0,Number($("brainCurrentPrice")?.value||0)),next=Math.max(0,Number($("brainNewPrice")?.value||0)),qty=Math.max(1,Number($("brainQty")?.value||1));
+ const costs=d.del.filter(o=>Number(o.price)>0).map(o=>Number(o.cost||0)/Number(o.price)).filter(x=>Number.isFinite(x)&&x>=0&&x<1.5),ratio=costs.length?costs.reduce((a,b)=>a+b,0)/costs.length:0;
+ const oldProfit=(current-current*ratio)*qty,newProfit=(next-next*ratio)*qty,diff=newProfit-oldProfit;
+ const el=$("brainSimulation");if(el)el.innerHTML='<b>পরীক্ষার ফল ('+qty+'টি অর্ডার)</b><br>আনুমানিক খরচের অনুপাত: '+Math.round(ratio*100)+'%<br>বর্তমান মূল্যে সম্ভাব্য লাভ: '+brainMoney(oldProfit)+'<br>নতুন মূল্যে সম্ভাব্য লাভ: '+brainMoney(newProfit)+'<br><b>পার্থক্য: '+(diff>=0?"+":"")+brainMoney(diff)+'</b><br><small>পূর্বের ডেলিভারি অর্ডারের গড় খরচের অনুপাত ব্যবহার করা হয়েছে; পণ্যের প্রকৃত খরচ ভিন্ন হলে ফলও ভিন্ন হবে।</small>';
+}
+function askAIBrain(){
+ const q=String($("brainQuestion")?.value||"").trim().toLocaleLowerCase("bn-BD"),d=brainData();let answer="";
+ if(!q){answer="প্রশ্ন লিখুন।";}else if(q.includes("লাভ")||q.includes("ক্ষতি"))answer="সব অর্ডারের হিসাবি লাভ/ক্ষতি: "+brainMoney(d.profit)+". ডেলিভারি সম্পন্ন অর্ডারের পণ্যমূল্য থেকে দেওয়া খরচ ও কুরিয়ার খরচ বাদ দিয়ে হিসাব করা হয়েছে; রিটার্ন খরচও বিবেচনায় আছে।";
+ else if(q.includes("বাকি")||q.includes("due"))answer="মোট বাকি: "+brainMoney(d.dueTotal)+". বাকি থাকা অর্ডার: "+d.all.filter(o=>typeof due==="function"?due(o)>0:Number(o.paid||0)<Number(o.price||0)+Number(o.shipping||0)).length+"টি।";
+ else if(q.includes("মাস")||q.includes("বিক্রি"))answer="এই মাসে ডেলিভারি বিক্রি: "+brainMoney(d.monthSales)+". মোট ডেলিভারি বিক্রি: "+brainMoney(d.sales)+".";
+ else if(q.includes("অর্ডার"))answer="মোট অর্ডার "+d.all.length+"টি; ডেলিভারি "+d.del.length+"টি; পেন্ডিং "+d.pending.length+"টি; রিটার্ন "+d.ret.length+"টি।";
+ else if(q.includes("কাস্টমার")){const cs=brainCustomerGroups(d);answer="মোট আলাদা কাস্টমার: "+cs.length+" জন। সবচেয়ে বেশি অর্ডার করেছেন: "+(cs[0]?cs[0].name+" ("+cs[0].orders+"টি)":"এখনো তথ্য নেই") +"।";}
+ else answer="আমি এখন স্থানীয়ভাবে বিক্রি, লাভ, বাকি, অর্ডার ও কাস্টমারের সারাংশের প্রশ্ন বুঝতে পারি। যেমন: “মোট লাভ কত?”, “কত টাকা বাকি?”, “এই মাসের বিক্রি কত?”";
+ const el=$("brainAnswer");if(el)el.textContent=answer;
+}
+
+.reduce((n,o)=>n+due(o),0),profit=orders.reduce((n,o)=>n+orderProfit(o),0),returnRate=orders.length?returned.length/orders.length*100:0;
  $("suiteAdvisorPending").textContent=pending.length.toLocaleString("bn-BD");$("suiteAdvisorReturn").textContent=returnRate.toFixed(1)+"%";$("suiteAdvisorDue").textContent=money(dueTotal);$("suiteAdvisorProfit").textContent=money(profit);
  const tips=[];if(!orders.length)tips.push(["প্রথম অর্ডার যোগ করুন","অর্ডার যুক্ত হলে বিক্রি, লাভ, বকেয়া ও কাস্টমার বিশ্লেষণ এখানে দেখা যাবে।"]);else{
  if(pending.length)tips.push(["Pending অর্ডার ফলো-আপ করুন",pending.length+"টি অর্ডারের ডেলিভারি স্ট্যাটাস আপডেট করা বাকি।"]);
