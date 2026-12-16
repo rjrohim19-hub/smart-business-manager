@@ -1569,10 +1569,11 @@ async function initFirebase(){
    currentUser=null;
    if(user){
     try{
-     const token=await user.getIdToken();
-     const response=await fetch("/api/admin-access",{headers:{Authorization:"Bearer "+token}});
-     const access=await response.json();
-     if(!response.ok||!access.isAdmin){
+     // GitHub Pages has no server API route; verify the signed-in user's
+     // own teamMembers document. Firestore rules permit only this self-read.
+     const memberSnap=await db.collection("teamMembers").doc(user.uid).get();
+     const member=memberSnap.exists?memberSnap.data():null;
+     if(!member||member.role!=="admin"){
       await auth.signOut();$("authMessage").textContent="এই অ্যাকাউন্টে Admin অনুমতি নেই।";$("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Admin Access Required",false);return;
      }
      currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);await loadCloudOrders();await loadStoreNotifications();
