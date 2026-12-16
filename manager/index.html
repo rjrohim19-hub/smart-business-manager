@@ -1794,6 +1794,13 @@ const KEY="sbm_glass_orders_v1";
 const $=id=>document.getElementById(id);
 let orders=[];
 try{const stored=JSON.parse(localStorage.getItem(KEY)||"[]");orders=Array.isArray(stored)?stored:[]}catch(e){orders=[]}
+function ensureOrdersArray(){
+ if(Array.isArray(orders))return orders;
+ console.warn("Orders data was not an array; attempting safe recovery from local storage.");
+ try{const cached=JSON.parse(localStorage.getItem(KEY)||"[]");orders=Array.isArray(cached)?cached:[]}
+ catch(e){console.error("Could not recover local orders:",e);orders=[]}
+ return orders;
+}
 const money=n=>"৳"+Number(n||0).toLocaleString("en-US");
 const total=o=>Number(o.price||0)+Number(o.shipping||0);
 const orderProfit=o=>o.status==="Delivery Done"?Number(o.price||0)-Number(o.cost||0)-Number(o.courierCost||0):o.status==="Returned"?-(Number(o.returnCost||0)+Number(o.courierCost||0)):0;
@@ -2141,7 +2148,7 @@ function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$(
 function getCustomerProfiles(){try{const value=JSON.parse(localStorage.getItem(SBM_CUSTOMER_PROFILES_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}}
 function getCustomerProfile(key){const p=getCustomerProfiles()[String(key)]||{};return {address:String(p.address||""),notes:String(p.notes||""),tags:Array.isArray(p.tags)?p.tags:[],createdAt:p.createdAt||"",updatedAt:p.updatedAt||""}}
 function saveCustomerProfile(encoded){const key=decodeURIComponent(encoded),name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),address=$("profileAddress").value.trim(),notes=$("profileNotes").value.trim(),tags=$("profileTags").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);if(!name||!phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন।");return}const all=getCustomerProfiles(),old=all[key]||{};all[key]={...old,name,phone,address,notes,tags,createdAt:old.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};try{localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,JSON.stringify(all));renderCustomers();closeCustomerModal();showSuccessToast("কাস্টমার প্রোফাইল সেভ হয়েছে");}catch(e){console.error(e);alert("প্রোফাইল সেভ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।")}}
-function customerMap(){const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});const profiles=getCustomerProfiles();Object.keys(profiles).forEach(key=>{if(!map.has(key)){const p=profiles[key]||{};map.set(key,{key,name:p.name||key,phone:p.phone||key,address:p.address||"",count:0,total:0,paid:0,balance:0,orders:[]})}});return Array.from(map.values()).map(c=>{const p=profiles[c.key]||{};c.profile=p;c.name=p.name||c.name;c.phone=p.phone||c.phone;c.address=p.address||c.address;c.notes=p.notes||"";c.tags=Array.isArray(p.tags)?p.tags:[];c.lastOrderAt=c.orders.map(o=>new Date(o.date||0).getTime()).filter(Number.isFinite).sort((a,b)=>b-a)[0]||0;return c}).sort((a,b)=>b.balance-a.balance)}
+function customerMap(){ensureOrdersArray();const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});const profiles=getCustomerProfiles();Object.keys(profiles).forEach(key=>{if(!map.has(key)){const p=profiles[key]||{};map.set(key,{key,name:p.name||key,phone:p.phone||key,address:p.address||"",count:0,total:0,paid:0,balance:0,orders:[]})}});return Array.from(map.values()).map(c=>{const p=profiles[c.key]||{};c.profile=p;c.name=p.name||c.name;c.phone=p.phone||c.phone;c.address=p.address||c.address;c.notes=p.notes||"";c.tags=Array.isArray(p.tags)?p.tags:[];c.lastOrderAt=c.orders.map(o=>new Date(o.date||0).getTime()).filter(Number.isFinite).sort((a,b)=>b-a)[0]||0;return c}).sort((a,b)=>b.balance-a.balance)}
 function refreshCustomerNoteOptions(){
  const select=$("customerNoteSelect");if(!select)return;
  const previous=String(select.value||""),map=new Map(),source=Array.isArray(orders)?orders:[];
@@ -2228,7 +2235,7 @@ function renderGrowthReminders(){const box=$("growthReminders");if(!box)return;c
 function openGrowthReminder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;const type=due(o)>0?"due":"confirm",msg=growthMessageForOrder(o,type),phone=String(o.phone||"").replace(/\D/g,"");if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}const choice=prompt("রিমাইন্ডার মেসেজ সম্পাদনা করুন:",msg);if(choice===null)return;const wa=confirm("OK চাপলে WhatsApp খুলবে। Cancel চাপলে SMS অ্যাপ খুলবে।");if(wa){const bd=phone.startsWith("0")?"88"+phone:phone;window.open("https://wa.me/"+bd+"?text="+encodeURIComponent(choice),"_blank")}else{const local=phone.startsWith("8801")?"0"+phone.slice(3):phone;const a=document.createElement("a");a.href="smsto:"+local+"?body="+encodeURIComponent(choice);document.body.appendChild(a);a.click();a.remove()}}
 function renderGrowthHub(){if(!$("growthhub"))return;loadGrowthTemplate();renderGrowthLoyalty();renderGrowthAnalytics();renderGrowthReminders()}
 
-function renderAll(){renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
+function renderAll(){ensureOrdersArray();renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0);$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
 
 document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=b.dataset.range;drawChart()}));
 function drawChart(){
@@ -2296,7 +2303,7 @@ function suiteToday(){return new Date().toISOString().slice(0,10)}
 function suiteDate(value){const d=new Date(value||"");return Number.isFinite(d.getTime())?d.toLocaleDateString("bn-BD"):"—"}
 function suiteLog(action,detail){const rows=suiteRead(SUITE_ACTIVITY_KEY,[]);rows.unshift({id:suiteId(),action:String(action),detail:String(detail||""),date:new Date().toISOString(),actor:currentUser&&currentUser.email?currentUser.email:"এই ডিভাইস"});suiteWrite(SUITE_ACTIVITY_KEY,rows.slice(0,150))}
 function switchSuiteTab(tab){document.querySelectorAll("[data-suite-tab]").forEach(b=>b.classList.toggle("active",b.dataset.suiteTab===tab));document.querySelectorAll(".suite-tab-panel").forEach(p=>p.hidden=p.id!=="suitePanel-"+tab);renderBusinessSuite()}
-function renderBusinessSuite(){renderSuiteCRM();renderSuiteCashbook();renderSuiteCampaigns();renderSuiteTeam();renderSuiteAdvisor();renderSuiteInvoice();renderSuiteWorkspace()}
+function renderBusinessSuite(){ensureOrdersArray();renderSuiteCRM();renderSuiteCashbook();renderSuiteCampaigns();renderSuiteTeam();renderSuiteAdvisor();renderSuiteInvoice();renderSuiteWorkspace()}
 function renderSuiteCRM(){
  const map=new Map();
  orders.forEach(o=>{const phone=String(o.phone||"").trim(),name=String(o.name||"অজানা");const key=phone||name.toLocaleLowerCase();if(!map.has(key))map.set(key,{key,name,phone,address:o.address||"",orders:[],sales:0,paid:0,due:0});const c=map.get(key);c.orders.push(o);c.sales+=o.status==="Delivery Done"?Number(o.price||0):0;c.paid+=Number(o.paid||0);c.due+=due(o);if(!c.address&&o.address)c.address=o.address});
@@ -2601,7 +2608,8 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   alert("কাস্টমারের তথ্য পাওয়া যায়নি। ফোন নম্বর: "+phone);
  };
  function syncDue(){
-  if(typeof orders==="undefined")return;
+  ensureOrdersArray();
+  if(!Array.isArray(orders))return;
   const state=read(DUE);
   orders.forEach(o=>{
    const amount=typeof due==="function"?due(o):0;if(amount<=0)return;
@@ -2611,7 +2619,8 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   write(DUE,state);
  }
  function syncNewOrders(){
-  if(typeof orders==="undefined")return;
+  ensureOrdersArray();
+  if(!Array.isArray(orders))return;
   const seen=read(SEEN),next={...seen};
   orders.forEach(o=>{const id=String(o.id);if(!seen[id]){if(seen.__ready)add("order","নতুন অর্ডার","নতুন অর্ডার: "+(o.name||"কাস্টমার")+" · "+(o.productName||o.category||"পণ্য"),o.phone,{id});next[id]=true}});
   next.__ready=true;write(SEEN,next);
@@ -2667,7 +2676,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   if("Notification" in window&&Notification.permission==="default"){const ask=document.createElement("button");ask.type="button";ask.className="btn secondary";ask.textContent="🔔 ব্রাউজার নোটিফিকেশন চালু করুন";ask.style.marginTop="8px";ask.onclick=()=>Notification.requestPermission().then(p=>{ask.textContent=p==="granted"?"✓ নোটিফিকেশন অনুমতি চালু":"অনুমতি দেওয়া হয়নি"});form.appendChild(ask)}
  }
  document.addEventListener("DOMContentLoaded",enhanceNoteForm);enhanceNoteForm();
- const seen=read(SEEN);if(!seen.__ready){const initial={__ready:true};if(typeof orders!=="undefined")orders.forEach(o=>initial[String(o.id)]=true);write(SEEN,initial)}
+ const seen=read(SEEN);if(!seen.__ready){const initial={__ready:true};if(Array.isArray(orders))orders.forEach(o=>initial[String(o.id)]=true);write(SEEN,initial)}
  document.getElementById("orderForm")?.addEventListener("submit",()=>setTimeout(()=>{syncNewOrders();syncDue()},50));
  refreshBadge();check();setInterval(check,15000);
  window.addEventListener("focus",check);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
