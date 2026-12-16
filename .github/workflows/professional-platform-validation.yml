@@ -24,5 +24,7 @@ jobs:
         run: node --test scripts/test-order-timeline.mjs
       - name: Test sales target domain
         run: node --test scripts/test-sales-target-domain.mjs
+      - name: Test due reminder eligibility domain
+        run: node --test scripts/test-due-reminder-domain.mjs
       - name: Check schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
