@@ -2099,19 +2099,26 @@ setupBusinessAI();
 <style id="sbm-notification-center-style">
 #sbmNotifModal{position:fixed;inset:0;z-index:99999;background:rgba(2,8,18,.08);backdrop-filter:blur(1px);display:block;visibility:hidden;pointer-events:none;opacity:0;transition:opacity .24s ease,visibility .24s ease}
 #sbmNotifModal.show{visibility:visible;pointer-events:auto;opacity:1}
-#sbmNotifModal .sbm-notif-card{position:absolute;top:0;left:0;right:auto;width:min(340px,78vw);height:100%;max-height:100dvh;overflow:auto;background:linear-gradient(160deg,#202d3d 0%,#121d2b 100%);border:1px solid #ffffff20;border-left:0;border-radius:0 18px 18px 0;padding:16px;color:#f2f7ff;box-shadow:18px 0 45px #0006;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+#sbmNotifModal .sbm-notif-card{position:absolute;top:0;left:0;right:auto;width:min(270px,68vw);height:100%;max-height:100dvh;overflow:auto;background:var(--panel,linear-gradient(160deg,#202d3d 0%,#121d2b 100%));border:1px solid var(--line,#ffffff20);border-left:0;border-radius:0 16px 16px 0;padding:13px;color:var(--text,#f2f7ff);box-shadow:12px 0 32px #0005;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 #sbmNotifModal.show .sbm-notif-card{transform:translateX(0)}
-@media(min-width:700px){#sbmNotifModal .sbm-notif-card{width:min(340px,34vw)}}
-@media(max-width:480px){#sbmNotifModal .sbm-notif-card{width:min(320px,78vw);padding:14px}}
-#sbmNotifModal .sbm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-#sbmNotifModal .sbm-notif-head h3{margin:0;font-size:18px}
-#sbmNotifModal .sbm-notif-close{border:1px solid #ffffff25;background:#ffffff12;color:#fff;border-radius:10px;padding:7px 12px}
-.sbm-notif-item{padding:12px;margin:9px 0;border:1px solid #ffffff18;border-radius:13px;background:#ffffff08}
-.sbm-notif-item small{display:block;color:#b9c9dc;margin-top:5px;line-height:1.5}
-.sbm-notif-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.sbm-notif-actions button,.sbm-notif-actions a{font:inherit;font-size:12px;padding:7px 10px;border-radius:9px;border:1px solid #ffffff25;background:#ffffff12;color:#eaf4ff;text-decoration:none}
+@media(min-width:700px){#sbmNotifModal .sbm-notif-card{width:min(300px,28vw)}}
+@media(max-width:480px){#sbmNotifModal .sbm-notif-card{width:min(265px,68vw);padding:12px}}
+body[data-mood="day"] #sbmNotifModal .sbm-notif-card{background:linear-gradient(160deg,#f8fbff,#e7eef8);color:#1c2b40;border-color:#c7d4e5}
+body[data-mood="day"] #sbmNotifModal .sbm-notif-item{background:#ffffff;border-color:#d7e1ee}
+body[data-mood="day"] #sbmNotifModal .sbm-notif-item small,body[data-mood="day"] #sbmNotifModal .sbm-notif-empty{color:#52647a}
+body[data-mood="day"] #sbmNotifModal .sbm-notif-close,body[data-mood="day"] #sbmNotifModal .sbm-notif-actions button,body[data-mood="day"] #sbmNotifModal .sbm-notif-actions a{color:#26384e;background:#eaf0f7;border-color:#cbd7e5}
+body[data-mood="dusk"] #sbmNotifModal .sbm-notif-card{background:linear-gradient(160deg,#30203d,#1b1427);color:#f8edff}
+body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item{background:#ffffff0c;border-color:#ffffff20}
+#sbmNotifModal .sbm-notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#sbmNotifModal .sbm-notif-head h3{margin:0;font-size:15px}
+#sbmNotifModal .sbm-notif-close{border:1px solid #ffffff25;background:#ffffff12;color:inherit;border-radius:9px;padding:6px 9px;font-size:11px}
+.sbm-notif-item{padding:10px;margin:8px 0;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;cursor:pointer}
+.sbm-notif-item small{display:block;color:inherit;opacity:.76;margin-top:4px;line-height:1.4;font-size:11px}
+.sbm-notif-item b{font-size:13px;line-height:1.4}
+.sbm-notif-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sbm-notif-actions button,.sbm-notif-actions a{font:inherit;font-size:11px;padding:6px 8px;border-radius:8px;border:1px solid #ffffff25;background:#ffffff12;color:inherit;text-decoration:none}
 .sbm-notif-actions .done{background:#126b55;border-color:#20bd91}
-#sbmNotifModal .sbm-notif-empty{padding:25px;text-align:center;color:#b9c9dc}
+#sbmNotifModal .sbm-notif-empty{padding:20px 8px;text-align:center;opacity:.75;font-size:12px}
 #sbmReminderAt{width:100%;margin:8px 0}
 </style>
 <div id="sbmNotifModal" aria-hidden="true" onclick="if(event.target===this)closeSBMNotifications()"><div class="sbm-notif-card"><div class="sbm-notif-head"><h3>🔔 নোটিফিকেশন কেন্দ্র</h3><button type="button" class="sbm-notif-close" onclick="closeSBMNotifications()">বন্ধ করুন ✕</button></div><div id="sbmNotifList"></div></div></div>
@@ -2141,11 +2148,28 @@ setupBusinessAI();
   if(!modal||!list)return;
   const items=all().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   list.innerHTML=items.length?items.map(x=>{
-   const p=x.phone?'<div class="sbm-notif-actions"><a href="'+phoneLink(x.phone)+'">📞 কল করুন · '+esc(x.phone)+'</a><button type="button" onclick="openSBMCustomerFromNotif(\''+encodeURIComponent(x.phone)+'\')">কাস্টমারের বিবরণ</button><button type="button" class="done" onclick="completeSBMNotification(\''+encodeURIComponent(x.id)+'\')">✓ সম্পন্ন</button></div>':'<div class="sbm-notif-actions"><button type="button" class="done" onclick="completeSBMNotification(\''+encodeURIComponent(x.id)+'\')">✓ সম্পন্ন</button></div>';
-   return '<article class="sbm-notif-item"><b>'+esc(x.title)+'</b><small>'+esc(x.message)+'<br>'+new Date(x.createdAt).toLocaleString("bn-BD")+(x.done?' · সম্পন্ন':'')+'</small>'+p+'</article>'
-  }).join(""):'<div class="sbm-notif-empty">এখন কোনো নোটিফিকেশন নেই। নতুন অর্ডার, বকেয়া বা নির্ধারিত রিমাইন্ডার এখানে দেখা যাবে।</div>';
+   const safeId=encodeURIComponent(x.id),isDue=x.type==="due",isOrder=x.type==="order",isProblem=x.type==="problem",isReminder=x.type==="reminder";
+   const label=isDue?"বকেয়া টাকা পরিশোধ করতে হবে":isOrder?"নতুন অর্ডার এসেছে":isProblem?"কাস্টমারের সমস্যা দেখুন":isReminder?"নির্ধারিত সময়ে কাস্টমারকে কল করুন":"বিস্তারিত দেখতে চাপ দিন";
+   const title=isDue?(String(x.title||"").includes("·")?x.title:(x.meta?.name?x.meta.name+"-এর বকেয়া টাকা":x.title||"কাস্টমারের বকেয়া টাকা")):x.title;
+   const action='<div class="sbm-notif-actions"><button type="button" onclick="event.stopPropagation();openSBMNotificationTarget(\''+safeId+'\')">খুলুন ›</button><button type="button" class="done" onclick="event.stopPropagation();completeSBMNotification(\''+safeId+'\')">✓ সম্পন্ন</button></div>';
+   return '<article class="sbm-notif-item" role="button" tabindex="0" onclick="openSBMNotificationTarget(\''+safeId+'\')"><b>'+esc(title)+'</b><small>'+esc(isDue?label:isOrder?"অর্ডারের বিস্তারিত দেখতে চাপ দিন":isProblem?"সমস্যার বিবরণ দেখতে চাপ দিন":isReminder?"কল রিমাইন্ডার খুলতে চাপ দিন":label)+'</small>'+action+'</article>'
+  }).join(""):'<div class="sbm-notif-empty">এখন কোনো নোটিফিকেশন নেই। নতুন অর্ডার, বকেয়া বা রিমাইন্ডার এলে এখানে দেখাবে।</div>';
   modal.classList.add("show");modal.setAttribute("aria-hidden","false");
   save(items.map(x=>({...x,read:true})));refreshBadge();
+ };
+ window.openSBMNotificationTarget=function(encoded){
+  const id=decodeURIComponent(encoded),item=all().find(x=>x.id===id);if(!item)return;
+  window.closeSBMNotifications();
+  if(item.type==="due"&&item.meta&&item.meta.orderId!==undefined){
+   const order=orders.find(o=>String(o.id)===String(item.meta.orderId));
+   if(order){collectPayment(order.id);return}
+  }
+  if(item.phone){
+   const c=typeof customerMap==="function"?customerMap().find(x=>String(x.phone||"")===String(item.phone)||String(x.key)===String(item.phone)):null;
+   if(c&&typeof viewCustomer==="function"){viewCustomer(encodeURIComponent(c.key));return}
+  }
+  if(item.type==="order"&&item.meta?.id!==undefined){const o=orders.find(v=>String(v.id)===String(item.meta.id));if(o){editOrder(o.id);return}}
+  alert("এই নোটিফিকেশনের সঙ্গে সংশ্লিষ্ট তথ্য পাওয়া যায়নি।");
  };
  window.completeSBMNotification=function(encoded){
   const id=decodeURIComponent(encoded),items=all().map(x=>x.id===id?({...x,read:true,done:true,completedAt:new Date().toISOString()}):x);save(items);
@@ -2164,7 +2188,7 @@ setupBusinessAI();
   orders.forEach(o=>{
    const amount=typeof due==="function"?due(o):0;if(amount<=0)return;
    const id=String(o.id),stamp=String(amount);
-   if(state[id]!==stamp){add("due","কাস্টমারের বকেয়া","কাস্টমার: "+(o.name||"নাম নেই")+" · বাকি "+money(amount),o.phone,{id:id+"_"+stamp});state[id]=stamp}
+   if(state[id]!==stamp){add("due",(o.name||"কাস্টমার")+"-এর বকেয়া টাকা","বকেয়া টাকা পরিশোধ করতে হবে",o.phone,{id:id+"_"+stamp,name:o.name||"কাস্টমার",orderId:id,amount:amount});state[id]=stamp}
   });
   write(DUE,state);
  }
