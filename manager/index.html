@@ -943,8 +943,40 @@ body[data-mood="day"] .nav button .ico,body[data-mood="day"] .side-extra .ico{co
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.main,.nav button,.side-extra button{transition:none!important}}
 </style>
+
+<style id="sbm-entry-screen-v1">
+body.sbm-entry-locked{overflow:hidden}
+body.sbm-entry-locked .app{visibility:hidden;opacity:0}
+#sbmEntryScreen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(0,126,255,.22),transparent 38%),radial-gradient(ellipse at 15% 90%,rgba(0,214,255,.12),transparent 34%),linear-gradient(145deg,#05080e,#101a29 58%,#070b12);color:#f4f8ff;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#sbmEntryScreen:before,#sbmEntryScreen:after{content:"";position:absolute;border:1px solid rgba(87,190,255,.13);border-radius:50%;width:min(78vw,620px);aspect-ratio:1;animation:sbmEntryOrbit 18s linear infinite}
+#sbmEntryScreen:after{width:min(58vw,440px);border-color:rgba(32,220,255,.16);animation-duration:13s;animation-direction:reverse}
+#sbmEntryScreen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.sbm-entry-content{position:relative;z-index:2;width:min(100%,440px);text-align:center;display:flex;align-items:center;flex-direction:column}
+.sbm-entry-mark{width:94px;height:94px;display:grid;place-items:center;border-radius:29px;font-size:43px;background:linear-gradient(145deg,#1ccaff,#0756e8 72%);border:1px solid rgba(173,237,255,.7);box-shadow:0 0 55px rgba(0,148,255,.42),inset 0 1px 12px #ffffff55;animation:sbmEntryFloat 3.2s ease-in-out infinite}
+.sbm-entry-eyebrow{margin:29px 0 9px;color:#72d9ff;font:800 10px Inter,Arial,sans-serif;letter-spacing:3.4px}
+.sbm-entry-content h1{margin:0;font:800 clamp(27px,7vw,39px) Inter,'Hind Siliguri',sans-serif;letter-spacing:-1.2px}
+.sbm-entry-content p{margin:12px 0 30px;color:#b6c8dc;font:500 15px 'Hind Siliguri',sans-serif}
+#sbmEnterButton{min-width:230px;min-height:54px;padding:13px 24px;border:1px solid rgba(155,227,255,.75);border-radius:17px;color:white;font:700 16px 'Hind Siliguri',sans-serif;background:linear-gradient(110deg,#087ce9,#05a9d5);box-shadow:0 10px 35px rgba(0,139,255,.28),inset 0 1px 0 #ffffff55;transition:transform .2s,box-shadow .2s}
+#sbmEnterButton:hover{transform:translateY(-2px);box-shadow:0 14px 42px rgba(0,139,255,.4)}
+#sbmEnterButton:active{transform:scale(.98)}
+.sbm-entry-foot{margin-top:27px;color:#71869d;font:600 10px Inter,Arial,sans-serif;letter-spacing:1.5px}
+@keyframes sbmEntryFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes sbmEntryOrbit{to{transform:rotate(360deg)}}
+@media(max-width:600px){#sbmEntryScreen{padding:18px}.sbm-entry-mark{width:82px;height:82px;border-radius:25px;font-size:37px}.sbm-entry-content p{font-size:13px;margin-bottom:26px}}
+@media(prefers-reduced-motion:reduce){#sbmEntryScreen:before,#sbmEntryScreen:after,.sbm-entry-mark{animation:none}#sbmEntryScreen,#sbmEnterButton{transition:none}}
+</style>
 </head>
-<body>
+<body class="sbm-entry-locked">
+<div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
+ <div class="sbm-entry-content">
+  <div class="sbm-entry-mark" aria-hidden="true">📈</div>
+  <div class="sbm-entry-eyebrow">WELCOME TO</div>
+  <h1 id="sbmEntryTitle">Smart Business Manager</h1>
+  <p>আপনার ব্যবসার সহজ হিসাব, এখন আরও স্মার্টভাবে</p>
+  <button id="sbmEnterButton" type="button">ব্যবসার জগতে প্রবেশ করুন <span aria-hidden="true">→</span></button>
+  <div class="sbm-entry-foot">SMART • SIMPLE • SECURE</div>
+ </div>
+</div>
 <div id="sbmToast" role="status" aria-live="polite"><span class="toast-icon">✓</span><span class="toast-message"></span></div>
 <div class="app">
 <aside class="sidebar" id="sidebar" aria-label="প্রধান নেভিগেশন">
@@ -1924,6 +1956,19 @@ setupBusinessAI();
 
 
 
+</script>
+
+<script id="sbm-entry-screen-controller">
+(function(){
+ const screen=document.getElementById('sbmEntryScreen');
+ const button=document.getElementById('sbmEnterButton');
+ if(!screen||!button)return;
+ button.addEventListener('click',function(){
+  screen.classList.add('is-leaving');
+  document.body.classList.remove('sbm-entry-locked');
+  window.setTimeout(function(){screen.remove()},560);
+ });
+})();
 </script>
 </body>
      </html>
