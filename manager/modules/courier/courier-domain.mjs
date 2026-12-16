@@ -33,7 +33,7 @@ export function normalizeShipment(input){
   orderId:text(input.orderId,"orderId",128),provider,
   providerName:provider==="other"?text(input.providerName,"providerName",80):provider==="steadfast"?"Steadfast":"Sundarban",
   trackingId:String(input.trackingId??"").trim().slice(0,100),
-  status,deliveryCharge,codAmount,
+  status,deliveryCharge,codAmount,orderTotal,
   recipientName:text(input.recipientName,"recipientName",120),
   recipientPhone:text(input.recipientPhone,"recipientPhone",32),
   destination:text(input.destination,"destination",500),
