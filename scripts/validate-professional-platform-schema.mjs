@@ -21,5 +21,8 @@ for (const invariant of [
   "Clients cannot create or modify owner, role, planId, status, or auditLogs.",
   "Public catalog projections must not contain cost, margin, customer, or private order data."
 ]) assert.ok(schema.invariants.includes(invariant), `Missing security invariant: ${invariant}`);
+assert.ok(schema.tenantCollections.includes("customerLedger"), "Customer ledger collection is required");
+assert.equal(schema.customerModel.ledger.fields.type.values.join(","), "charge,payment,adjustment");
+assert.ok(schema.invariants.includes("Customer account balances are derived from immutable, tenant-scoped ledger events; they are not edited as a standalone balance field."));
 assert.ok(!schema.tenantCollections.some(name => /inventory|stock/i.test(name)), "Inventory/stock tracking is outside this product scope");
 console.log("Professional platform schema validation passed (design baseline only).");
