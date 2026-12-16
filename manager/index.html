@@ -2548,7 +2548,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 <div id="sbmNotifModal" aria-hidden="true" onclick="if(event.target===this)closeSBMNotifications()"><div class="sbm-notif-card"><div class="sbm-notif-head"><h3>🔔 নোটিফিকেশন কেন্দ্র</h3><button type="button" class="sbm-notif-close" onclick="closeSBMNotifications()">বন্ধ করুন ✕</button></div><div id="sbmNotifList"></div></div></div>
 <script id="sbm-notification-center-script">
 (function(){
- const KEY="sbm_notifications_v1",SEEN="sbm_notif_seen_orders_v1",DUE="sbm_notif_due_state_v1";
+ const KEY="sbm_notifications_v1",SEEN="sbm_notif_seen_orders_v1",DUE="sbm_notif_due_state_v1",CUSTOMER_NOTES_KEY="sbm_customer_notes_v1";
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn("Notification storage unavailable",e)}};
  function all(){const v=read(KEY);return Array.isArray(v.items)?v.items:[]}
@@ -2599,7 +2599,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  window.completeSBMNotification=function(encoded){
   const id=decodeURIComponent(encoded),items=all().map(x=>x.id===id?({...x,read:true,done:true,completedAt:new Date().toISOString()}):x);save(items);
   const item=items.find(x=>x.id===id);
-  if(item&&item.type==="reminder"&&item.phone){const notes=read(SBM_NOTES_KEY),n=notes[item.phone];if(n){n.completed=true;notes[item.phone]=n;write(SBM_NOTES_KEY,notes)}}
+  if(item&&item.type==="reminder"&&item.phone){const notes=read(CUSTOMER_NOTES_KEY),n=notes[item.phone];if(n){n.completed=true;notes[item.phone]=n;write(CUSTOMER_NOTES_KEY,notes)}}
   window.openStoreNotifications();
  };
  window.openSBMCustomerFromNotif=function(encoded){
@@ -2624,7 +2624,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   next.__ready=true;write(SEEN,next);
  }
  function fireReminders(){
-  const notes=read(SBM_NOTES_KEY),now=Date.now();let changed=false;
+  const notes=read(CUSTOMER_NOTES_KEY),now=Date.now();let changed=false;
   Object.keys(notes).forEach(phone=>{
    const n=notes[phone];if(!n||!n.reminderAt||n.completed||n.reminderFired)return;
    const at=new Date(n.reminderAt).getTime();if(Number.isFinite(at)&&at<=now){
@@ -2632,16 +2632,16 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
     n.reminderFired=true;notes[phone]=n;changed=true;
    }
   });
-  if(changed)write(SBM_NOTES_KEY,notes);
+  if(changed)write(CUSTOMER_NOTES_KEY,notes);
  }
  function check(){syncNewOrders();syncDue();fireReminders()}
  window.saveCustomerNote=function(){
   const phone=document.getElementById("customerNoteSelect").value,txt=document.getElementById("customerNoteText").value.trim(),type=document.getElementById("sbmCustomerNoteType")?.value||"note",reminderAt=document.getElementById("sbmReminderAt")?.value||"";
   if(!phone||!txt){alert("কাস্টমার নির্বাচন করে নোট বা সমস্যার বিবরণ লিখুন");return}
   if(type==="reminder"&&!reminderAt){alert("কল করার তারিখ ও সময় নির্বাচন করুন");return}
-  const c=typeof customerMap==="function"?customerMap().find(x=>String(x.key)===phone):null,notes=read(SBM_NOTES_KEY),old=notes[phone]||{};
+  const c=typeof customerMap==="function"?customerMap().find(x=>String(x.key)===phone):null,notes=read(CUSTOMER_NOTES_KEY),old=notes[phone]||{};
   notes[phone]={...old,text:txt,type,reminderAt:reminderAt?new Date(reminderAt).toISOString():"",reminderFired:false,completed:false,name:c?.name||"",phone:c?.phone||phone,updatedAt:new Date().toISOString()};
-  write(SBM_NOTES_KEY,notes);
+  write(CUSTOMER_NOTES_KEY,notes);
   if(type==="problem")add("problem","কাস্টমার সমস্যা/অভিযোগ",txt,c?.phone||phone,{id:phone+"_"+Date.now()});
   document.getElementById("customerNoteText").value="";if(document.getElementById("sbmReminderAt"))document.getElementById("sbmReminderAt").value="";
   if(typeof renderSmartTools==="function")renderSmartTools();check();if(typeof showSuccessToast==="function")showSuccessToast(type==="reminder"?"কল রিমাইন্ডার সেভ হয়েছে":type==="problem"?"কাস্টমার সমস্যা সেভ হয়েছে":"কাস্টমার নোট সেভ হয়েছে");
