@@ -32,5 +32,7 @@ jobs:
         run: node --test scripts/test-profit-cashflow-domain.mjs
       - name: Test supplier and purchase domain
         run: node --test scripts/test-purchase-domain.mjs
+      - name: Test supplier payment finance integration contract
+        run: node --test scripts/test-supplier-payment-integration.mjs
       - name: Check schema JSON syntax
         run: node -e "JSON.parse(require('node:fs').readFileSync('saas/SCHEMA.json','utf8'))"
