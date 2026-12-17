@@ -1085,6 +1085,36 @@ body.sbm-entry-locked .app{visibility:hidden;opacity:0}
 }
 @media(prefers-reduced-motion:reduce){#sbmEntryScreen:before,.sbm-entry-aurora,.sbm-entry-grid,.sbm-entry-orbit,.sbm-entry-spark,.sbm-entry-mark,.sbm-entry-content,#sbmEnterButton,.sbm-entry-eyebrow,.sbm-entry-content h1,.sbm-entry-content p,.sbm-entry-foot{animation:none!important}#sbmEntryScreen,#sbmEnterButton,.sbm-entry-mark{transition:none}}
 </style>
+
+<style>
+.business-world-card{--world-bg:linear-gradient(145deg,#061b3a,#0b2d58 58%,#07172e);--world-text:#eaf7ff;--world-muted:#9fc6e8;--world-glow:#39caff;--world-line:#75dfff88;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:150px;padding:12px 13px 10px;border-radius:23px;border:1px solid #35baff88;background:var(--world-bg);color:var(--world-text);box-shadow:0 9px 28px #0004,inset 0 1px 0 #ffffff35;display:flex;flex-direction:column;justify-content:space-between}
+.business-world-card:before{content:"";position:absolute;inset:-40% -20%;z-index:-1;background:radial-gradient(circle at 24% 50%,#078cff44,transparent 45%);pointer-events:none}
+.world-top,.world-main,.world-brand{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.world-title{font-size:10px;font-weight:900;letter-spacing:1.15px;white-space:nowrap}
+.world-live{font-size:8px;font-weight:900;color:#5df0b2;letter-spacing:.7px;display:flex;align-items:center;gap:4px}
+.world-live i,.world-pulse-dot{width:6px;height:6px;border-radius:50%;background:#39e7a4;box-shadow:0 0 9px #39e7a4;display:inline-block}
+.world-main{justify-content:flex-start;gap:7px;min-height:78px}
+.world-globe{width:43%;max-width:105px;min-width:70px;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 10px #168dff66)}
+.world-globe svg{width:100%;height:100%;overflow:visible}
+.world-orbit{transform-origin:60px 60px;animation:worldOrbit 12s linear infinite}
+.world-orbit-reverse{animation-duration:17s;animation-direction:reverse}
+@keyframes worldOrbit{to{transform:rotate(360deg)}}
+.world-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.world-clock{font-size:clamp(15px,2vw,22px);line-height:1.1;font-weight:900;letter-spacing:.4px;color:#8be5ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.world-date{font-size:9px;color:var(--world-muted);white-space:nowrap}
+.world-pulse{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700;color:var(--world-text);white-space:nowrap}
+.world-stats{display:flex;flex-wrap:wrap;gap:7px;font-size:8px;color:var(--world-muted)}
+.world-stats b{color:var(--world-text);font-size:10px;margin-left:2px}
+.world-brand{border-top:1px solid var(--world-line);padding-top:5px;font-size:7px;letter-spacing:.75px;font-weight:800;color:var(--world-muted);white-space:nowrap}
+.world-brand span{color:var(--world-glow)}
+body[data-mood="day"] .business-world-card{--world-bg:linear-gradient(145deg,#eaf5ff,#d9eaff 58%,#f8fbff);--world-text:#173451;--world-muted:#536e8b;--world-glow:#1688ef;--world-line:#3b91d977;border-color:#9bc8f2;box-shadow:0 8px 24px #1c365817}
+body[data-mood="day"] .world-clock{color:#0877ce}
+body[data-mood="day"] .world-globe{filter:drop-shadow(0 0 8px #168dff44)}
+body[data-mood="dusk"] .business-world-card{--world-bg:linear-gradient(145deg,#241333,#48285e 58%,#21142f);--world-text:#fff0ff;--world-muted:#d4b4e9;--world-glow:#d49aff;--world-line:#d49aff88;border-color:#b17be8}
+body[data-mood="dusk"] .world-clock{color:#e4b7ff}
+@media(max-width:560px){.business-world-card{min-height:122px;padding:9px 8px 8px;border-radius:18px}.world-top{gap:3px}.world-title{font-size:8px;letter-spacing:.65px}.world-live{font-size:7px}.world-main{gap:3px;min-height:66px}.world-globe{min-width:54px;width:40%}.world-clock{font-size:clamp(12px,3.5vw,17px)}.world-date,.world-pulse{font-size:8px}.world-stats{font-size:7px;gap:4px}.world-stats b{font-size:9px}.world-brand{font-size:6px;letter-spacing:.45px}}
+@media(prefers-reduced-motion:reduce){.world-orbit{animation:none}}
+</style>
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
@@ -1252,6 +1282,31 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <div role="button" tabindex="0" onclick="openDashboardStat('done')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('done')}" class="stat purple"><div class="stat-icon">📦</div><div class="stat-label">ডেলিভারি অর্ডার</div><h2 id="sDone">0 টি</h2><div class="stat-foot">↗ সম্পন্ন অর্ডার</div></div>
   <div role="button" tabindex="0" onclick="openDashboardStat('orders')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('orders')}" class="stat blue"><div class="stat-icon">🧾</div><div class="stat-label">মোট অর্ডার</div><h2 id="sOrders">0 টি</h2><div class="stat-foot">সব স্ট্যাটাস মিলিয়ে</div></div>
   <div role="button" tabindex="0" onclick="openDashboardStat('pending')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('pending')}" class="stat pink"><div class="stat-icon">⏳</div><div class="stat-label">পেন্ডিং অর্ডার</div><h2 id="sPending">0 টি</h2><div class="stat-foot">যেগুলো এখনো সম্পন্ন হয়নি</div></div>
+  <div class="business-world-card" aria-label="Business World digital globe">
+   <div class="world-top"><span class="world-title">BUSINESS WORLD</span><span class="world-live"><i></i> LIVE</span></div>
+   <div class="world-main">
+    <div class="world-globe" aria-hidden="true">
+     <svg viewBox="0 0 120 120" role="presentation">
+      <defs><radialGradient id="worldCore" cx="35%" cy="28%"><stop offset="0" stop-color="#baf5ff"/><stop offset=".34" stop-color="#168dff"/><stop offset="1" stop-color="#06265f"/></radialGradient></defs>
+      <circle cx="60" cy="60" r="39" fill="url(#worldCore)" stroke="var(--world-glow)" stroke-width="1.5"/>
+      <ellipse cx="60" cy="60" rx="18" ry="39" fill="none" stroke="var(--world-line)" stroke-width="1"/>
+      <ellipse cx="60" cy="60" rx="38" ry="14" fill="none" stroke="var(--world-line)" stroke-width="1"/>
+      <path d="M24 48 Q60 62 96 48 M23 72 Q60 58 97 72" fill="none" stroke="var(--world-line)" stroke-width="1"/>
+      <path d="M43 35l8-5 7 4 2 8-7 4-3 8-8-2-4-8z M69 55l9-4 8 6-3 8-8 2-4 10-7-5 2-9z M42 76l8-5 7 4-2 9-8 4-6-5z" fill="#73dcff" opacity=".75"/>
+      <g fill="#e8fbff"><circle cx="34" cy="43" r="2"/><circle cx="78" cy="29" r="2"/><circle cx="91" cy="67" r="2"/><circle cx="52" cy="91" r="1.8"/></g>
+      <ellipse cx="60" cy="60" rx="54" ry="20" fill="none" stroke="var(--world-glow)" stroke-width="1.2" transform="rotate(-28 60 60)" class="world-orbit"/>
+      <ellipse cx="60" cy="60" rx="52" ry="19" fill="none" stroke="var(--world-glow)" stroke-width="1" transform="rotate(35 60 60)" class="world-orbit world-orbit-reverse"/>
+     </svg>
+    </div>
+    <div class="world-info">
+     <div class="world-clock" id="worldClock">--:--:--</div>
+     <div class="world-date" id="worldDate">তারিখ লোড হচ্ছে</div>
+     <div class="world-pulse"><span class="world-pulse-dot"></span><span>ব্যবসা সচল আছে</span></div>
+     <div class="world-stats"><span>অর্ডার <b id="worldOrders">০</b></span><span>ডেলিভারি <b id="worldDelivered">০</b></span></div>
+    </div>
+   </div>
+   <div class="world-brand">RUBAIYA GARMENTS <span>·</span> DIGITAL WORLD</div>
+  </div>
  </div>
 
  <div class="dashboard-middle">
@@ -2303,7 +2358,17 @@ function renderBusinessInsights(){
  }
  el("insightRecommendation",note);
 }
-function renderAll(){ensureOrdersArray();renderBusinessInsights();renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0),cashRows=suiteRead(SUITE_CASH_KEY,[]).filter(x=>!x.voided),otherIncome=cashRows.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),businessExpenses=cashRows.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0),netProfit=profit+otherIncome-businessExpenses;$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sNetProfit").textContent=money(netProfit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
+function updateBusinessWorld(){
+ const clock=$("worldClock"),date=$("worldDate");if(!clock||!date)return;
+ const now=new Date();
+ clock.textContent=now.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+ date.textContent=now.toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+ const count=$("worldOrders"),delivered=$("worldDelivered");
+ if(count)count.textContent=bn(orders.length);
+ if(delivered)delivered.textContent=bn(orders.filter(o=>o.status==="Delivery Done").length);
+}
+
+function renderAll(){ensureOrdersArray();updateBusinessWorld();renderBusinessInsights();renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0),cashRows=suiteRead(SUITE_CASH_KEY,[]).filter(x=>!x.voided),otherIncome=cashRows.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),businessExpenses=cashRows.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0),netProfit=profit+otherIncome-businessExpenses;$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sNetProfit").textContent=money(netProfit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
 
 document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=b.dataset.range;drawChart()}));
 function drawChart(){
@@ -2759,6 +2824,8 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  refreshBadge();check();setInterval(check,15000);
  window.addEventListener("focus",check);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 })();
+
+setInterval(updateBusinessWorld,1000);
 </script>
 <div id="whatsAppComposer" class="confirm-backdrop" style="z-index:280" onclick="if(event.target===this)closeWhatsAppComposer()">
  <div class="confirm-card" style="width:min(520px,100%);text-align:left">
