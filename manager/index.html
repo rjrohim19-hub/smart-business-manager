@@ -1167,6 +1167,14 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .dashboard-bottom{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:11px!important;width:100%!important;max-width:100%!important;}
  #dashboard .dashboard-bottom>.recent-panel,#dashboard .dashboard-bottom>.quick-panel{flex:0 0 auto!important;width:100%!important;}
 }
+
+/* Two dashboard cards must jointly occupy the complete mobile row */
+@media screen and (max-width:850px){
+ #dashboard .dashboard-middle{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:10px!important;row-gap:10px!important;width:100%!important;max-width:none!important;padding:0!important;box-sizing:border-box!important;}
+ #dashboard .dashboard-middle>.pending-dashboard-stat,#dashboard .dashboard-middle>.customer-panel{grid-column:auto!important;justify-self:stretch!important;width:100%!important;min-width:0!important;max-width:none!important;flex:none!important;margin:0!important;box-sizing:border-box!important;}
+ #dashboard .dashboard-middle>.pending-dashboard-stat{padding-left:58px!important;padding-right:10px!important;}
+ #dashboard .dashboard-middle>.customer-panel{padding:12px!important;}
+}
 </style>
 </head>
 <body class="sbm-entry-locked">
