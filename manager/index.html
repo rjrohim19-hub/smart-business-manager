@@ -820,6 +820,8 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
   gap:13px;
   margin-bottom:18px;
 }
+#dashboard .dashboard-sales-summary{grid-column:1/-1;width:100%;min-width:0}
+#dashboard .dashboard-middle .pending-dashboard-stat{min-height:150px;height:100%}
 #dashboard .stat{
   min-width:0;
   min-height:124px;
@@ -1283,36 +1285,8 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   <div role="button" tabindex="0" onclick="openDashboardStat('due')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('due')}" class="stat pink"><div class="stat-icon">👛</div><div class="stat-label">বাকি টাকা</div><h2 id="sDue">৳0</h2><div class="stat-foot">● কাস্টমারের বকেয়া</div></div>
   <div role="button" tabindex="0" onclick="openDashboardStat('done')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('done')}" class="stat purple"><div class="stat-icon">📦</div><div class="stat-label">ডেলিভারি অর্ডার</div><h2 id="sDone">0 টি</h2><div class="stat-foot">↗ সম্পন্ন অর্ডার</div></div>
   <div role="button" tabindex="0" onclick="openDashboardStat('orders')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('orders')}" class="stat blue"><div class="stat-icon">🧾</div><div class="stat-label">মোট অর্ডার</div><h2 id="sOrders">0 টি</h2><div class="stat-foot">সব স্ট্যাটাস মিলিয়ে</div></div>
-  <div role="button" tabindex="0" onclick="openDashboardStat('pending')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('pending')}" class="stat pink"><div class="stat-icon">⏳</div><div class="stat-label">পেন্ডিং অর্ডার</div><h2 id="sPending">0 টি</h2><div class="stat-foot">যেগুলো এখনো সম্পন্ন হয়নি</div></div>
-  <div class="business-world-card" aria-label="Business World digital globe">
-   <div class="world-top"><span class="world-title">BUSINESS WORLD</span><span class="world-live"><i></i> LIVE</span></div>
-   <div class="world-main">
-    <div class="world-globe" aria-hidden="true">
-     <svg viewBox="0 0 120 120" role="presentation">
-      <defs><radialGradient id="worldCore" cx="35%" cy="28%"><stop offset="0" stop-color="#baf5ff"/><stop offset=".34" stop-color="#168dff"/><stop offset="1" stop-color="#06265f"/></radialGradient></defs>
-      <circle cx="60" cy="60" r="39" fill="url(#worldCore)" stroke="var(--world-glow)" stroke-width="1.5"/>
-      <ellipse cx="60" cy="60" rx="18" ry="39" fill="none" stroke="var(--world-line)" stroke-width="1"/>
-      <ellipse cx="60" cy="60" rx="38" ry="14" fill="none" stroke="var(--world-line)" stroke-width="1"/>
-      <path d="M24 48 Q60 62 96 48 M23 72 Q60 58 97 72" fill="none" stroke="var(--world-line)" stroke-width="1"/>
-      <path d="M43 35l8-5 7 4 2 8-7 4-3 8-8-2-4-8z M69 55l9-4 8 6-3 8-8 2-4 10-7-5 2-9z M42 76l8-5 7 4-2 9-8 4-6-5z" fill="#73dcff" opacity=".75"/>
-      <g fill="#e8fbff"><circle cx="34" cy="43" r="2"/><circle cx="78" cy="29" r="2"/><circle cx="91" cy="67" r="2"/><circle cx="52" cy="91" r="1.8"/></g>
-      <ellipse cx="60" cy="60" rx="54" ry="20" fill="none" stroke="var(--world-glow)" stroke-width="1.2" transform="rotate(-28 60 60)" class="world-orbit"/>
-      <ellipse cx="60" cy="60" rx="52" ry="19" fill="none" stroke="var(--world-glow)" stroke-width="1" transform="rotate(35 60 60)" class="world-orbit world-orbit-reverse"/>
-     </svg>
-    </div>
-    <div class="world-info">
-     <div class="world-clock" id="worldClock">--:--:--</div>
-     <div class="world-date" id="worldDate">তারিখ লোড হচ্ছে</div>
-     <div class="world-pulse"><span class="world-pulse-dot"></span><span>ব্যবসা সচল আছে</span></div>
-     <div class="world-stats"><span>অর্ডার <b id="worldOrders">০</b></span><span>ডেলিভারি <b id="worldDelivered">০</b></span></div>
-    </div>
-   </div>
-   <div class="world-brand">RUBAIYA GARMENTS <span>·</span> DIGITAL WORLD</div>
-  </div>
- </div>
-
- <div class="dashboard-middle">
-  <div class="glass panel chart-panel">
+  
+  <div class="glass panel chart-panel dashboard-sales-summary">
    <div class="panel-title">
     <div class="panel-heading"><span class="heading-icon">▥</span><h3>বিক্রির সারসংক্ষেপ</h3></div>
     <div class="chart-tabs"><button class="active" data-range="week">সপ্তাহ</button><button data-range="month">মাস</button><button data-range="year">বছর</button></div>
@@ -1320,6 +1294,11 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
    <div class="chart-mini-total"><strong id="chartTotal">৳০</strong><span>মোট বিক্রি</span></div>
    <div class="chart-wrap"><canvas id="chart"></canvas></div>
   </div>
+ 
+
+ <div class="dashboard-middle">
+  <div role="button" tabindex="0" onclick="openDashboardStat('pending')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDashboardStat('pending')}" class="stat pink pending-dashboard-stat"><div class="stat-icon">⏳</div><div class="stat-label">পেন্ডিং অর্ডার</div><h2 id="sPending">0 টি</h2><div class="stat-foot">যেগুলো এখনো সম্পন্ন হয়নি</div></div>
+  
   <div class="glass panel customer-panel">
    <div class="panel-title"><div class="panel-heading"><span class="heading-icon">♟</span><h3>কাস্টমার হিসাব</h3></div></div>
    <div class="customer-summary">
@@ -2360,17 +2339,7 @@ function renderBusinessInsights(){
  }
  el("insightRecommendation",note);
 }
-function updateBusinessWorld(){
- const clock=$("worldClock"),date=$("worldDate");if(!clock||!date)return;
- const now=new Date();
- clock.textContent=now.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
- date.textContent=now.toLocaleDateString("bn-BD",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
- const count=$("worldOrders"),delivered=$("worldDelivered");
- if(count)count.textContent=Number(orders.length||0).toLocaleString("bn-BD");
- if(delivered)delivered.textContent=Number(orders.filter(o=>o.status==="Delivery Done").length||0).toLocaleString("bn-BD");
-}
-
-function renderAll(){ensureOrdersArray();updateBusinessWorld();renderBusinessInsights();renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0),cashRows=suiteRead(SUITE_CASH_KEY,[]).filter(x=>!x.voided),otherIncome=cashRows.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),businessExpenses=cashRows.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0),netProfit=profit+otherIncome-businessExpenses;$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sNetProfit").textContent=money(netProfit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
+function renderAll(){ensureOrdersArray();renderBusinessInsights();renderSmartTools();renderSuiteAdvisor();const done=orders.filter(o=>o.status==="Delivery Done"),returned=orders.filter(o=>o.status==="Returned"),pending=orders.filter(o=>o.status==="Pending");const sales=done.reduce((a,o)=>a+Number(o.price||0),0),profit=orders.reduce((a,o)=>a+orderProfit(o),0),balance=orders.reduce((a,o)=>a+due(o),0),cashRows=suiteRead(SUITE_CASH_KEY,[]).filter(x=>!x.voided),otherIncome=cashRows.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),businessExpenses=cashRows.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0),netProfit=profit+otherIncome-businessExpenses;$("sSales").textContent=money(sales);$("sProfit").textContent=money(profit);$("sNetProfit").textContent=money(netProfit);$("sDue").textContent=money(balance);$("sDone").textContent=done.length+" টি";$("sOrders").textContent=orders.length+" টি";$("sPending").textContent=pending.length+" টি";$("recentRows").innerHTML=orders.slice(0,5).map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${badge(o.status)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">এখনো কোনো অর্ডার নেই</td></tr>`;const unique=new Set(orders.map(o=>o.phone||o.name)).size,allDue=orders.reduce((a,o)=>a+due(o),0),allTotal=orders.reduce((a,o)=>a+total(o),0),paidPct=allTotal?Math.round((Math.max(0,allTotal-allDue)/allTotal)*100):0;$("paidPercent").textContent=paidPct+"%";$("paidLabel").textContent=paidPct+"%";$("duePercent").textContent=(100-paidPct)+"%";$("customerCount").textContent=unique+" জন";$("customerDonut").style.background=`conic-gradient(#18e4b8 0 ${paidPct}%,#ffad38 ${paidPct}% 100%)`;$("settingsOrderCount").textContent=orders.length;$("lastSavedLabel").textContent=lastSaved.toLocaleTimeString("bn-BD");$("backupInfo").textContent=`বর্তমানে ${orders.length}টি অর্ডার আছে। শেষ লোকাল সেভ: ${lastSaved.toLocaleString("bn-BD")}`;renderOrders();renderCustomers();drawChart();updateReport();renderGrowthHub()}
 
 document.querySelectorAll(".chart-tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chart-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");chartRange=b.dataset.range;drawChart()}));
 function drawChart(){
@@ -2827,7 +2796,6 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  window.addEventListener("focus",check);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 })();
 
-setInterval(updateBusinessWorld,1000);
 </script>
 <div id="whatsAppComposer" class="confirm-backdrop" style="z-index:280" onclick="if(event.target===this)closeWhatsAppComposer()">
  <div class="confirm-card" style="width:min(520px,100%);text-align:left">
