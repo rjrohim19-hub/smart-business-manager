@@ -1147,6 +1147,23 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .business-insights .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
  #dashboard .business-insights .insight-metric{min-height:0!important;height:auto!important;padding:10px!important;}
 }
+
+/* Final mobile sizing for the three remaining dashboard sections only */
+@media(max-width:600px){
+ #dashboard #businessInsights.business-insights{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:14px!important;box-sizing:border-box!important;}
+ #dashboard #businessInsights .panel-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;}
+ #dashboard #businessInsights .insight-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%!important;}
+ #dashboard #businessInsights .insight-metric{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;min-width:0!important;min-height:92px!important;height:auto!important;padding:10px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important;}
+ #dashboard #businessInsights .insight-metric strong{font-size:17px!important;line-height:1.35!important;}
+ #dashboard #businessInsights .insight-note{margin-top:10px!important;}
+ #dashboard .dashboard-bottom{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important;max-width:100%!important;min-width:0!important;align-items:start!important;}
+ #dashboard .dashboard-bottom>.recent-panel,#dashboard .dashboard-bottom>.quick-panel{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;}
+ #dashboard .dashboard-bottom .table-wrap{width:100%!important;max-width:100%!important;overflow-x:auto!important;}
+ #dashboard .dashboard-bottom .quick-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+ #dashboard .dashboard-bottom .quick-button{width:100%!important;min-width:0!important;min-height:78px!important;height:auto!important;padding:10px 6px!important;box-sizing:border-box!important;}
+ #dashboard .dashboard-bottom .quick-button .qicon{font-size:27px!important;}
+ #dashboard .dashboard-bottom .quick-button span:last-child{font-size:13px!important;text-align:center!important;}
+}
 </style>
 </head>
 <body class="sbm-entry-locked">
@@ -1354,7 +1371,8 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   </div>
   <div class="insight-note" id="insightRecommendation">অর্ডার ডেলিভারি হলে এখানে ব্যবসার গুরুত্বপূর্ণ বিশ্লেষণ দেখা যাবে।</div>
  </div>
-\n <div class="dashboard-bottom">
+
+ <div class="dashboard-bottom">
   <div class="glass panel recent-panel">
    <div class="panel-title"><div class="panel-heading"><span class="heading-icon">☷</span><h3>সাম্প্রতিক অর্ডার</h3></div><button class="link-btn" onclick="showPage('orders')">সব দেখুন →</button></div>
    <div class="table-wrap"><table><thead><tr><th>নাম</th><th>পণ্য</th><th>মোট টাকা</th><th>স্ট্যাটাস</th></tr></thead><tbody id="recentRows"></tbody></table></div>
