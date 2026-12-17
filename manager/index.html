@@ -1137,17 +1137,6 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .business-insights .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;}
 }
 
-/* Mobile lower dashboard cards: natural height, no vertical stretching */
-@media(max-width:850px){
- #dashboard.page.active .dashboard-middle{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;grid-auto-rows:max-content!important;gap:10px!important;margin-bottom:12px!important;}
- #dashboard .dashboard-middle>*{width:100%!important;height:auto!important;min-height:0!important;align-self:start!important;}
- #dashboard .dashboard-middle .pending-dashboard-stat{min-height:112px!important;height:auto!important;padding:14px 14px 12px 66px!important;}
- #dashboard .dashboard-middle .customer-panel{min-height:0!important;height:auto!important;padding:12px!important;}
- #dashboard .business-insights{width:100%!important;height:auto!important;min-height:0!important;margin:0 0 14px!important;padding:13px!important;}
- #dashboard .business-insights .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
- #dashboard .business-insights .insight-metric{min-height:0!important;height:auto!important;padding:10px!important;}
-}
-
 /* Final mobile sizing for the three remaining dashboard sections only */
 @media(max-width:600px){
  #dashboard #businessInsights.business-insights{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;padding:14px!important;box-sizing:border-box!important;}
@@ -1165,31 +1154,18 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .dashboard-bottom .quick-button span:last-child{font-size:13px!important;text-align:center!important;}
 }
 
-/* Requested mobile order: pending + customer side-by-side, then three full-width panels */
-@media(max-width:600px){
- #dashboard .dashboard-middle{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-items:start!important;gap:9px!important;width:100%!important;}
- #dashboard .dashboard-middle>.pending-dashboard-stat,#dashboard .dashboard-middle>.customer-panel{grid-column:auto!important;grid-row:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:138px!important;align-self:start!important;box-sizing:border-box!important;}
+
+/* Single source of truth for the requested mobile layout */
+@media screen and (max-width: 850px){
+ #dashboard .dashboard-middle{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:9px!important;width:100%!important;max-width:100%!important;}
+ #dashboard .dashboard-middle>.pending-dashboard-stat,#dashboard .dashboard-middle>.customer-panel{display:block!important;flex:1 1 0!important;width:calc(50% - 5px)!important;max-width:calc(50% - 5px)!important;min-width:0!important;height:auto!important;min-height:138px!important;margin:0!important;box-sizing:border-box!important;}
  #dashboard .dashboard-middle>.customer-panel{padding:11px!important;}
  #dashboard .dashboard-middle .customer-summary{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important;}
  #dashboard .dashboard-middle .donut-wrap{align-self:center!important;}
  #dashboard .dashboard-middle .customer-legend{width:100%!important;}
- #dashboard #businessInsights.business-insights{grid-column:1/-1!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;}
- #dashboard .dashboard-bottom{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:11px!important;width:100%!important;}
- #dashboard .dashboard-bottom>.recent-panel,#dashboard .dashboard-bottom>.quick-panel{grid-column:1/-1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;}
-}
-
-/* Mobile dashboard sequence: pending/customer pair, then full-width sections */
-@media(max-width:600px){
- #dashboard .dashboard-middle{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;align-items:start!important;gap:9px!important;width:100%!important;}
- #dashboard .dashboard-middle>.pending-dashboard-stat,#dashboard .dashboard-middle>.customer-panel{grid-column:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:138px!important;box-sizing:border-box!important;}
- #dashboard .quick-panel,#dashboard #businessInsights.business-insights,#dashboard .dashboard-bottom>.recent-panel{display:block!important;grid-column:1/-1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;margin:0 0 11px!important;}
- #dashboard .dashboard-bottom{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;width:100%!important;max-width:100%!important;}
-}
-
-/* Highest-specificity mobile override: pending and customer cards must share one row */
-@media(max-width:600px){
- #dashboard.page.active .dashboard-middle{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-items:start!important;}
- #dashboard.page.active .dashboard-middle>.pending-dashboard-stat,#dashboard.page.active .dashboard-middle>.customer-panel{grid-column:auto!important;grid-row:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:138px!important;align-self:start!important;}
+ #dashboard .quick-panel,#dashboard #businessInsights.business-insights,#dashboard .dashboard-bottom>.recent-panel{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;margin:0 0 11px!important;}
+ #dashboard .dashboard-bottom{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:11px!important;width:100%!important;max-width:100%!important;}
+ #dashboard .dashboard-bottom>.recent-panel,#dashboard .dashboard-bottom>.quick-panel{flex:0 0 auto!important;width:100%!important;}
 }
 </style>
 </head>
@@ -1394,7 +1370,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
     <button class="quick-button" onclick="showPage('reports')"><span class="qicon">▥</span><span>রিপোর্ট দেখুন</span></button>
     <button class="quick-button" onclick="showPage('backup')"><span class="qicon">⇩</span><span>রিপোর্ট ডাউনলোড</span></button><button class="quick-button" onclick="showPage('aiassistant')"><span class="qicon">🤖</span><span>AI Assistant</span></button>
    </div>
-  </div
+  </div>
 
  <div class="glass panel business-insights" id="businessInsights">
   <div class="panel-title"><div class="panel-heading"><span class="heading-icon">🧠</span><h3>ব্যবসার বুদ্ধিমান বিশ্লেষণ</h3></div><small id="insightPeriodLabel">চলতি মাসের হিসাব</small></div>
