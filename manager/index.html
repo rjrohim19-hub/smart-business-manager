@@ -1791,6 +1791,7 @@ window.addEventListener("unhandledrejection",function(event){
 const SBM_TARGET_KEY="sbm_monthly_sales_target_v1",SBM_DAILY_TARGET_KEY="sbm_daily_sales_target_v1",SBM_NOTES_KEY="sbm_customer_notes_v1";
 const SBM_CUSTOMER_PROFILES_KEY="sbm_customer_profiles_v1";
 const KEY="sbm_glass_orders_v1";
+const SUITE_CASH_KEY="sbm_suite_cashbook_v1";
 const $=id=>document.getElementById(id);
 let orders=[];
 try{const stored=JSON.parse(localStorage.getItem(KEY)||"[]");orders=Array.isArray(stored)?stored:[]}catch(e){orders=[]}
@@ -2420,7 +2421,7 @@ const customers=customerMap();refreshCustomerNoteOptions();const notes=getSmartN
 const todayDue=dueOrders.length,pend=orders.filter(o=>o.status==="Pending").length,ret=returns;$("smartNotifications").innerHTML=[todayDue?'<div class="smart-item"><strong>💳 '+todayDue+'টি অর্ডারে বাকি টাকা আছে</strong><small>মোট বাকি '+money(dueOrders.reduce((a,o)=>a+due(o),0))+'</small></div>':'<div class="smart-item">✅ কোনো বকেয়া নেই</div>',pend?'<div class="smart-item"><strong>📦 '+pend+'টি অর্ডার পেন্ডিং</strong><small>ডেলিভারি স্ট্যাটাস আপডেট করুন</small></div>':'',ret?'<div class="smart-item"><strong>↩️ '+ret+'টি রিটার্ন অর্ডার</strong><small>রিটার্ন খরচ পর্যালোচনা করুন</small></div>':''].filter(Boolean).join("")}
 
 /* Business Suite — additive modules; existing order/customer records are read-only here. */
-const SUITE_CASH_KEY="sbm_suite_cashbook_v1";
+
 const SUITE_CAMPAIGN_KEY="sbm_suite_campaigns_v1";
 const SUITE_TEAM_KEY="sbm_suite_team_v1";
 const SUITE_ACTIVITY_KEY="sbm_suite_activity_v1";
