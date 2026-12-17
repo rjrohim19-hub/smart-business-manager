@@ -2130,15 +2130,23 @@ Rubaiya Garments`;
 }
 let waCurrentOrderId=null;
 function buildWhatsAppTemplate(o,type){
- const val=v=>String(v??'').trim()||'—',inv=o.invoiceId||('INV-'+String(o.id).slice(-8)),product=val(o.productName||o.category),head='আসসালামু আলাইকুম '+val(o.name)+'।\n\n',thanks='\n\nধন্যবাদ — Rubaiya Garments';
+ const val=v=>String(v??'').trim()||'—',product=val(o.productName||o.category),head='আসসালামু আলাইকুম '+val(o.name)+'।\n\n',thanks='\n\nশুভেচ্ছান্তে,\nRubaiya Garments';
  const data={
- confirm:head+'আপনার অর্ডারটি কনফার্ম করা হয়েছে।\n\nআপনার অর্ডারের বিস্তারিত:\n\n📦 প্রোডাক্টের নাম: '+product+'\n💰 পণ্যের দাম: '+money(o.price)+' টাকা\n🚚 ডেলিভারি চার্জ: '+money(o.shipping)+' টাকা\n📏 সাইজ: '+val(o.size)+'\n🎨 রং: '+val(o.color)+'\n📱 মোবাইল নম্বর: '+val(o.phone)+'\n📍 সম্পূর্ণ ঠিকানা: '+val(o.address)+'\n📝 অন্যান্য বিস্তারিত: '+val(o.details)+'\n\nঅর্ডারের মোট: '+money(total(o))+' টাকা\nজমা: '+money(o.paid)+' টাকা\nবাকি: '+money(due(o))+' টাকা\n\nধন্যবাদ,\nRubaiya Garments',
- shipped:head+'সুসংবাদ! আপনার অর্ডারটি কুরিয়ারে পাঠানো হয়েছে। 😊\n\n📦 পণ্য: '+product+'\n🚚 কুরিয়ার সার্ভিস: '+val(o.courier)+'\n🔎 ট্র্যাকিং নম্বর: '+val(o.trackingNumber||'এখনো যোগ করা হয়নি')+'\n\nকুরিয়ার থেকে ফোন পেলে অনুগ্রহ করে রিসিভ করবেন। পণ্যটি হাতে পাওয়ার পর আমাদের জানাতে ভুলবেন না। আপনার সহযোগিতার জন্য ধন্যবাদ.'+thanks,
- delivered:head+'আপনার অর্ডারটি ডেলিভারি সম্পন্ন হয়েছে। আশা করি পণ্যটি আপনার ভালো লাগবে।\n🧾 Invoice ID: '+inv+'\n💰 মোট: '+money(total(o))+' টাকা\n\nআমাদের সঙ্গে থাকার জন্য ধন্যবাদ।'+thanks,
- due:head+'আপনার অর্ডারের বকেয়া টাকার বিষয়ে ছোট্ট একটি স্মরণ করিয়ে দিচ্ছি।\n🧾 Invoice ID: '+inv+'\n💰 মোট: '+money(total(o))+' টাকা\n✅ জমা: '+money(o.paid)+' টাকা\n⏳ বাকি: '+money(due(o))+' টাকা\n\nসুবিধামতো বকেয়া পরিশোধ করবেন।'+thanks,
- returned:head+'আপনার অর্ডারটি রিটার্ন হিসেবে আপডেট করা হয়েছে। কোনো অসুবিধা হয়ে থাকলে আমরা আন্তরিকভাবে দুঃখিত।\n🧾 Invoice ID: '+inv+'\n📦 পণ্য: '+product+thanks,
- details:head+'আপনার অর্ডারের বিস্তারিত:\n🧾 Invoice ID: '+inv+'\n📦 পণ্য: '+product+'\n💰 পণ্যের দাম: '+money(o.price)+' টাকা\n🚚 ডেলিভারি: '+money(o.shipping)+' টাকা\n📏 সাইজ: '+val(o.size)+'\n🎨 রং: '+val(o.color)+'\n💵 মোট: '+money(total(o))+' টাকা\n✅ জমা: '+money(o.paid)+' টাকা\n⏳ বাকি: '+money(due(o))+' টাকা'+thanks
- };const custom=getGrowthTemplates?.()[type];if(custom){const vals={name:o.name||"কাস্টমার",invoice:inv,product,total:money(total(o)),paid:money(o.paid),due:money(due(o)),shipping:money(o.shipping),courier:o.courier||"—",tracking:o.trackingNumber||"এখনো যোগ করা হয়নি"};let template=custom;if(type==="shipped"&&!/\{tracking\}/.test(template))template+="\n🔎 ট্র্যাকিং নম্বর: {tracking}";return template.replace(/\{(name|invoice|product|total|paid|due|shipping|courier|tracking)\}/g,(m,k)=>String(vals[k]??m))}return data[type]||data.confirm;
+ confirm:head+'আপনার অর্ডারটি সফলভাবে কনফার্ম করা হয়েছে।\n\nআপনার অর্ডারের তথ্যগুলো দেখে নিন:\n\n📦 পণ্য: '+product+'\n💰 পণ্যের মূল্য: '+money(o.price)+' টাকা\n🚚 ডেলিভারি চার্জ: '+money(o.shipping)+' টাকা\n📏 সাইজ: '+val(o.size)+'\n🎨 রং: '+val(o.color)+'\n📱 যোগাযোগ নম্বর: '+val(o.phone)+'\n📍 ডেলিভারির ঠিকানা: '+val(o.address)+'\n\n💵 সর্বমোট: '+money(total(o))+' টাকা\n✅ পরিশোধ: '+money(o.paid)+' টাকা\n⏳ বাকি: '+money(due(o))+' টাকা\n\nআমাদের পাশে থাকার জন্য ধন্যবাদ।',
+ shipped:head+'সুসংবাদ! আপনার অর্ডারটি কুরিয়ারে পাঠানো হয়েছে।\n\n📦 পণ্য: '+product+'\n🚚 কুরিয়ার সার্ভিস: '+val(o.courier)+'\n🔎 ট্র্যাকিং নম্বর: '+val(o.trackingNumber||'এখনো যোগ করা হয়নি')+'\n\nকুরিয়ার থেকে ফোন পেলে অনুগ্রহ করে কলটি রিসিভ করবেন। পার্সেল হাতে পেলে আমাদের জানালে খুশি হব।',
+ delivered:head+'আপনার অর্ডারটি সফলভাবে ডেলিভারি সম্পন্ন হয়েছে।\n\n📦 পণ্য: '+product+'\n💰 অর্ডারের মোট: '+money(total(o))+' টাকা\n\nআশা করি পণ্যটি আপনার পছন্দ হয়েছে। আপনার মতামত আমাদের জানাতে পারেন। আবারও আমাদের কাছ থেকে কেনাকাটা করার আমন্ত্রণ রইল।',
+ due:head+'আপনার অর্ডারের বকেয়া পরিশোধের জন্য বিনীতভাবে মনে করিয়ে দিচ্ছি।\n\n📦 পণ্য: '+product+'\n💰 অর্ডারের মোট: '+money(total(o))+' টাকা\n✅ ইতোমধ্যে পরিশোধ: '+money(o.paid)+' টাকা\n⏳ বকেয়া রয়েছে: '+money(due(o))+' টাকা\n\nসুবিধামতো বকেয়া পরিশোধ করে আমাদের জানাবেন। সহযোগিতার জন্য ধন্যবাদ।',
+ returned:head+'আপনার অর্ডারটি রিটার্ন হিসেবে আমাদের কাছে আপডেট হয়েছে।\n\n📦 পণ্য: '+product+'\n\nপণ্যটি ফেরত আসার কারণ বা কোনো সমস্যা থাকলে আমাদের জানাতে পারেন। আপনার অসুবিধার জন্য আমরা আন্তরিকভাবে দুঃখিত।',
+ details:head+'আপনার অর্ডারের বিস্তারিত তথ্য:\n\n📦 পণ্য: '+product+'\n💰 পণ্যের মূল্য: '+money(o.price)+' টাকা\n🚚 ডেলিভারি চার্জ: '+money(o.shipping)+' টাকা\n📏 সাইজ: '+val(o.size)+'\n🎨 রং: '+val(o.color)+'\n\n💵 সর্বমোট: '+money(total(o))+' টাকা\n✅ পরিশোধ: '+money(o.paid)+' টাকা\n⏳ বাকি: '+money(due(o))+' টাকা'
+ };
+ const custom=getGrowthTemplates?.()[type];
+ if(custom){
+  const vals={name:o.name||"কাস্টমার",product,total:money(total(o)),paid:money(o.paid),due:money(due(o)),shipping:money(o.shipping),courier:o.courier||"—",tracking:o.trackingNumber||"এখনো যোগ করা হয়নি"};
+  let template=custom.split('\n').filter(line=>!/invoice\s*id|\{invoice\}/i.test(line)).join('\n');
+  if(type==="shipped"&&!/\{tracking\}/.test(template))template+="\n🔎 ট্র্যাকিং নম্বর: {tracking}";
+  return template.replace(/\{(name|product|total|paid|due|shipping|courier|tracking)\}/g,(m,k)=>String(vals[k]??m));
+ }
+ return (data[type]||data.confirm)+thanks;
 }
 function openWhatsAppComposer(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;if(!phoneForWhatsApp(o.phone)){alert('কাস্টমারের ফোন নম্বর নেই।');return}waCurrentOrderId=String(id);const modal=$('whatsAppComposer');if(!modal){sendWhatsApp(id);return}$('waTemplateType').value='confirm';$('waMessage').value=buildWhatsAppTemplate(o,'confirm');$('waCustomerLabel').textContent=o.name+' · '+o.phone;modal.classList.add('show')}
 function updateWhatsAppTemplate(){const o=orders.find(x=>String(x.id)===String(waCurrentOrderId));if(o)$('waMessage').value=buildWhatsAppTemplate(o,$('waTemplateType').value)}
