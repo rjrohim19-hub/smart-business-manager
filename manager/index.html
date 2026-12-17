@@ -1164,6 +1164,19 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .dashboard-bottom .quick-button .qicon{font-size:27px!important;}
  #dashboard .dashboard-bottom .quick-button span:last-child{font-size:13px!important;text-align:center!important;}
 }
+
+/* Requested mobile order: pending + customer side-by-side, then three full-width panels */
+@media(max-width:600px){
+ #dashboard .dashboard-middle{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:auto!important;align-items:start!important;gap:9px!important;width:100%!important;}
+ #dashboard .dashboard-middle>.pending-dashboard-stat,#dashboard .dashboard-middle>.customer-panel{grid-column:auto!important;grid-row:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:138px!important;align-self:start!important;box-sizing:border-box!important;}
+ #dashboard .dashboard-middle>.customer-panel{padding:11px!important;}
+ #dashboard .dashboard-middle .customer-summary{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important;}
+ #dashboard .dashboard-middle .donut-wrap{align-self:center!important;}
+ #dashboard .dashboard-middle .customer-legend{width:100%!important;}
+ #dashboard #businessInsights.business-insights{grid-column:1/-1!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;}
+ #dashboard .dashboard-bottom{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:11px!important;width:100%!important;}
+ #dashboard .dashboard-bottom>.recent-panel,#dashboard .dashboard-bottom>.quick-panel{grid-column:1/-1!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;}
+}
 </style>
 </head>
 <body class="sbm-entry-locked">
