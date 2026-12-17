@@ -1136,6 +1136,17 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .business-insights{padding:13px!important;}
  #dashboard .business-insights .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;}
 }
+
+/* Mobile lower dashboard cards: natural height, no vertical stretching */
+@media(max-width:850px){
+ #dashboard.page.active .dashboard-middle{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;grid-auto-rows:max-content!important;gap:10px!important;margin-bottom:12px!important;}
+ #dashboard .dashboard-middle>*{width:100%!important;height:auto!important;min-height:0!important;align-self:start!important;}
+ #dashboard .dashboard-middle .pending-dashboard-stat{min-height:112px!important;height:auto!important;padding:14px 14px 12px 66px!important;}
+ #dashboard .dashboard-middle .customer-panel{min-height:0!important;height:auto!important;padding:12px!important;}
+ #dashboard .business-insights{width:100%!important;height:auto!important;min-height:0!important;margin:0 0 14px!important;padding:13px!important;}
+ #dashboard .business-insights .insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+ #dashboard .business-insights .insight-metric{min-height:0!important;height:auto!important;padding:10px!important;}
+}
 </style>
 </head>
 <body class="sbm-entry-locked">
