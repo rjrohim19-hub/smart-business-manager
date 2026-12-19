@@ -1882,8 +1882,15 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
  const setBi=(id,value)=>{const el=$bi(id);if(el)el.textContent=value};
  const rowBi=(label,value)=>'<div class="bi-row"><span>'+label+'</span><b>'+value+'</b></div>';
  function render(){
-  if(!Array.isArray(window.orders)&&typeof orders==="undefined")return;
-  const data=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
+  // Always normalize the source before using array methods. The main app
+  // keeps orders in a lexical variable and can recover malformed cached data.
+  const data=typeof ensureOrdersArray==="function"
+   ? ensureOrdersArray()
+   : (Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"&&Array.isArray(orders)?orders:[]));
+  if(!Array.isArray(data)){
+   console.error("Business Intelligence: orders source is not an array; rendering an empty safe state.");
+   return;
+  }
   const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status==="Pending");
   const dueFn=o=>typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0));
   const totalFn=o=>typeof total==="function"?total(o):Number(o.price||0)+Number(o.shipping||0);
