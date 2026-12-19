@@ -113,6 +113,18 @@ These modules must be reviewed and tested before integration. Their presence doe
 - Add permission-aware drafts and confirmation gates.
 - No autonomous payment, message sending, courier booking, deletion or financial edits.
 
+## Current branch implementation status
+
+The following is implemented on `feature/business-intelligence-ultimate` and remains preview-only:
+
+- Read-only Business Intelligence workspace with health score, profit/due/return summaries, audit checks, customer behavior summaries, forecasting caveats, lifetime-value estimates, opportunity/risk signals, growth suggestions and pricing summaries.
+- Courier analysis now excludes orders with no recorded courier, separates delivered/returned/pending counts, and marks small outcome samples.
+- Delivery exception review flags pending orders older than seven days, courier-assigned pending orders without a tracking number, and pending orders with missing/invalid dates. These are review prompts, not live courier tracking.
+- Read-only order timeline view reconstructs available creation, status-history and payment-ledger entries from existing order records. It does not claim to persist a new append-only event log; legacy gaps remain visible.
+- Existing customer profile UI and local profile notes/tags remain in place; the isolated customer domain module is not yet connected to Firebase or the live UI.
+
+Not yet release-complete: authenticated timeline persistence, full Customer 360 ledger integration, notification center integration, verified courier lifecycle/API integration, business memory and command-center actions, end-to-end browser regression testing, and security/rules review.
+
 ## Required release gates
 
 Before merging or deploying any phase:
