@@ -7,12 +7,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isTeamMember() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.role in ['admin', 'staff'];
-    }
-
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
@@ -26,9 +20,21 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // Existing Smart Business Manager team data permissions.
-    match /businessData/{document=**} {
-      allow read, write: if isTeamMember();
+    // Legacy businessData is no longer broadly accessible to every team member.
+    // Customer profiles stay Admin-only while they are migrated from this legacy path.
+    match /businessData/{userId}/customerProfiles/{profileId} {
+      allow read, write: if isAdmin() && request.auth.uid == userId;
+    }
+
+    // Cloud backups are private to the owning Admin.
+    match /businessData/{userId}/backups/{backupId} {
+      allow read, write: if isAdmin() && request.auth.uid == userId;
+    }
+
+    // Private customer profiles: only the owning Admin can access them.
+    // Kept in a separate owner-only path; legacy records are also owner-only during migration.
+    match /customerProfiles/{userId}/items/{profileId} {
+      allow read, write: if isAdmin() && request.auth.uid == userId;
     }
 
     // Manager cloud orders are scoped to the signed-in Admin's own account.

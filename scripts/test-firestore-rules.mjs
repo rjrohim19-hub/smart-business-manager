@@ -37,7 +37,18 @@ try {
     await setDoc(doc(db, "users", adminUid, "orders", "existing"), { id: "existing", price: 1200 });
     await setDoc(doc(db, "users", otherUid, "orders", "private"), { id: "private" });
     await setDoc(doc(db, "storeOrders", "web_order"), { status: "Pending" });
-    await setDoc(doc(db, "businessData", "sample"), { value: "team data" });
+    await setDoc(doc(db, "businessData", adminUid, "customerProfiles", "legacy-1"), {
+      key: "01700000000", name: "Legacy private customer", phone: "01700000000"
+    });
+    await setDoc(doc(db, "businessData", adminUid, "backups", "backup-1"), {
+      createdAt: new Date(), label: "Admin backup"
+    });
+    await setDoc(doc(db, "businessData", staffUid, "backups", "staff-backup"), {
+      createdAt: new Date(), label: "Staff backup"
+    });
+    await setDoc(doc(db, "customerProfiles", adminUid, "items", "profile-1"), {
+      key: "01700000000", name: "Private customer", phone: "01700000000"
+    });
   });
 
   const admin = testEnv.authenticatedContext(adminUid).firestore();
@@ -53,6 +64,26 @@ try {
   await assertSucceeds(updateDoc(doc(admin, "users", adminUid, "orders", "existing"), { price: 1300 }));
   await assertSucceeds(deleteDoc(doc(admin, "users", adminUid, "orders", "existing")));
   await assertFails(getDoc(doc(admin, "users", otherUid, "orders", "private")));
+
+  // Legacy customer profiles and backups are private to the owning Admin.
+  await assertSucceeds(getDoc(doc(admin, "businessData", adminUid, "customerProfiles", "legacy-1")));
+  await assertFails(getDoc(doc(admin, "businessData", staffUid, "customerProfiles", "legacy-1")));
+  await assertFails(getDoc(doc(staff, "businessData", adminUid, "customerProfiles", "legacy-1")));
+  await assertFails(setDoc(doc(staff, "businessData", staffUid, "customerProfiles", "forged"), { name: "forged" }));
+  await assertSucceeds(getDoc(doc(admin, "businessData", adminUid, "backups", "backup-1")));
+  await assertSucceeds(setDoc(doc(admin, "businessData", adminUid, "backups", "backup-2"), { label: "New backup" }));
+  await assertFails(getDoc(doc(staff, "businessData", adminUid, "backups", "backup-1")));
+  await assertFails(getDoc(doc(admin, "businessData", staffUid, "backups", "staff-backup")));
+  await assertFails(getDoc(doc(customer, "businessData", adminUid, "customerProfiles", "legacy-1")));
+  await assertFails(getDoc(doc(anonymous, "businessData", adminUid, "customerProfiles", "legacy-1")));
+  await assertFails(getDoc(doc(staff, "businessData", "unscoped")));
+  await assertSucceeds(getDoc(doc(admin, "customerProfiles", adminUid, "items", "profile-1")));
+  await assertSucceeds(setDoc(doc(admin, "customerProfiles", adminUid, "items", "profile-2"), { name: "New profile" }));
+  await assertFails(getDoc(doc(admin, "customerProfiles", otherUid, "items", "profile-1")));
+  await assertFails(getDoc(doc(staff, "customerProfiles", adminUid, "items", "profile-1")));
+  await assertFails(setDoc(doc(staff, "customerProfiles", staffUid, "items", "forged"), { name: "forged" }));
+  await assertFails(getDoc(doc(customer, "customerProfiles", adminUid, "items", "profile-1")));
+  await assertFails(getDoc(doc(anonymous, "customerProfiles", adminUid, "items", "profile-1")));
 
   // Admin notifications: own read access and read-flag-only updates.
   await assertSucceeds(getDocs(collection(admin, "adminNotifications", adminUid, "items")));
@@ -74,9 +105,7 @@ try {
   await assertSucceeds(setDoc(doc(admin, "internalProducts", "new"), { cost: 400 }));
   await assertSucceeds(getDoc(doc(admin, "storeProducts", "legacy-public")));
 
-  // Staff keeps team-data access, but cannot access Admin financial/order data.
-  await assertSucceeds(getDoc(doc(staff, "businessData", "sample")));
-  await assertSucceeds(setDoc(doc(staff, "businessData", "staff-note"), { value: "allowed" }));
+  // Staff cannot access owner-only legacy data, backups, or Admin financial/order data.
   await assertFails(getDoc(doc(staff, "users", staffUid, "orders", "private")));
   await assertFails(getDoc(doc(staff, "internalProducts", "published")));
   await assertFails(setDoc(doc(staff, "publicProducts", "staff-product"), { published: true }));
@@ -95,7 +124,7 @@ try {
   await assertSucceeds(getDoc(doc(anonymous, "storeProducts", "legacy-public")));
   await assertFails(getDoc(doc(anonymous, "storeOrders", "web_order")));
 
-  console.log("Firestore Rules tests passed: Admin, Staff, customer, anonymous, notifications, products and order isolation.");
+  console.log("Firestore Rules tests passed: Admin, Staff, customer, anonymous, private customer profiles, notifications, products and order isolation.");
 } finally {
   await testEnv.cleanup();
 }

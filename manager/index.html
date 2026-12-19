@@ -254,6 +254,8 @@ tbody tr:hover{background:#ffffff08}
 .modal-backdrop.show,.auth-backdrop.show{display:flex}
 .modal-card{width:min(760px,100%);max-height:88vh;overflow:auto;padding:20px}
 .modal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.customer-profile-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:560px){.customer-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .modal-stats .report-box{padding:12px}
 .modal-stats h2{font-size:19px}
 .auth-backdrop{z-index:200}
@@ -1814,7 +1816,122 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
  #smarttools .smart-list{max-height:150px}
 }
 </style>
+<!-- sbm-ultimate-intelligence-v1: read-only business intelligence layer -->
+<style>
+#sbmIntelligencePage{padding:14px 0 34px}#sbmIntelligencePage .bi-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}#sbmIntelligencePage .bi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}#sbmIntelligencePage .bi-card{min-width:0;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:16px;padding:14px;background:var(--card,rgba(255,255,255,.04))}#sbmIntelligencePage .bi-card h3{font-size:14px;margin:0 0 9px}#sbmIntelligencePage .bi-value{font-size:23px;font-weight:750;overflow-wrap:anywhere}#sbmIntelligencePage .bi-sub{font-size:12px;opacity:.72;margin-top:5px;line-height:1.5}#sbmIntelligencePage .bi-wide{grid-column:1/-1}#sbmIntelligencePage .bi-list{display:grid;gap:8px}#sbmIntelligencePage .bi-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border,rgba(148,163,184,.15));font-size:13px}#sbmIntelligencePage .bi-row:last-child{border:0}@media(max-width:520px){#sbmIntelligencePage .bi-grid{grid-template-columns:1fr}#sbmIntelligencePage .bi-wide{grid-column:auto}}
+</style>
+<section id="sbmIntelligencePage" class="page">
+ <div class="bi-head"><div><h2 style="margin:0">Business Intelligence</h2><div class="bi-sub">আপনার ব্যবসার তথ্য থেকে বিশ্লেষণ ও সতর্কতা</div></div><button class="btn" type="button" onclick="window.sbmRenderIntelligence&&window.sbmRenderIntelligence()">↻ রিফ্রেশ</button></div>
+ <div class="bi-grid">
+  <article class="bi-card"><h3>ব্যবসার স্বাস্থ্য স্কোর</h3><div class="bi-value" id="sbmBiHealth">—</div><div class="bi-sub" id="sbmBiHealthNote">অর্ডারের তথ্য বিশ্লেষণ করা হচ্ছে</div></article>
+  <article class="bi-card"><h3>আদায়কৃত লাভ</h3><div class="bi-value" id="sbmBiProfit">৳০</div><div class="bi-sub">ডেলিভারি সম্পন্ন এবং সম্পূর্ণ টাকা আদায় হওয়া অর্ডার</div></article>
+  <article class="bi-card"><h3>আটকে থাকা বকেয়া</h3><div class="bi-value" id="sbmBiDue">৳০</div><div class="bi-sub" id="sbmBiDueNote">যেসব অর্ডারে টাকা বাকি আছে</div></article>
+  <article class="bi-card"><h3>রিটার্ন ঝুঁকি</h3><div class="bi-value" id="sbmBiReturnRisk">০%</div><div class="bi-sub" id="sbmBiReturnNote">মোট অর্ডারের তুলনায় রিটার্ন</div></article>
+  <article class="bi-card bi-wide"><h3>Profit Leak Detector · লাভ কমার জায়গা</h3><div class="bi-list" id="sbmBiLeaks"></div></article>
+  <article class="bi-card bi-wide"><h3>Automatic Business Auditor · হিসাব যাচাই</h3><div class="bi-list" id="sbmBiAudit"></div></article>
+  <article class="bi-card bi-wide"><h3>Customer Intelligence · কাস্টমার আচরণ</h3><div class="bi-list" id="sbmBiCustomers"></div></article>
+  <article class="bi-card bi-wide"><h3>Courier Risk Analyzer</h3><div class="bi-list" id="sbmBiCourier"></div></article>
+  <article class="bi-card bi-wide"><h3>Delivery Exception Alerts · ডেলিভারি যাচাই</h3><div class="bi-list" id="sbmBiDeliveryAlerts"></div><div class="bi-sub">তারিখ ও বর্তমান অর্ডার তথ্য থেকে সম্ভাব্য আটকে থাকা অর্ডার দেখায়; কুরিয়ারের লাইভ ট্র্যাকিং নয়।</div></article>
+  <article class="bi-card bi-wide"><h3>Sales Forecast · বিক্রির প্রবণতা</h3><div class="bi-list" id="sbmBiForecast"></div></article>
+  <article class="bi-card bi-wide"><h3>Customer Lifetime Value · কাস্টমারের মোট মূল্য</h3><div class="bi-list" id="sbmBiLifetime"></div></article>
+  <article class="bi-card bi-wide"><h3>Opportunity Radar · ব্যবসার সুযোগ</h3><div class="bi-list" id="sbmBiOpportunity"></div></article>
+  <article class="bi-card bi-wide"><h3>Crisis Early Warning · আগাম সতর্কতা</h3><div class="bi-list" id="sbmBiCrisis"></div></article>
+  <article class="bi-card bi-wide"><h3>Growth Mission · পরবর্তী উন্নতির লক্ষ্য</h3><div class="bi-list" id="sbmBiMission"></div></article>
+  <article class="bi-card bi-wide"><h3>Smart Pricing Lab · দাম যাচাই</h3><div class="bi-sub">শুধু আগের অর্ডারের গড় মূল্য দেখায়; দাম পরিবর্তন করে না।</div><div class="bi-list" id="sbmBiPricing"></div></article>
+  <article class="bi-card bi-wide"><h3>What-if Simulator · লাভের সম্ভাব্য হিসাব</h3><div class="bi-sub">ডেলিভারি সফলতার হার ১০% বাড়লে—শুধু নমুনা হিসাব; কোনো অর্ডার বা হিসাব পরিবর্তন হবে না।</div><div class="bi-value" id="sbmBiWhatIf">—</div><div class="bi-sub" id="sbmBiWhatIfNote"></div></article>
+ </div>
+ <div class="bi-sub">নিরাপত্তা: এই বিশ্লেষণ শুধু বিদ্যমান অর্ডার ডেটা পড়ে। কোনো অর্ডার, পেমেন্ট, কাস্টমার বকেয়া বা লাভের হিসাব নিজে থেকে পরিবর্তন করে না। অল্প ডেটায় পূর্বাভাস নির্ভরযোগ্য নাও হতে পারে।</div>
+</section>
+<script>
+(function(){
+ if(window.__sbmUltimateBIReady)return;window.__sbmUltimateBIReady=true;
+ const $bi=id=>document.getElementById(id);
+ const moneyBi=n=>"৳"+Math.round(Number(n)||0).toLocaleString("en-US");
+ const setBi=(id,value)=>{const el=$bi(id);if(el)el.textContent=value};
+ const rowBi=(label,value)=>'<div class="bi-row"><span>'+label+'</span><b>'+value+'</b></div>';
+ function render(){
+  if(!Array.isArray(window.orders)&&typeof orders==="undefined")return;
+  const data=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
+  const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status==="Pending");
+  const dueFn=o=>typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0));
+  const totalFn=o=>typeof total==="function"?total(o):Number(o.price||0)+Number(o.shipping||0);
+  const profitFn=o=>typeof orderProfit==="function"?orderProfit(o):0;
+  const dueOrders=valid.filter(o=>dueFn(o)>0),dueSum=dueOrders.reduce((n,o)=>n+dueFn(o),0);
+  const profit=valid.reduce((n,o)=>n+profitFn(o),0);
+  const denominator=valid.length,returnRate=denominator?returned.length/denominator*100:0;
+  let score=denominator?Math.max(0,Math.min(100,Math.round(100-(returnRate*.7)-(dueOrders.length/denominator*25)-(pending.length/denominator*12)))):null;
+  setBi("sbmBiHealth",score===null?"ডেটা নেই":score+"/100");
+  setBi("sbmBiHealthNote",score===null?"অন্তত কিছু অর্ডার হলে স্কোর দেখা যাবে":(denominator<10?"কম ডেটা · প্রাথমিক স্কোর · ":"")+(score>=80?"ব্যবসার অবস্থা ভালো":score>=55?"কিছু জায়গায় উন্নতি প্রয়োজন":"বকেয়া ও রিটার্নের দিকে নজর দিন"));
+  setBi("sbmBiProfit",moneyBi(profit));setBi("sbmBiDue",moneyBi(dueSum));setBi("sbmBiDueNote",dueOrders.length+"টি অর্ডারে বকেয়া রয়েছে");
+  setBi("sbmBiReturnRisk",returnRate.toFixed(1)+"%");setBi("sbmBiReturnNote",returned.length+"টি রিটার্ন / "+denominator+"টি মোট অর্ডার");
+  const leaks=[];
+  if(dueSum)leaks.push(rowBi("আদায় না হওয়া বকেয়া",moneyBi(dueSum)+" · "+dueOrders.length+"টি অর্ডার"));
+  if(returned.length)leaks.push(rowBi("রিটার্ন অর্ডার",returned.length+"টি · সম্ভাব্য ক্ষতি "+moneyBi(-returned.reduce((n,o)=>n+Math.max(0,-profitFn(o)),0))));
+  if(pending.length)leaks.push(rowBi("এখনো সম্পন্ন হয়নি",pending.length+"টি অর্ডার"));
+  if(!leaks.length)leaks.push(rowBi("বড় কোনো সতর্কতা নেই","বর্তমান ডেটায়"));
+  $bi("sbmBiLeaks").innerHTML=leaks.join("");
+  const audit=[];
+  const idCounts=new Map();valid.forEach(o=>{const k=String(o.id||"").trim();if(k)idCounts.set(k,(idCounts.get(k)||0)+1)});
+  const duplicateIds=[...idCounts.values()].filter(n=>n>1).reduce((n,v)=>n+v-1,0);
+  const missingPhone=valid.filter(o=>!String(o.phone||"").trim()).length;
+  const missingName=valid.filter(o=>!String(o.name||"").trim()).length;
+  const invalidMoney=valid.filter(o=>["price","shipping","paid","cost","courierCost","returnCost"].some(k=>o[k]!==undefined&&(!Number.isFinite(Number(o[k]))||Number(o[k])<0))).length;
+  const overpaid=valid.filter(o=>Number(o.paid||0)>totalFn(o)).length;
+  if(duplicateIds)audit.push(rowBi("সম্ভাব্য ডুপ্লিকেট অর্ডার আইডি",duplicateIds+"টি রেকর্ড"));
+  if(missingPhone)audit.push(rowBi("ফোন নম্বর নেই",missingPhone+"টি অর্ডার"));
+  if(missingName)audit.push(rowBi("কাস্টমারের নাম নেই",missingName+"টি অর্ডার"));
+  if(invalidMoney)audit.push(rowBi("অস্বাভাবিক/ঋণাত্মক টাকার মান",invalidMoney+"টি অর্ডার"));
+  if(overpaid)audit.push(rowBi("মোট টাকার চেয়ে জমা বেশি",overpaid+"টি অর্ডার"));
+  if(!audit.length)audit.push(rowBi("প্রাথমিক যাচাই", "কোনো সাধারণ অসঙ্গতি ধরা পড়েনি"));
+  audit.push(rowBi("যাচাই করা হয়েছে",valid.length+"টি অর্ডার · শুধু সতর্কতা, কোনো তথ্য পরিবর্তন নয়"));
+  $bi("sbmBiAudit").innerHTML=audit.join("");
+  const customers=new Map();
+  valid.forEach(o=>{const key=String(o.phone||o.name||"অজানা").trim().toLowerCase();let c=customers.get(key);if(!c){c={name:o.name||"অজানা",count:0,sales:0,due:0};customers.set(key,c)}c.count++;if(o.status==="Delivery Done")c.sales+=Number(o.price||0);c.due+=dueFn(o)});
+  const cs=[...customers.values()],repeat=cs.filter(c=>c.count>1).sort((a,b)=>b.count-a.count).slice(0,3);
+  $bi("sbmBiCustomers").innerHTML=cs.length?rowBi("মোট আলাদা কাস্টমার",cs.length+" জন")+rowBi("পুনরায় অর্ডার করেছেন",repeat.length+" জন (শীর্ষ ৩)")+repeat.map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),c.count+"টি অর্ডার · বকেয়া "+moneyBi(c.due))).join(""):rowBi("তথ্য নেই","অর্ডার পাওয়া যায়নি");
+  const couriers=new Map();valid.forEach(o=>{const k=String(o.courier||o.delivery||"").trim();if(!k)return;const c=couriers.get(k)||{n:0,delivered:0,returned:0,pending:0};c.n++;if(o.status==="Delivery Done")c.delivered++;else if(o.status==="Returned")c.returned++;else if(o.status==="Pending")c.pending++;couriers.set(k,c)});
+  const courierRows=[...couriers].sort((a,b)=>b[1].n-a[1].n).map(([k,c])=>{const outcomes=c.delivered+c.returned,rate=outcomes?((c.delivered/outcomes)*100).toFixed(1)+"%":"ফলাফল নেই";return rowBi(String(k).replace(/[<>&"]/g,""),c.n+"টি অর্ডার · ডেলিভারি সফল "+rate+" · রিটার্ন "+c.returned+" · পেন্ডিং "+c.pending+(outcomes<5?" · নমুনা কম":""))});
+  $bi("sbmBiCourier").innerHTML=courierRows.length?courierRows.join(""):rowBi("যথেষ্ট তথ্য নেই","কুরিয়ারের নাম দেওয়া অর্ডার পাওয়া যায়নি।");
+  const alerts=[];
+  const now=Date.now(),day=86400000;
+  const stale=valid.filter(o=>o.status==="Pending"&&!!o.date&&Number.isFinite(new Date(o.date).getTime())&&now-new Date(o.date).getTime()>7*day);
+  if(stale.length)alerts.push(rowBi("৭ দিনের বেশি সময় ধরে পেন্ডিং",stale.length+"টি অর্ডার · অর্ডার লিস্টে যাচাই করুন"));
+  const noTracking=valid.filter(o=>o.status==="Pending"&&String(o.courier||"").trim()&&!String(o.trackingNumber||"").trim());
+  if(noTracking.length)alerts.push(rowBi("কুরিয়ার দেওয়া, ট্র্যাকিং নম্বর নেই",noTracking.length+"টি অর্ডার · বুকিং সম্পন্ন হয়েছে কি না যাচাই করুন"));
+  const noDate=valid.filter(o=>o.status==="Pending"&&(!o.date||!Number.isFinite(new Date(o.date).getTime())));
+  if(noDate.length)alerts.push(rowBi("তারিখ যাচাই প্রয়োজন",noDate.length+"টি পেন্ডিং অর্ডার"));
+  if(!alerts.length)alerts.push(rowBi("কোনো সম্ভাব্য ডেলিভারি ব্যতিক্রম নেই","বর্তমান সংরক্ষিত তথ্য অনুযায়ী"));
+  $bi("sbmBiDeliveryAlerts").innerHTML=alerts.join("");
+  const dates=valid.map(o=>new Date(o.date||0)).filter(d=>Number.isFinite(d.getTime())&&d.getTime()>0);
+  if(dates.length){const start=new Date(Math.min(...dates.map(d=>d.getTime()))),end=new Date(Math.max(...dates.map(d=>d.getTime())));const days=Math.max(1,Math.ceil((end-start)/86400000)+1),sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),avg=sales/days;setBi("sbmBiForecast", "সময়কাল: "+days+" দিন · সম্পন্ন অর্ডার: "+delivered.length+" · দৈনিক গড় বিক্রি: "+moneyBi(avg)+" · পরের ৩০ দিনের সরল অনুমান: "+moneyBi(avg*30)+(delivered.length<10?" · নমুনা কম, নির্ভরযোগ্য পূর্বাভাস নয়":" · সরল গড়ভিত্তিক, নিশ্চিত পূর্বাভাস নয়"));}
+  else setBi("sbmBiForecast","যথেষ্ট তারিখযুক্ত অর্ডার পাওয়া যায়নি।");
+  const deliveredCount=delivered.length,extra=deliveredCount?Math.round(profit/deliveredCount*.1):0;
+  setBi("sbmBiWhatIf",deliveredCount?"+ "+moneyBi(extra):"ডেটা নেই");
+  setBi("sbmBiWhatIfNote",deliveredCount?"এটি গড় অর্ডার লাভের ১০% ধরে উদাহরণ; বাস্তব ফলাফল নয়।":"লাভের হিসাবের জন্য ডেলিভারি ও পেমেন্ট ডেটা প্রয়োজন।");
+  const life=cs.map(c=>({name:c.name,count:c.count,sales:c.sales,due:c.due})).sort((a,b)=>b.sales-a.sales);
+  const clvTotal=life.reduce((n,c)=>n+c.sales,0),repeatRate=cs.length?cs.filter(c=>c.count>1).length/cs.length*100:0;
+  $bi("sbmBiLifetime").innerHTML=life.length?rowBi("প্রতি কাস্টমারে গড় সম্পন্ন বিক্রি",moneyBi(clvTotal/life.length))+rowBi("পুনরায় অর্ডার কাস্টমার",repeatRate.toFixed(1)+"%")+life.slice(0,3).map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),moneyBi(c.sales)+" · "+c.count+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","কাস্টমার অর্ডার পাওয়া যায়নি");
+  const opp=[];if(repeatRate<25&&cs.length>=4)opp.push("পুনরায় অর্ডার বাড়াতে পুরোনো কাস্টমারদের নতুন কালেকশন জানানো যেতে পারে।");if(dueSum>0)opp.push("বকেয়া কাস্টমারদের সঙ্গে যোগাযোগ করে আদায় বাড়ানোর সুযোগ আছে।");const noPhone=valid.filter(o=>!String(o.phone||"").trim()).length;if(noPhone)opp.push(noPhone+"টি অর্ডারে ফোন নম্বর নেই—কাস্টমার ফলোআপ কঠিন হতে পারে।");if(!opp.length)opp.push("বর্তমান অর্ডার ডেটায় বড় সুযোগ-সংকেত নেই।");$bi("sbmBiOpportunity").innerHTML=opp.map(x=>rowBi("সুযোগ",x)).join("");
+  const crisis=[];if(dueOrders.length>=3)crisis.push("বকেয়া অর্ডার "+dueOrders.length+"টি—আদায়ের অগ্রাধিকার দিন।");if(returnRate>=20&&denominator>=5)crisis.push("রিটার্ন হার তুলনামূলক বেশি; পণ্যের বর্ণনা ও কনফার্মেশন যাচাই করুন।");if(pending.length>=5)crisis.push("পেন্ডিং অর্ডার "+pending.length+"টি—ডেলিভারি আপডেট পরীক্ষা করুন।");if(!crisis.length)crisis.push("বর্তমান ডেটায় উচ্চ ঝুঁকির সতর্কতা পাওয়া যায়নি।");$bi("sbmBiCrisis").innerHTML=crisis.map(x=>rowBi("সতর্কতা",x)).join("");
+  const mission=[];if(dueOrders.length)mission.push("আজকের লক্ষ্য: "+Math.min(3,dueOrders.length)+"টি বকেয়া অর্ডারে ফলোআপ।");if(pending.length)mission.push(pending.length+"টি পেন্ডিং অর্ডারের অবস্থা যাচাই।");if(cs.length&&repeatRate<35)mission.push("পুরোনো কাস্টমারদের জন্য নতুন অফার প্রস্তুত।");if(!mission.length)mission.push("অর্ডার ও পেমেন্টের তথ্য নিয়মিত আপডেট রাখুন।");$bi("sbmBiMission").innerHTML=mission.map(x=>rowBi("পরবর্তী পদক্ষেপ",x)).join("");
+  const products=new Map();valid.forEach(o=>{const k=String(o.productName||o.category||"পণ্য").trim();const p=products.get(k)||{n:0,price:0};p.n++;p.price+=Number(o.price||0);products.set(k,p)});$bi("sbmBiPricing").innerHTML=products.size?[...products].sort((a,b)=>b[1].n-a[1].n).slice(0,5).map(([k,p])=>rowBi(String(k).replace(/[<>&"]/g,""),"গড় বিক্রয় "+moneyBi(p.price/p.n)+" · "+p.n+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","পণ্যের অর্ডার পাওয়া যায়নি");
+
+ }
+ window.sbmRenderIntelligence=render;
+ function install(){
+  const nav=document.querySelector("#sidebar .nav");if(nav&&!document.querySelector('[data-page="sbmIntelligencePage"]')){const b=document.createElement("button");b.type="button";b.dataset.page="sbmIntelligencePage";b.innerHTML='<span>◈</span><span>Business Intelligence</span>';b.addEventListener("click",()=>{if(typeof showPage==="function")showPage("sbmIntelligencePage")});nav.appendChild(b)}
+  render();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const originalShow=window.showPage;
+ if(typeof originalShow==="function"&&!originalShow.__sbmBiWrapped){const wrapped=function(id,options){const result=originalShow.call(this,id,options);if(id==="sbmIntelligencePage")render();return result};wrapped.__sbmBiWrapped=true;window.showPage=wrapped;}
+})();
+</script>
 </main>
+</div>
+
+<div class="modal-backdrop" id="storeNotificationModal" role="dialog" aria-modal="true" aria-labelledby="storeNotificationTitle" onclick="if(event.target===this)closeStoreNotifications()">
+ <div class="glass modal-card"><div class="panel-title"><h3 id="storeNotificationTitle">নোটিফিকেশন</h3><button class="btn secondary" type="button" onclick="closeStoreNotifications()">বন্ধ করুন ✕</button></div><div id="storeNotificationBody"></div></div>
 </div>
 
 <div class="modal-backdrop" id="customerModal" onclick="if(event.target===this)closeCustomerModal()">
@@ -1823,6 +1940,8 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   <div id="customerModalBody"></div>
  </div>
 </div>
+
+<div class="modal-backdrop" id="orderTimelineModal" onclick="if(event.target===this)closeOrderTimeline()"><div class="glass modal-card"><div class="panel-title"><h3 id="orderTimelineTitle">অর্ডার টাইমলাইন</h3><button class="btn secondary" onclick="closeOrderTimeline()">বন্ধ করুন ✕</button></div><div id="orderTimelineBody"></div></div></div>
 
 <div class="modal-backdrop" id="paymentModal" onclick="if(event.target===this)closePaymentHistory()"><div class="glass modal-card"><div class="panel-title"><h3 id="paymentModalTitle">পেমেন্টের ইতিহাস</h3><button class="btn secondary" onclick="closePaymentHistory()">বন্ধ করুন ✕</button></div><div id="paymentModalBody"></div></div></div>
 
@@ -1962,6 +2081,7 @@ async function initFirebase(){
     }
     currentUser=user;$("authGate").classList.remove("show");$("authGate").hidden=true;$("profileLabel").textContent="Admin";setCloudStatus("Cloud Connected",true);
     try{await loadCloudOrders();}catch(e){console.error("Cloud orders loading failed:",e);setCloudStatus("Admin Connected · Orders Sync Error",true);}
+    try{await loadCloudCustomerProfiles();await syncAllCustomerProfilesToCloud();}catch(e){console.error("Customer profile sync failed:",e);}
     try{await loadStoreNotifications();}catch(e){console.error("Notifications loading failed:",e);}
    }else{currentUser=null;if(storeNotificationUnsub){storeNotificationUnsub();storeNotificationUnsub=null;} $("authGate").hidden=false;$("authGate").classList.add("show");setCloudStatus("Login Required",false);}
   });
@@ -1991,13 +2111,23 @@ async function openStoreNotifications(){
  if(!db||!currentUser)return;
  try{
   const ref=db.collection("adminNotifications").doc(currentUser.uid).collection("items");
-  const snap=await ref.orderBy("createdAt","desc").limit(10).get();
-  if(snap.empty){alert("নতুন কোনো অনলাইন অর্ডার নোটিফিকেশন নেই।");return}
-  const lines=snap.docs.map(d=>{const x=d.data();return (x.read?"":"● ")+(x.title||"নতুন অর্ডার")+" — "+(x.message||x.orderId||"")});
-  alert(lines.join("\\n"));
-  const batch=db.batch();snap.docs.filter(d=>!d.data().read).forEach(d=>batch.update(d.ref,{read:true}));await batch.commit();await loadStoreNotifications();
+  const snap=await ref.orderBy("createdAt","desc").limit(20).get();
+  $("storeNotificationTitle").textContent="নোটিফিকেশন";
+  const body=$("storeNotificationBody");
+  if(!body)return;
+  if(snap.empty){body.innerHTML='<div class="empty" style="padding:24px">এখনো কোনো নোটিফিকেশন নেই।</div>'}
+  else{
+   body.innerHTML='<div class="notification-list">'+snap.docs.map(d=>{const x=d.data()||{},raw=x.createdAt,dt=raw&&typeof raw.toDate==="function"?raw.toDate():new Date(raw||0),date=Number.isNaN(dt.getTime())?"":dt.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});return '<article class="glass panel" style="padding:12px;margin:8px 0;border-color:'+(x.read?'var(--line)':'var(--accent)')+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>'+esc(x.title||"নতুন নোটিফিকেশন")+'</b><small>'+esc(date)+'</small></div><p style="margin:8px 0">'+esc(x.message||x.orderId||"")+'</p>'+(x.read?'<small class="note">পড়া হয়েছে</small>':'<button type="button" class="btn secondary" data-notification-id="'+esc(d.id)+'" onclick="markStoreNotificationRead(this.dataset.notificationId)">পড়া হয়েছে</button>')+'</article>'}).join("")+'</div>';
+  }
+  $("storeNotificationModal").classList.add("show");
  }catch(e){console.error(e);alert("নোটিফিকেশন লোড করা যায়নি।")}
 }
+async function markStoreNotificationRead(id){
+ if(!db||!currentUser||!id)return;
+ try{await db.collection("adminNotifications").doc(currentUser.uid).collection("items").doc(String(id)).update({read:true});await openStoreNotifications();await loadStoreNotifications()}
+ catch(e){console.error(e);alert("নোটিফিকেশন আপডেট করা যায়নি।")}
+}
+function closeStoreNotifications(){$("storeNotificationModal")?.classList.remove("show")}
 async function loadCloudOrders(){
  if(!db||!currentUser)return;
  try{
@@ -2260,10 +2390,32 @@ function closePaymentHistory(){$("paymentModal").classList.remove("show")}
 function badge(s){return `<span class="status ${s==="Delivery Done"?"done":s==="Returned"?"return":"pending"}">${esc(s)}</span>`}
 function toggleOrderActions(id,button){const menu=document.getElementById("orderActions_"+String(id));if(!menu)return;const opening=menu.hidden;document.querySelectorAll(".order-action-menu").forEach(m=>m.hidden=true);document.querySelectorAll(".order-action-trigger").forEach(b=>b.setAttribute("aria-expanded","false"));menu.hidden=!opening;button?.setAttribute("aria-expanded",String(opening))}
 document.addEventListener("click",event=>{if(!event.target.closest(".order-actions-wrap")){document.querySelectorAll(".order-action-menu").forEach(m=>m.hidden=true);document.querySelectorAll(".order-action-trigger").forEach(b=>b.setAttribute("aria-expanded","false"))}});
-function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q)||String(o.invoiceId||"").toLowerCase().includes(q)||String(o.category||"").toLowerCase().includes(q)||String(o.productName||"").toLowerCase().includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>{const id=String(o.id).replace(/'/g,"");return `<tr><td><b>${o.date&&!Number.isNaN(new Date(o.date).getTime())?new Date(o.date).toLocaleDateString("bn-BD"):"তারিখ নেই"}</b><br><small>${o.date&&!Number.isNaN(new Date(o.date).getTime())?new Date(o.date).toLocaleTimeString("bn-BD"):"পুরোনো রেকর্ডে সংরক্ষিত নেই"}</small></td><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="order-actions-wrap"><button type="button" class="btn secondary order-action-trigger" aria-label="অর্ডারের কাজ" aria-expanded="false" onclick="toggleOrderActions('${id}',this)">⋮</button><div class="order-action-menu" id="orderActions_${id}" hidden><button type="button" onclick="openWhatsAppComposer('${id}')">WhatsApp</button><button type="button" onclick="sendOrderSMSFromRow('${id}')">SMS</button><button type="button" onclick="copyOrderDetails('${id}')">📋 কপি</button><button type="button" onclick="editOrder('${id}')">✎ এডিট</button><button type="button" class="danger" onclick="deleteOrder('${id}')">× ডিলিট</button></div></div></td></tr>`}).join(""):`<tr><td colspan="8" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
+function closeOrderTimeline(){$("orderTimelineModal")?.classList.remove("show")}
+function showOrderTimeline(id){
+ const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
+ $("orderTimelineTitle").textContent=(o.invoiceId||("অর্ডার "+o.id))+" — টাইমলাইন";
+ const events=[];
+ const add=(date,title,detail,kind)=>{const stamp=new Date(date||"");events.push({stamp:Number.isFinite(stamp.getTime())?stamp:null,title,detail,kind})};
+ add(o.date,"অর্ডার তৈরি",String(o.name||"")+" · "+String(o.phone||""),"order");
+ const history=Array.isArray(o.statusHistory)?o.statusHistory:[];
+ history.forEach(item=>add(item.date,"স্ট্যাটাস: "+String(item.status||"তথ্য নেই"),"অর্ডারের অবস্থা পরিবর্তন","status"));
+ const payments=paymentLedger(o);
+ payments.forEach(item=>add(item.date,"পেমেন্ট: "+money(item.amount),String(item.method||"পেমেন্ট")+(item.note?" · "+item.note:""),"payment"));
+ events.sort((a,b)=>(a.stamp?.getTime()||0)-(b.stamp?.getTime()||0));
+ const rows=events.map(item=>'<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,rgba(148,163,184,.18))"><div style="width:10px;height:10px;flex:0 0 10px;border-radius:50%;margin-top:6px;background:'+(item.kind==="payment"?"#12d6a0":item.kind==="status"?"#55baff":"#a58bff")+'"></div><div style="min-width:0"><b>'+esc(item.title)+'</b><div class="bi-sub">'+esc(item.stamp?item.stamp.toLocaleString("bn-BD"):"তারিখ সংরক্ষিত নেই")+'</div><div style="font-size:13px;margin-top:4px;overflow-wrap:anywhere">'+esc(item.detail)+'</div></div></div>').join("");
+ const courier='<div class="report-box" style="margin-bottom:12px"><b>কুরিয়ার তথ্য</b><div class="bi-sub">'+esc(o.courier||"কুরিয়ার উল্লেখ নেই")+' · ট্র্যাকিং: '+esc(o.trackingNumber||"নেই")+'</div></div>';
+ $("orderTimelineBody").innerHTML=courier+(rows||'<div class="empty">এই অর্ডারের বিস্তারিত ইতিহাস সংরক্ষিত নেই।</div>')+'<div class="bi-sub" style="margin-top:12px">এটি আগের অর্ডার রেকর্ড থেকে তৈরি করা পাঠযোগ্য ইতিহাস; পুরোনো ঘটনার সময় বা তথ্য অনুপস্থিত থাকতে পারে।</div>';
+ $("orderTimelineModal").classList.add("show");
+}
+function renderOrders(){const q=($("orderSearch")?.value||"").toLowerCase(),f=$("statusFilter")?.value||"";const list=orders.filter(o=>(String(o.name||"").toLowerCase().includes(q)||String(o.phone||"").includes(q)||String(o.invoiceId||"").toLowerCase().includes(q)||String(o.category||"").toLowerCase().includes(q)||String(o.productName||"").toLowerCase().includes(q))&&(!f||(f==="due"?due(o)>0:o.status===f)));$("orderRows").innerHTML=list.length?list.map(o=>{const id=String(o.id).replace(/'/g,"");return `<tr><td><b>${o.date&&!Number.isNaN(new Date(o.date).getTime())?new Date(o.date).toLocaleDateString("bn-BD"):"তারিখ নেই"}</b><br><small>${o.date&&!Number.isNaN(new Date(o.date).getTime())?new Date(o.date).toLocaleTimeString("bn-BD"):"পুরোনো রেকর্ডে সংরক্ষিত নেই"}</small></td><td><b>${esc(o.name)}</b><br><small>${esc(o.phone)}</small></td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}</td><td><div class="order-actions-wrap"><button type="button" class="btn secondary order-action-trigger" aria-label="অর্ডারের কাজ" aria-expanded="false" onclick="toggleOrderActions('${id}',this)">⋮</button><div class="order-action-menu" id="orderActions_${id}" hidden><button type="button" onclick="openWhatsAppComposer('${id}')">WhatsApp</button><button type="button" onclick="sendOrderSMSFromRow('${id}')">SMS</button><button type="button" onclick="copyOrderDetails('${id}')">📋 কপি</button><button type="button" onclick="showOrderTimeline('${id}')">◷ টাইমলাইন</button><button type="button" onclick="editOrder('${id}')">✎ এডিট</button><button type="button" class="danger" onclick="deleteOrder('${id}')">× ডিলিট</button></div></div></td></tr>`}).join(""):`<tr><td colspan="8" class="empty">কোনো অর্ডার পাওয়া যায়নি</td></tr>`}
 function getCustomerProfiles(){try{const value=JSON.parse(localStorage.getItem(SBM_CUSTOMER_PROFILES_KEY)||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch(e){return {}}}
 function getCustomerProfile(key){const p=getCustomerProfiles()[String(key)]||{};return {address:String(p.address||""),notes:String(p.notes||""),tags:Array.isArray(p.tags)?p.tags:[],redeemedPoints:Math.max(0,Number(p.redeemedPoints||0)),createdAt:p.createdAt||"",updatedAt:p.updatedAt||""}}
-function saveCustomerProfile(encoded){const key=decodeURIComponent(encoded),name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),address=$("profileAddress").value.trim(),notes=$("profileNotes").value.trim(),tags=$("profileTags").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);if(!name||!phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন।");return}const all=getCustomerProfiles(),old=all[key]||{};all[key]={...old,name,phone,address,notes,tags,createdAt:old.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};try{localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,JSON.stringify(all));renderCustomers();closeCustomerModal();showSuccessToast("কাস্টমার প্রোফাইল সেভ হয়েছে");}catch(e){console.error(e);alert("প্রোফাইল সেভ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।")}}
+function saveCustomerProfile(encoded){const key=decodeURIComponent(encoded),name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),address=$("profileAddress").value.trim(),notes=$("profileNotes").value.trim(),tags=$("profileTags").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);if(!name||!phone){alert("কাস্টমারের নাম ও ফোন নম্বর প্রয়োজন।");return}const all=getCustomerProfiles(),old=all[key]||{};all[key]={...old,name,phone,address,notes,tags,createdAt:old.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};try{localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,JSON.stringify(all));renderCustomers();closeCustomerModal();showSuccessToast("কাস্টমার প্রোফাইল সেভ হয়েছে");if(currentUser)syncCustomerProfileToCloud(key,all[key]);}catch(e){console.error(e);alert("প্রোফাইল সেভ করা যায়নি। ফোনের স্টোরেজ পরীক্ষা করুন।")}}
+function customerProfileCloudRef(){if(!db||!currentUser)return null;return db.collection("customerProfiles").doc(currentUser.uid).collection("items")}
+function legacyCustomerProfileCloudRef(){if(!db||!currentUser)return null;return db.collection("businessData").doc(currentUser.uid).collection("customerProfiles")}
+async function syncCustomerProfileToCloud(key,profile){const ref=customerProfileCloudRef();if(!ref||!profile)return false;try{const safeKey=encodeURIComponent(String(key)).slice(0,900);await ref.doc(safeKey).set({key:String(key),name:String(profile.name||""),phone:String(profile.phone||""),address:String(profile.address||""),notes:String(profile.notes||""),tags:Array.isArray(profile.tags)?profile.tags.slice(0,12).map(x=>String(x).slice(0,60)):[],createdAt:profile.createdAt||new Date().toISOString(),updatedAt:profile.updatedAt||new Date().toISOString()},{merge:true});return true}catch(e){console.warn("Customer profile cloud sync failed:",e);showSuccessToast("প্রোফাইল ডিভাইসে সেভ হয়েছে; Cloud sync হয়নি");return false}}
+async function loadCloudCustomerProfiles(){const ref=customerProfileCloudRef(),legacy=legacyCustomerProfileCloudRef();if(!ref)return;try{const [snap,legacySnap]=await Promise.all([ref.get(),legacy?legacy.get():Promise.resolve({docs:[]})]);const all=getCustomerProfiles();let changed=false;const legacyProfilesComplete=legacySnap.docs.every(doc=>String((doc.data()||{}).key||"").trim().length>0);[...snap.docs,...legacySnap.docs].forEach(doc=>{const remote=doc.data()||{},key=String(remote.key||"").trim();if(!key)return;const local=all[key]||{},remoteTime=Date.parse(remote.updatedAt||"")||0,localTime=Date.parse(local.updatedAt||"")||0;if(!local.updatedAt||remoteTime>localTime){all[key]={name:String(remote.name||""),phone:String(remote.phone||key),address:String(remote.address||""),notes:String(remote.notes||""),tags:Array.isArray(remote.tags)?remote.tags.slice(0,12):[],createdAt:remote.createdAt||"",updatedAt:remote.updatedAt||""};changed=true}});if(changed)localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,JSON.stringify(all));if(changed)renderCustomers();let copied=true;for(const key of Object.keys(all)){if(!await syncCustomerProfileToCloud(key,all[key]))copied=false}if(copied&&legacyProfilesComplete&&legacySnap.docs.length){for(const oldDoc of legacySnap.docs)await oldDoc.ref.delete();console.info("Legacy customer profiles migrated to Admin-only storage:",legacySnap.docs.length)}else if(!legacyProfilesComplete){console.warn("Legacy customer profile migration paused: one or more legacy records have no customer key and were preserved.");setCloudStatus("Cloud Connected · Legacy Profile Review Needed",true)}}catch(e){console.warn("Customer profiles cloud load/migration failed:",e);setCloudStatus("Cloud Connected · Customer Sync Error",true)}}
+async function syncAllCustomerProfilesToCloud(){const all=getCustomerProfiles();let ok=true;for(const key of Object.keys(all)){if(!await syncCustomerProfileToCloud(key,all[key]))ok=false}return ok}
 function customerMap(){ensureOrdersArray();const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});const profiles=getCustomerProfiles();Object.keys(profiles).forEach(key=>{if(!map.has(key)){const p=profiles[key]||{};map.set(key,{key,name:p.name||key,phone:p.phone||key,address:p.address||"",count:0,total:0,paid:0,balance:0,orders:[]})}});return Array.from(map.values()).map(c=>{const p=profiles[c.key]||{};c.profile=p;c.name=p.name||c.name;c.phone=p.phone||c.phone;c.address=p.address||c.address;c.notes=p.notes||"";c.tags=Array.isArray(p.tags)?p.tags:[];c.lastOrderAt=c.orders.map(o=>new Date(o.date||0).getTime()).filter(Number.isFinite).sort((a,b)=>b-a)[0]||0;return c}).sort((a,b)=>b.balance-a.balance)}
 function refreshCustomerNoteOptions(){
  const select=$("customerNoteSelect");if(!select)return;
@@ -2312,7 +2464,7 @@ function customerReminderText(c){return `আসসালামু আলাই�
 function sendCustomerWhatsApp(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;if(c.balance<=0){alert("এই কাস্টমারের কোনো বাকি নেই।");return}const phone=phoneForWhatsApp(c.phone);if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(customerReminderText(c)),"_blank")}
 async function sendCustomerMessenger(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;if(c.balance<=0){alert("এই কাস্টমারের কোনো বাকি নেই।");return}const msg=customerReminderText(c);try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(msg)}else{prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}}catch(e){prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}window.open("https://m.me/rubaiyag","_blank");alert("বাকি টাকার মেসেজ কপি করা হয়েছে। Messenger-এ কাস্টমারের চ্যাট খুলে Paste করে পাঠান।")}
 function collectCustomerPayment(id,encoded){collectPayment(id);viewCustomer(encoded)}
-function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;const p=getCustomerProfile(key);document.getElementById("customerModalTitle").textContent=c.name+" — কাস্টমার প্রোফাইল";document.getElementById("customerModalBody").innerHTML=`<div class="modal-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট কেনাকাটা</small><h2>${money(c.total)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="glass panel" style="padding:14px;margin:12px 0"><h3 style="margin:0 0 10px">👤 প্রোফাইল তথ্য</h3><div class="form-grid"><div class="field"><label>কাস্টমারের নাম</label><input id="profileName" maxlength="120" value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="profilePhone" maxlength="32" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="profileAddress" rows="2" maxlength="500" placeholder="কাস্টমারের ঠিকানা">${esc(c.address)}</textarea></div><div class="field full"><label>কাস্টমার নোট</label><textarea id="profileNotes" rows="3" maxlength="2000" placeholder="পছন্দ, যোগাযোগের সময় বা বিশেষ নির্দেশনা">${esc(p.notes)}</textarea></div><div class="field full"><label>ট্যাগ (কমা দিয়ে আলাদা করুন)</label><input id="profileTags" maxlength="300" value="${esc((p.tags||[]).join(", "))}" placeholder="যেমন: নিয়মিত, VIP, ঢাকার কাস্টমার"></div></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="saveCustomerProfile('${encodeURIComponent(key)}')">প্রোফাইল সেভ করুন</button></div><small class="note">প্রোফাইল এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। অর্ডার ও পেমেন্টের মূল হিসাব অপরিবর্তিত থাকবে।</small></div><div class="customer-actions" style="margin:12px 0 18px"><button class="btn" onclick="sendCustomerWhatsApp('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>WhatsApp-এ বাকি চাইুন</button><button class="btn secondary" onclick="sendCustomerMessenger('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>Messenger-এ বাকি চাইুন</button></div><p class="note">নির্দিষ্ট অর্ডারের টাকা জমা নিতে সেই অর্ডারের পাশে “টাকা জমা” চাপুন।</p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস / কাজ</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${o.date?new Date(o.date).toLocaleDateString("bn-BD"):"—"}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}<div class="customer-actions"><button class="btn" onclick="collectCustomerPayment('${String(o.id).replace(/'/g,"")}', '${encodeURIComponent(key)}')" ${due(o)<=0?'disabled':''}>৳ টাকা জমা</button><button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট ইতিহাস</button></div></td></tr>`).join("")}</tbody></table></div>`;document.getElementById("customerModal").classList.add("show")}
+function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;const p=getCustomerProfile(key);document.getElementById("customerModalTitle").textContent=c.name+" — কাস্টমার প্রোফাইল";document.getElementById("customerModalBody").innerHTML=`<div class="modal-stats customer-profile-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট কেনাকাটা</small><h2>${money(c.total)}</h2></div><div class="report-box"><small>মোট জমা</small><h2>${money(c.paid)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="glass panel" style="padding:14px;margin:12px 0"><h3 style="margin:0 0 10px">👤 প্রোফাইল তথ্য</h3><div class="form-grid"><div class="field"><label>কাস্টমারের নাম</label><input id="profileName" maxlength="120" value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="profilePhone" maxlength="32" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="profileAddress" rows="2" maxlength="500" placeholder="কাস্টমারের ঠিকানা">${esc(c.address)}</textarea></div><div class="field full"><label>কাস্টমার নোট</label><textarea id="profileNotes" rows="3" maxlength="2000" placeholder="পছন্দ, যোগাযোগের সময় বা বিশেষ নির্দেশনা">${esc(p.notes)}</textarea></div><div class="field full"><label>ট্যাগ (কমা দিয়ে আলাদা করুন)</label><input id="profileTags" maxlength="300" value="${esc((p.tags||[]).join(", "))}" placeholder="যেমন: নিয়মিত, VIP, ঢাকার কাস্টমার"></div></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="saveCustomerProfile('${encodeURIComponent(key)}')">প্রোফাইল সেভ করুন</button></div><small class="note">প্রোফাইল এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। অর্ডার ও পেমেন্টের মূল হিসাব অপরিবর্তিত থাকবে।</small></div><div class="customer-actions" style="margin:12px 0 18px"><button class="btn" onclick="sendCustomerWhatsApp('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>WhatsApp-এ বাকি চাইুন</button><button class="btn secondary" onclick="sendCustomerMessenger('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>Messenger-এ বাকি চাইুন</button></div><p class="note">নির্দিষ্ট অর্ডারের টাকা জমা নিতে সেই অর্ডারের পাশে “টাকা জমা” চাপুন।</p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস / কাজ</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${o.date?new Date(o.date).toLocaleDateString("bn-BD"):"—"}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}<div class="customer-actions"><button class="btn" onclick="collectCustomerPayment('${String(o.id).replace(/'/g,"")}', '${encodeURIComponent(key)}')" ${due(o)<=0?'disabled':''}>৳ টাকা জমা</button><button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট ইতিহাস</button><button class="btn secondary" data-repeat-order-id="${esc(String(o.id))}" onclick="repeatCustomerOrder(this.dataset.repeatOrderId)">↻ আবার অর্ডার</button></div></td></tr>`).join("")}</tbody></table></div>`;document.getElementById("customerModal").classList.add("show")}
 function closeCustomerModal(){$("customerModal").classList.remove("show")}
 function openDashboardStat(type){
  const cfg={
@@ -2334,6 +2486,17 @@ function openDashboardStat(type){
  $("customerModal").classList.add("show");
 }
 
+function repeatCustomerOrder(id){
+ const o=orders.find(x=>String(x.id)===String(id));if(!o)return;
+ showPage("neworder");
+ ["name","phone","address","productName","size","color","details"].forEach(k=>{if($(k))$(k).value=String(o[k]??"")});
+ restoreCustomSelect("category","categoryCustom",o.category||"");
+ restoreCustomSelect("courier","courierCustom",o.courier||"");
+ ["price","cost","shipping","courierCost","returnCost","trackingNumber","invoiceId"].forEach(k=>{if($(k))$(k).value=""});
+ $("paid").value=0;$("status").value="Pending";$("payment").value="Cash on Delivery";$("returnCondition").value="restock";$("editId").value="";
+ $("formTitle").textContent="আগের অর্ডার থেকে নতুন অর্ডার";
+ document.querySelectorAll("#orderForm select").forEach(syncCustomSelect);updateOtherCustomFields();$("price").focus();
+}
 function newOrderForCustomer(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;showPage("neworder");$("name").value=c.name;$("phone").value=c.phone;$("address").value=c.address}
 const SBM_GROWTH_TEMPLATES_KEY="sbm_growth_sms_templates_v1";
 function getGrowthTemplates(){try{return JSON.parse(localStorage.getItem(SBM_GROWTH_TEMPLATES_KEY)||"{}")||{}}catch(e){return {}}}
@@ -2866,6 +3029,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   <div class="confirm-actions"><button type="button" class="confirm-cancel" onclick="closeWhatsAppComposer()">বাতিল</button><button type="button" class="confirm-delete" style="background:linear-gradient(120deg,#20c878,#12804d)" onclick="sendWhatsAppTemplate()">WhatsApp খুলুন</button></div>
   <small style="display:block;margin-top:10px;opacity:.8">মেসেজটি WhatsApp-এ প্রস্তুত হবে; পাঠানোর আগে আপনাকে Send চাপতে হবে।</small>
  </div></div>
+
 </body>
      </html>
 
