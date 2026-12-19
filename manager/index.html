@@ -2588,6 +2588,11 @@ function runDedicatedInvoicePrint(){
   <article class="bi-card bi-wide"><h3>Customer Intelligence · কাস্টমার আচরণ</h3><div class="bi-list" id="sbmBiCustomers"></div></article>
   <article class="bi-card bi-wide"><h3>Courier Risk Analyzer</h3><div class="bi-list" id="sbmBiCourier"></div></article>
   <article class="bi-card bi-wide"><h3>Sales Forecast · বিক্রির প্রবণতা</h3><div class="bi-list" id="sbmBiForecast"></div></article>
+  <article class="bi-card bi-wide"><h3>Customer Lifetime Value · কাস্টমারের মোট মূল্য</h3><div class="bi-list" id="sbmBiLifetime"></div></article>
+  <article class="bi-card bi-wide"><h3>Opportunity Radar · ব্যবসার সুযোগ</h3><div class="bi-list" id="sbmBiOpportunity"></div></article>
+  <article class="bi-card bi-wide"><h3>Crisis Early Warning · আগাম সতর্কতা</h3><div class="bi-list" id="sbmBiCrisis"></div></article>
+  <article class="bi-card bi-wide"><h3>Growth Mission · পরবর্তী উন্নতির লক্ষ্য</h3><div class="bi-list" id="sbmBiMission"></div></article>
+  <article class="bi-card bi-wide"><h3>Smart Pricing Lab · দাম যাচাই</h3><div class="bi-sub">শুধু আগের অর্ডারের গড় মূল্য দেখায়; দাম পরিবর্তন করে না।</div><div class="bi-list" id="sbmBiPricing"></div></article>
   <article class="bi-card bi-wide"><h3>What-if Simulator · লাভের সম্ভাব্য হিসাব</h3><div class="bi-sub">ডেলিভারি সফলতার হার ১০% বাড়লে—শুধু নমুনা হিসাব; কোনো অর্ডার বা হিসাব পরিবর্তন হবে না।</div><div class="bi-value" id="sbmBiWhatIf">—</div><div class="bi-sub" id="sbmBiWhatIfNote"></div></article>
  </div>
  <div class="bi-sub">নিরাপত্তা: এই বিশ্লেষণ শুধু বিদ্যমান অর্ডার ডেটা পড়ে। কোনো অর্ডার, পেমেন্ট, কাস্টমার বকেয়া বা লাভের হিসাব নিজে থেকে পরিবর্তন করে না। অল্প ডেটায় পূর্বাভাস নির্ভরযোগ্য নাও হতে পারে।</div>
@@ -2632,6 +2637,14 @@ function runDedicatedInvoicePrint(){
   const deliveredCount=delivered.length,extra=deliveredCount?Math.round(profit/deliveredCount*.1):0;
   setBi("sbmBiWhatIf",deliveredCount?"+ "+moneyBi(extra):"ডেটা নেই");
   setBi("sbmBiWhatIfNote",deliveredCount?"এটি গড় অর্ডার লাভের ১০% ধরে উদাহরণ; বাস্তব ফলাফল নয়।":"লাভের হিসাবের জন্য ডেলিভারি ও পেমেন্ট ডেটা প্রয়োজন।");
+  const life=cs.map(c=>({name:c.name,count:c.count,sales:c.sales,due:c.due})).sort((a,b)=>b.sales-a.sales);
+  const clvTotal=life.reduce((n,c)=>n+c.sales,0),repeatRate=cs.length?cs.filter(c=>c.count>1).length/cs.length*100:0;
+  $bi("sbmBiLifetime").innerHTML=life.length?rowBi("প্রতি কাস্টমারে গড় সম্পন্ন বিক্রি",moneyBi(clvTotal/life.length))+rowBi("পুনরায় অর্ডার কাস্টমার",repeatRate.toFixed(1)+"%")+life.slice(0,3).map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),moneyBi(c.sales)+" · "+c.count+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","কাস্টমার অর্ডার পাওয়া যায়নি");
+  const opp=[];if(repeatRate<25&&cs.length>=4)opp.push("পুনরায় অর্ডার বাড়াতে পুরোনো কাস্টমারদের নতুন কালেকশন জানানো যেতে পারে।");if(dueSum>0)opp.push("বকেয়া কাস্টমারদের সঙ্গে যোগাযোগ করে আদায় বাড়ানোর সুযোগ আছে।");const noPhone=valid.filter(o=>!String(o.phone||"").trim()).length;if(noPhone)opp.push(noPhone+"টি অর্ডারে ফোন নম্বর নেই—কাস্টমার ফলোআপ কঠিন হতে পারে।");if(!opp.length)opp.push("বর্তমান অর্ডার ডেটায় বড় সুযোগ-সংকেত নেই।");$bi("sbmBiOpportunity").innerHTML=opp.map(x=>rowBi("সুযোগ",x)).join("");
+  const crisis=[];if(dueOrders.length>=3)crisis.push("বকেয়া অর্ডার "+dueOrders.length+"টি—আদায়ের অগ্রাধিকার দিন।");if(returnRate>=20&&denominator>=5)crisis.push("রিটার্ন হার তুলনামূলক বেশি; পণ্যের বর্ণনা ও কনফার্মেশন যাচাই করুন।");if(pending.length>=5)crisis.push("পেন্ডিং অর্ডার "+pending.length+"টি—ডেলিভারি আপডেট পরীক্ষা করুন।");if(!crisis.length)crisis.push("বর্তমান ডেটায় উচ্চ ঝুঁকির সতর্কতা পাওয়া যায়নি।");$bi("sbmBiCrisis").innerHTML=crisis.map(x=>rowBi("সতর্কতা",x)).join("");
+  const mission=[];if(dueOrders.length)mission.push("আজকের লক্ষ্য: "+Math.min(3,dueOrders.length)+"টি বকেয়া অর্ডারে ফলোআপ।");if(pending.length)mission.push(pending.length+"টি পেন্ডিং অর্ডারের অবস্থা যাচাই।");if(cs.length&&repeatRate<35)mission.push("পুরোনো কাস্টমারদের জন্য নতুন অফার প্রস্তুত।");if(!mission.length)mission.push("অর্ডার ও পেমেন্টের তথ্য নিয়মিত আপডেট রাখুন।");$bi("sbmBiMission").innerHTML=mission.map(x=>rowBi("পরবর্তী পদক্ষেপ",x)).join("");
+  const products=new Map();valid.forEach(o=>{const k=String(o.productName||o.category||"পণ্য").trim();const p=products.get(k)||{n:0,price:0};p.n++;p.price+=Number(o.price||0);products.set(k,p)});$bi("sbmBiPricing").innerHTML=products.size?[...products].sort((a,b)=>b[1].n-a[1].n).slice(0,5).map(([k,p])=>rowBi(String(k).replace(/[<>&"]/g,""),"গড় বিক্রয় "+moneyBi(p.price/p.n)+" · "+p.n+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","পণ্যের অর্ডার পাওয়া যায়নি");
+
  }
  window.sbmRenderIntelligence=render;
  function install(){
