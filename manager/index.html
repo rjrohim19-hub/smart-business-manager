@@ -1892,11 +1892,11 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   $bi("sbmBiCourier").innerHTML=courierRows.length?courierRows.join(""):rowBi("যথেষ্ট তথ্য নেই","কুরিয়ারের নাম দেওয়া অর্ডার পাওয়া যায়নি।");
   const alerts=[];
   const now=Date.now(),day=86400000;
-  const stale=valid.filter(o=>o.status==="Pending"&&Number.isFinite(new Date(o.date||0).getTime())&&now-new Date(o.date).getTime()>7*day);
+  const stale=valid.filter(o=>o.status==="Pending"&&!!o.date&&Number.isFinite(new Date(o.date).getTime())&&now-new Date(o.date).getTime()>7*day);
   if(stale.length)alerts.push(rowBi("৭ দিনের বেশি সময় ধরে পেন্ডিং",stale.length+"টি অর্ডার · অর্ডার লিস্টে যাচাই করুন"));
   const noTracking=valid.filter(o=>o.status==="Pending"&&String(o.courier||"").trim()&&!String(o.trackingNumber||"").trim());
   if(noTracking.length)alerts.push(rowBi("কুরিয়ার দেওয়া, ট্র্যাকিং নম্বর নেই",noTracking.length+"টি অর্ডার · বুকিং সম্পন্ন হয়েছে কি না যাচাই করুন"));
-  const noDate=valid.filter(o=>o.status==="Pending"&&!Number.isFinite(new Date(o.date||0).getTime()));
+  const noDate=valid.filter(o=>o.status==="Pending"&&(!o.date||!Number.isFinite(new Date(o.date).getTime())));
   if(noDate.length)alerts.push(rowBi("তারিখ যাচাই প্রয়োজন",noDate.length+"টি পেন্ডিং অর্ডার"));
   if(!alerts.length)alerts.push(rowBi("কোনো সম্ভাব্য ডেলিভারি ব্যতিক্রম নেই","বর্তমান সংরক্ষিত তথ্য অনুযায়ী"));
   $bi("sbmBiDeliveryAlerts").innerHTML=alerts.join("");
