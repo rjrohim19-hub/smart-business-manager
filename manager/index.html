@@ -1178,6 +1178,33 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .dashboard-middle>.customer-panel{padding:12px!important;}
 }
 </style>
+
+<style id="simple-navigation-refresh">
+/* Simple, grouped navigation: keep everyday tasks visible and advanced tools tucked away. */
+#sidebar .nav{gap:5px;flex:1 1 auto}
+#sidebar .nav>button{min-height:45px}
+#sidebar .nav-group{margin-top:7px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden}
+#sidebar .nav-group>summary{min-height:45px;display:flex;align-items:center;gap:10px;padding:6px 10px;list-style:none;cursor:pointer;color:#f2f6fb;font:600 14px 'Hind Siliguri',sans-serif}
+#sidebar .nav-group>summary::-webkit-details-marker{display:none}
+#sidebar .nav-group>summary:after{content:'⌄';margin-left:auto;color:#c7d5e4;font-size:18px;transition:transform .18s}
+#sidebar .nav-group[open]>summary:after{transform:rotate(180deg)}
+#sidebar .nav-group>summary .ico{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.09);font-size:17px}
+#sidebar .nav-group-count{margin-left:auto;color:#aebed0;font:11px 'Hind Siliguri',sans-serif;white-space:nowrap}
+#sidebar .nav-group[open] .nav-group-count{display:none}
+#sidebar .nav-group-items{padding:2px 6px 7px;border-top:1px solid rgba(255,255,255,.09)}
+#sidebar .nav-group-items button{min-height:39px;padding:5px 8px;gap:8px;font-size:13px;border-radius:10px}
+#sidebar .nav-group-items button .ico{width:27px;height:27px;min-width:27px;font-size:15px;border-radius:8px}
+#sidebar .nav-group-items button .nav-label{font-size:13px}
+.sidebar:not(.expanded) .nav-group>summary{justify-content:center;padding:6px 0}
+.sidebar:not(.expanded) .nav-group>summary .nav-label,.sidebar:not(.expanded) .nav-group-count{display:none}
+.sidebar:not(.expanded) .nav-group>summary:after{display:none}
+.sidebar:not(.expanded) .nav-group-items button{justify-content:center;padding:5px 0}
+@media(max-width:850px){
+ #sidebar .nav{overflow:visible}
+ #sidebar .nav-group>summary{min-height:41px;font-size:14px}
+ #sidebar .nav-group-items button{min-height:38px}
+}
+</style>
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
@@ -1206,21 +1233,25 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
   <button class="side-collapse" type="button" onclick="toggleSidebarWidth()" aria-label="সাইডবার বড় বা ছোট করুন" title="সাইডবার বড় বা ছোট করুন">‹</button>
  </div>
  <label class="side-search"><span>⌕</span><input id="sidebarSearch" type="search" placeholder="পেজ খুঁজুন..." aria-label="মেনু খুঁজুন"><kbd>⌕</kbd></label>
- <div class="side-group-label">মূল মেনু</div>
- <nav class="nav">
-  <button class="active" data-page="dashboard" title="হোম ড্যাশবোর্ড"><span class="ico">⌂</span><span class="nav-label">হোম ড্যাশবোর্ড</span></button>
+ <div class="side-group-label">প্রধান কাজ</div>
+ <nav class="nav" aria-label="প্রধান কাজ">
+  <button class="active" data-page="dashboard" title="হোম"><span class="ico">⌂</span><span class="nav-label">হোম</span></button>
   <button data-page="neworder" title="নতুন অর্ডার"><span class="ico">＋</span><span class="nav-label">নতুন অর্ডার</span></button>
-  <button data-page="orders" title="অর্ডার লিস্ট"><span class="ico">▣</span><span class="nav-label">অর্ডার লিস্ট</span></button>
-  <button data-page="customers" title="কাস্টমার হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার হিসাব</span></button>
-  <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
-  <button data-page="growthhub" title="স্মার্ট গ্রোথ সেন্টার"><span class="ico">🚀</span><span class="nav-label">স্মার্ট গ্রোথ সেন্টার</span></button>
-  <button data-page="aibrain" title="AI Business Brain"><span class="ico">🧠</span><span class="nav-label">AI Business Brain</span></button>
-  <button data-page="businesssuite" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
-  <button type="button" title="AI Assistant" onclick="location.href='./knowledge-center.html'"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
-  
-  <button data-page="reports" title="রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
-  <button data-page="backup" title="ডাউনলোড & ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ডাউনলোড & ব্যাকআপ</span></button>
-  <button data-page="settings" title="সেটিংস"><span class="ico">⚙</span><span class="nav-label">সেটিংস</span></button>
+  <button data-page="orders" title="সব অর্ডার"><span class="ico">▣</span><span class="nav-label">অর্ডার লিস্ট</span></button>
+  <button data-page="customers" title="কাস্টমার ও বাকি হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার ও বাকি হিসাব</span></button>
+  <button data-page="reports" title="বিক্রি ও লাভ-ক্ষতির রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
+  <details class="nav-group" id="otherFeaturesGroup">
+   <summary><span class="ico">☷</span><span class="nav-label">অন্যান্য ফিচার</span><span class="nav-group-count">আরও ৬টি</span></summary>
+   <div class="nav-group-items">
+    <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
+    <button data-page="growthhub" title="স্মার্ট গ্রোথ সেন্টার"><span class="ico">🚀</span><span class="nav-label">গ্রোথ সেন্টার</span></button>
+    <button data-page="aibrain" title="AI Business Brain"><span class="ico">🧠</span><span class="nav-label">AI Business Brain</span></button>
+    <button data-page="businesssuite" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
+    <button type="button" title="AI Assistant" onclick="location.href='./knowledge-center.html'"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
+    <button data-page="backup" title="ডাউনলোড ও ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ব্যাকআপ</span></button>
+    <button data-page="settings" title="সেটিংস"><span class="ico">⚙</span><span class="nav-label">সেটিংস</span></button>
+   </div>
+  </details>
  </nav>
  <div class="side-extra">
   <button type="button" title="Seller Store Admin" onclick="location.href='/store/admin.html'"><span class="ico">🛍️</span><span class="nav-label">Seller Store Admin</span></button>
@@ -2203,7 +2234,7 @@ function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdr
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
 function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches){closeMobileMenu();return;}const side=$("sidebar");side.classList.toggle("expanded");localStorage.setItem("sbmSidebarExpanded",side.classList.contains("expanded")?"1":"0");}
 (function(){const side=$("sidebar");if(side&&localStorage.getItem("sbmSidebarExpanded")==="1")side.classList.add("expanded");})();
-(function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});});})();
+(function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase(),group=$("otherFeaturesGroup");document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});if(group){group.open=!!q&&Array.from(group.querySelectorAll("button")).some(b=>b.style.display!=="none");}});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
 function showPage(id,options={}){const target=document.getElementById(id);if(!target||!target.classList.contains("page"))return;const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id){previousPageId=currentPage;if(!options.fromHistory){try{history.pushState({...(history.state||{}),sbmPage:id},"","#"+id)}catch(e){console.warn("Navigation history unavailable:",e)}}}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));target.classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="aibrain")renderAIBrain();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
