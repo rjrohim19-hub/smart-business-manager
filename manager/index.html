@@ -1814,6 +1814,89 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
  #smarttools .smart-list{max-height:150px}
 }
 </style>
+<!-- sbm-ultimate-intelligence-v1: read-only business intelligence layer -->
+<style>
+#sbmIntelligencePage{padding:14px 0 34px}#sbmIntelligencePage .bi-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}#sbmIntelligencePage .bi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}#sbmIntelligencePage .bi-card{min-width:0;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:16px;padding:14px;background:var(--card,rgba(255,255,255,.04))}#sbmIntelligencePage .bi-card h3{font-size:14px;margin:0 0 9px}#sbmIntelligencePage .bi-value{font-size:23px;font-weight:750;overflow-wrap:anywhere}#sbmIntelligencePage .bi-sub{font-size:12px;opacity:.72;margin-top:5px;line-height:1.5}#sbmIntelligencePage .bi-wide{grid-column:1/-1}#sbmIntelligencePage .bi-list{display:grid;gap:8px}#sbmIntelligencePage .bi-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border,rgba(148,163,184,.15));font-size:13px}#sbmIntelligencePage .bi-row:last-child{border:0}@media(max-width:520px){#sbmIntelligencePage .bi-grid{grid-template-columns:1fr}#sbmIntelligencePage .bi-wide{grid-column:auto}}
+</style>
+<section id="sbmIntelligencePage" class="page">
+ <div class="bi-head"><div><h2 style="margin:0">Business Intelligence</h2><div class="bi-sub">আপনার ব্যবসার তথ্য থেকে বিশ্লেষণ ও সতর্কতা</div></div><button class="btn" type="button" onclick="window.sbmRenderIntelligence&&window.sbmRenderIntelligence()">↻ রিফ্রেশ</button></div>
+ <div class="bi-grid">
+  <article class="bi-card"><h3>ব্যবসার স্বাস্থ্য স্কোর</h3><div class="bi-value" id="sbmBiHealth">—</div><div class="bi-sub" id="sbmBiHealthNote">অর্ডারের তথ্য বিশ্লেষণ করা হচ্ছে</div></article>
+  <article class="bi-card"><h3>আদায়কৃত লাভ</h3><div class="bi-value" id="sbmBiProfit">৳০</div><div class="bi-sub">ডেলিভারি সম্পন্ন এবং সম্পূর্ণ টাকা আদায় হওয়া অর্ডার</div></article>
+  <article class="bi-card"><h3>আটকে থাকা বকেয়া</h3><div class="bi-value" id="sbmBiDue">৳০</div><div class="bi-sub" id="sbmBiDueNote">যেসব অর্ডারে টাকা বাকি আছে</div></article>
+  <article class="bi-card"><h3>রিটার্ন ঝুঁকি</h3><div class="bi-value" id="sbmBiReturnRisk">০%</div><div class="bi-sub" id="sbmBiReturnNote">মোট অর্ডারের তুলনায় রিটার্ন</div></article>
+  <article class="bi-card bi-wide"><h3>Profit Leak Detector · লাভ কমার জায়গা</h3><div class="bi-list" id="sbmBiLeaks"></div></article>
+  <article class="bi-card bi-wide"><h3>Customer Intelligence · কাস্টমার আচরণ</h3><div class="bi-list" id="sbmBiCustomers"></div></article>
+  <article class="bi-card bi-wide"><h3>Courier Risk Analyzer</h3><div class="bi-list" id="sbmBiCourier"></div></article>
+  <article class="bi-card bi-wide"><h3>Sales Forecast · বিক্রির প্রবণতা</h3><div class="bi-list" id="sbmBiForecast"></div></article>
+  <article class="bi-card bi-wide"><h3>Customer Lifetime Value · কাস্টমারের মোট মূল্য</h3><div class="bi-list" id="sbmBiLifetime"></div></article>
+  <article class="bi-card bi-wide"><h3>Opportunity Radar · ব্যবসার সুযোগ</h3><div class="bi-list" id="sbmBiOpportunity"></div></article>
+  <article class="bi-card bi-wide"><h3>Crisis Early Warning · আগাম সতর্কতা</h3><div class="bi-list" id="sbmBiCrisis"></div></article>
+  <article class="bi-card bi-wide"><h3>Growth Mission · পরবর্তী উন্নতির লক্ষ্য</h3><div class="bi-list" id="sbmBiMission"></div></article>
+  <article class="bi-card bi-wide"><h3>Smart Pricing Lab · দাম যাচাই</h3><div class="bi-sub">শুধু আগের অর্ডারের গড় মূল্য দেখায়; দাম পরিবর্তন করে না।</div><div class="bi-list" id="sbmBiPricing"></div></article>
+  <article class="bi-card bi-wide"><h3>What-if Simulator · লাভের সম্ভাব্য হিসাব</h3><div class="bi-sub">ডেলিভারি সফলতার হার ১০% বাড়লে—শুধু নমুনা হিসাব; কোনো অর্ডার বা হিসাব পরিবর্তন হবে না।</div><div class="bi-value" id="sbmBiWhatIf">—</div><div class="bi-sub" id="sbmBiWhatIfNote"></div></article>
+ </div>
+ <div class="bi-sub">নিরাপত্তা: এই বিশ্লেষণ শুধু বিদ্যমান অর্ডার ডেটা পড়ে। কোনো অর্ডার, পেমেন্ট, কাস্টমার বকেয়া বা লাভের হিসাব নিজে থেকে পরিবর্তন করে না। অল্প ডেটায় পূর্বাভাস নির্ভরযোগ্য নাও হতে পারে।</div>
+</section>
+<script>
+(function(){
+ if(window.__sbmUltimateBIReady)return;window.__sbmUltimateBIReady=true;
+ const $bi=id=>document.getElementById(id);
+ const moneyBi=n=>"৳"+Math.round(Number(n)||0).toLocaleString("en-US");
+ const setBi=(id,value)=>{const el=$bi(id);if(el)el.textContent=value};
+ const rowBi=(label,value)=>'<div class="bi-row"><span>'+label+'</span><b>'+value+'</b></div>';
+ function render(){
+  if(!Array.isArray(window.orders)&&typeof orders==="undefined")return;
+  const data=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
+  const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status!=="Delivery Done"&&o.status!=="Returned");
+  const dueFn=o=>typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0));
+  const totalFn=o=>typeof total==="function"?total(o):Number(o.price||0)+Number(o.shipping||0);
+  const profitFn=o=>typeof orderProfit==="function"?orderProfit(o):0;
+  const dueOrders=valid.filter(o=>dueFn(o)>0),dueSum=dueOrders.reduce((n,o)=>n+dueFn(o),0);
+  const profit=valid.reduce((n,o)=>n+profitFn(o),0);
+  const denominator=valid.length,returnRate=denominator?returned.length/denominator*100:0;
+  let score=denominator?Math.max(0,Math.min(100,Math.round(100-(returnRate*.7)-(dueOrders.length/denominator*25)-(pending.length/denominator*12)))):null;
+  setBi("sbmBiHealth",score===null?"ডেটা নেই":score+"/100");
+  setBi("sbmBiHealthNote",score===null?"অন্তত কিছু অর্ডার হলে স্কোর দেখা যাবে":score>=80?"ব্যবসার অবস্থা ভালো":score>=55?"কিছু জায়গায় উন্নতি প্রয়োজন":"বকেয়া ও রিটার্নের দিকে নজর দিন");
+  setBi("sbmBiProfit",moneyBi(profit));setBi("sbmBiDue",moneyBi(dueSum));setBi("sbmBiDueNote",dueOrders.length+"টি অর্ডারে বকেয়া রয়েছে");
+  setBi("sbmBiReturnRisk",returnRate.toFixed(1)+"%");setBi("sbmBiReturnNote",returned.length+"টি রিটার্ন / "+denominator+"টি মোট অর্ডার");
+  const leaks=[];
+  if(dueSum)leaks.push(rowBi("আদায় না হওয়া বকেয়া",moneyBi(dueSum)+" · "+dueOrders.length+"টি অর্ডার"));
+  if(returned.length)leaks.push(rowBi("রিটার্ন অর্ডার",returned.length+"টি · সম্ভাব্য ক্ষতি "+moneyBi(-returned.reduce((n,o)=>n+Math.max(0,-profitFn(o)),0))));
+  if(pending.length)leaks.push(rowBi("এখনো সম্পন্ন হয়নি",pending.length+"টি অর্ডার"));
+  if(!leaks.length)leaks.push(rowBi("বড় কোনো সতর্কতা নেই","বর্তমান ডেটায়"));
+  $bi("sbmBiLeaks").innerHTML=leaks.join("");
+  const customers=new Map();
+  valid.forEach(o=>{const key=String(o.phone||o.name||"অজানা").trim().toLowerCase();let c=customers.get(key);if(!c){c={name:o.name||"অজানা",count:0,sales:0,due:0};customers.set(key,c)}c.count++;if(o.status==="Delivery Done")c.sales+=Number(o.price||0);c.due+=dueFn(o)});
+  const cs=[...customers.values()],repeat=cs.filter(c=>c.count>1).sort((a,b)=>b.count-a.count).slice(0,3);
+  $bi("sbmBiCustomers").innerHTML=cs.length?rowBi("মোট আলাদা কাস্টমার",cs.length+" জন")+rowBi("পুনরায় অর্ডার করেছেন",repeat.length+" জন (শীর্ষ ৩)")+repeat.map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),c.count+"টি অর্ডার · বকেয়া "+moneyBi(c.due))).join(""):rowBi("তথ্য নেই","অর্ডার পাওয়া যায়নি");
+  const couriers=new Map();valid.forEach(o=>{const k=o.courier||o.delivery||"উল্লেখ নেই";const c=couriers.get(k)||{n:0,r:0};c.n++;if(o.status==="Returned")c.r++;couriers.set(k,c)});
+  $bi("sbmBiCourier").innerHTML=couriers.size?[...couriers].map(([k,c])=>rowBi(String(k).replace(/[<>&"]/g,""),c.n+"টি অর্ডার · রিটার্ন "+(c.r/c.n*100).toFixed(1)+"%")).join(""):rowBi("কুরিয়ার তথ্য নেই","অর্ডারে কুরিয়ারের নাম যোগ হলে বিশ্লেষণ হবে");
+  const dates=valid.map(o=>new Date(o.date||0)).filter(d=>Number.isFinite(d.getTime())&&d.getTime()>0);
+  if(dates.length){const start=new Date(Math.min(...dates.map(d=>d.getTime()))),end=new Date(Math.max(...dates.map(d=>d.getTime())));const days=Math.max(1,Math.ceil((end-start)/86400000)+1),sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),avg=sales/days;setBi("sbmBiForecast", "সময়কাল: "+days+" দিন · সম্পন্ন অর্ডার: "+delivered.length+" · দৈনিক গড় বিক্রি: "+moneyBi(avg)+" · পরের ৩০ দিনের সরল অনুমান: "+moneyBi(avg*30));}
+  else setBi("sbmBiForecast","যথেষ্ট তারিখযুক্ত অর্ডার পাওয়া যায়নি।");
+  const deliveredCount=delivered.length,extra=deliveredCount?Math.round(profit/deliveredCount*.1):0;
+  setBi("sbmBiWhatIf",deliveredCount?"+ "+moneyBi(extra):"ডেটা নেই");
+  setBi("sbmBiWhatIfNote",deliveredCount?"এটি গড় অর্ডার লাভের ১০% ধরে উদাহরণ; বাস্তব ফলাফল নয়।":"লাভের হিসাবের জন্য ডেলিভারি ও পেমেন্ট ডেটা প্রয়োজন।");
+  const life=cs.map(c=>({name:c.name,count:c.count,sales:c.sales,due:c.due})).sort((a,b)=>b.sales-a.sales);
+  const clvTotal=life.reduce((n,c)=>n+c.sales,0),repeatRate=cs.length?cs.filter(c=>c.count>1).length/cs.length*100:0;
+  $bi("sbmBiLifetime").innerHTML=life.length?rowBi("প্রতি কাস্টমারে গড় সম্পন্ন বিক্রি",moneyBi(clvTotal/life.length))+rowBi("পুনরায় অর্ডার কাস্টমার",repeatRate.toFixed(1)+"%")+life.slice(0,3).map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),moneyBi(c.sales)+" · "+c.count+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","কাস্টমার অর্ডার পাওয়া যায়নি");
+  const opp=[];if(repeatRate<25&&cs.length>=4)opp.push("পুনরায় অর্ডার বাড়াতে পুরোনো কাস্টমারদের নতুন কালেকশন জানানো যেতে পারে।");if(dueSum>0)opp.push("বকেয়া কাস্টমারদের সঙ্গে যোগাযোগ করে আদায় বাড়ানোর সুযোগ আছে।");const noPhone=valid.filter(o=>!String(o.phone||"").trim()).length;if(noPhone)opp.push(noPhone+"টি অর্ডারে ফোন নম্বর নেই—কাস্টমার ফলোআপ কঠিন হতে পারে।");if(!opp.length)opp.push("বর্তমান অর্ডার ডেটায় বড় সুযোগ-সংকেত নেই।");$bi("sbmBiOpportunity").innerHTML=opp.map(x=>rowBi("সুযোগ",x)).join("");
+  const crisis=[];if(dueOrders.length>=3)crisis.push("বকেয়া অর্ডার "+dueOrders.length+"টি—আদায়ের অগ্রাধিকার দিন।");if(returnRate>=20&&denominator>=5)crisis.push("রিটার্ন হার তুলনামূলক বেশি; পণ্যের বর্ণনা ও কনফার্মেশন যাচাই করুন।");if(pending.length>=5)crisis.push("পেন্ডিং অর্ডার "+pending.length+"টি—ডেলিভারি আপডেট পরীক্ষা করুন।");if(!crisis.length)crisis.push("বর্তমান ডেটায় উচ্চ ঝুঁকির সতর্কতা পাওয়া যায়নি।");$bi("sbmBiCrisis").innerHTML=crisis.map(x=>rowBi("সতর্কতা",x)).join("");
+  const mission=[];if(dueOrders.length)mission.push("আজকের লক্ষ্য: "+Math.min(3,dueOrders.length)+"টি বকেয়া অর্ডারে ফলোআপ।");if(pending.length)mission.push(pending.length+"টি পেন্ডিং অর্ডারের অবস্থা যাচাই।");if(cs.length&&repeatRate<35)mission.push("পুরোনো কাস্টমারদের জন্য নতুন অফার প্রস্তুত।");if(!mission.length)mission.push("অর্ডার ও পেমেন্টের তথ্য নিয়মিত আপডেট রাখুন।");$bi("sbmBiMission").innerHTML=mission.map(x=>rowBi("পরবর্তী পদক্ষেপ",x)).join("");
+  const products=new Map();valid.forEach(o=>{const k=String(o.productName||o.category||"পণ্য").trim();const p=products.get(k)||{n:0,price:0};p.n++;p.price+=Number(o.price||0);products.set(k,p)});$bi("sbmBiPricing").innerHTML=products.size?[...products].sort((a,b)=>b[1].n-a[1].n).slice(0,5).map(([k,p])=>rowBi(String(k).replace(/[<>&"]/g,""),"গড় বিক্রয় "+moneyBi(p.price/p.n)+" · "+p.n+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","পণ্যের অর্ডার পাওয়া যায়নি");
+
+ }
+ window.sbmRenderIntelligence=render;
+ function install(){
+  const nav=document.querySelector("#sidebar .nav");if(nav&&!document.querySelector('[data-page="sbmIntelligencePage"]')){const b=document.createElement("button");b.type="button";b.dataset.page="sbmIntelligencePage";b.innerHTML='<span>◈</span><span>Business Intelligence</span>';b.addEventListener("click",()=>{if(typeof showPage==="function")showPage("sbmIntelligencePage")});nav.appendChild(b)}
+  render();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const originalShow=window.showPage;
+ if(typeof originalShow==="function"&&!originalShow.__sbmBiWrapped){const wrapped=function(id,options){const result=originalShow.call(this,id,options);if(id==="sbmIntelligencePage")render();return result};wrapped.__sbmBiWrapped=true;window.showPage=wrapped;}
+})();
+</script>
 </main>
 </div>
 
@@ -2869,89 +2952,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   <div class="confirm-actions"><button type="button" class="confirm-cancel" onclick="closeWhatsAppComposer()">বাতিল</button><button type="button" class="confirm-delete" style="background:linear-gradient(120deg,#20c878,#12804d)" onclick="sendWhatsAppTemplate()">WhatsApp খুলুন</button></div>
   <small style="display:block;margin-top:10px;opacity:.8">মেসেজটি WhatsApp-এ প্রস্তুত হবে; পাঠানোর আগে আপনাকে Send চাপতে হবে।</small>
  </div></div>
-<!-- sbm-ultimate-intelligence-v1: read-only business intelligence layer -->
-<style>
-#sbmIntelligencePage{padding:14px 0 34px}#sbmIntelligencePage .bi-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}#sbmIntelligencePage .bi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}#sbmIntelligencePage .bi-card{min-width:0;border:1px solid var(--border,rgba(148,163,184,.2));border-radius:16px;padding:14px;background:var(--card,rgba(255,255,255,.04))}#sbmIntelligencePage .bi-card h3{font-size:14px;margin:0 0 9px}#sbmIntelligencePage .bi-value{font-size:23px;font-weight:750;overflow-wrap:anywhere}#sbmIntelligencePage .bi-sub{font-size:12px;opacity:.72;margin-top:5px;line-height:1.5}#sbmIntelligencePage .bi-wide{grid-column:1/-1}#sbmIntelligencePage .bi-list{display:grid;gap:8px}#sbmIntelligencePage .bi-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--border,rgba(148,163,184,.15));font-size:13px}#sbmIntelligencePage .bi-row:last-child{border:0}@media(max-width:520px){#sbmIntelligencePage .bi-grid{grid-template-columns:1fr}#sbmIntelligencePage .bi-wide{grid-column:auto}}
-</style>
-<section id="sbmIntelligencePage" class="page">
- <div class="bi-head"><div><h2 style="margin:0">Business Intelligence</h2><div class="bi-sub">আপনার ব্যবসার তথ্য থেকে বিশ্লেষণ ও সতর্কতা</div></div><button class="btn" type="button" onclick="window.sbmRenderIntelligence&&window.sbmRenderIntelligence()">↻ রিফ্রেশ</button></div>
- <div class="bi-grid">
-  <article class="bi-card"><h3>ব্যবসার স্বাস্থ্য স্কোর</h3><div class="bi-value" id="sbmBiHealth">—</div><div class="bi-sub" id="sbmBiHealthNote">অর্ডারের তথ্য বিশ্লেষণ করা হচ্ছে</div></article>
-  <article class="bi-card"><h3>আদায়কৃত লাভ</h3><div class="bi-value" id="sbmBiProfit">৳০</div><div class="bi-sub">ডেলিভারি সম্পন্ন এবং সম্পূর্ণ টাকা আদায় হওয়া অর্ডার</div></article>
-  <article class="bi-card"><h3>আটকে থাকা বকেয়া</h3><div class="bi-value" id="sbmBiDue">৳০</div><div class="bi-sub" id="sbmBiDueNote">যেসব অর্ডারে টাকা বাকি আছে</div></article>
-  <article class="bi-card"><h3>রিটার্ন ঝুঁকি</h3><div class="bi-value" id="sbmBiReturnRisk">০%</div><div class="bi-sub" id="sbmBiReturnNote">মোট অর্ডারের তুলনায় রিটার্ন</div></article>
-  <article class="bi-card bi-wide"><h3>Profit Leak Detector · লাভ কমার জায়গা</h3><div class="bi-list" id="sbmBiLeaks"></div></article>
-  <article class="bi-card bi-wide"><h3>Customer Intelligence · কাস্টমার আচরণ</h3><div class="bi-list" id="sbmBiCustomers"></div></article>
-  <article class="bi-card bi-wide"><h3>Courier Risk Analyzer</h3><div class="bi-list" id="sbmBiCourier"></div></article>
-  <article class="bi-card bi-wide"><h3>Sales Forecast · বিক্রির প্রবণতা</h3><div class="bi-list" id="sbmBiForecast"></div></article>
-  <article class="bi-card bi-wide"><h3>Customer Lifetime Value · কাস্টমারের মোট মূল্য</h3><div class="bi-list" id="sbmBiLifetime"></div></article>
-  <article class="bi-card bi-wide"><h3>Opportunity Radar · ব্যবসার সুযোগ</h3><div class="bi-list" id="sbmBiOpportunity"></div></article>
-  <article class="bi-card bi-wide"><h3>Crisis Early Warning · আগাম সতর্কতা</h3><div class="bi-list" id="sbmBiCrisis"></div></article>
-  <article class="bi-card bi-wide"><h3>Growth Mission · পরবর্তী উন্নতির লক্ষ্য</h3><div class="bi-list" id="sbmBiMission"></div></article>
-  <article class="bi-card bi-wide"><h3>Smart Pricing Lab · দাম যাচাই</h3><div class="bi-sub">শুধু আগের অর্ডারের গড় মূল্য দেখায়; দাম পরিবর্তন করে না।</div><div class="bi-list" id="sbmBiPricing"></div></article>
-  <article class="bi-card bi-wide"><h3>What-if Simulator · লাভের সম্ভাব্য হিসাব</h3><div class="bi-sub">ডেলিভারি সফলতার হার ১০% বাড়লে—শুধু নমুনা হিসাব; কোনো অর্ডার বা হিসাব পরিবর্তন হবে না।</div><div class="bi-value" id="sbmBiWhatIf">—</div><div class="bi-sub" id="sbmBiWhatIfNote"></div></article>
- </div>
- <div class="bi-sub">নিরাপত্তা: এই বিশ্লেষণ শুধু বিদ্যমান অর্ডার ডেটা পড়ে। কোনো অর্ডার, পেমেন্ট, কাস্টমার বকেয়া বা লাভের হিসাব নিজে থেকে পরিবর্তন করে না। অল্প ডেটায় পূর্বাভাস নির্ভরযোগ্য নাও হতে পারে।</div>
-</section>
-<script>
-(function(){
- if(window.__sbmUltimateBIReady)return;window.__sbmUltimateBIReady=true;
- const $bi=id=>document.getElementById(id);
- const moneyBi=n=>"৳"+Math.round(Number(n)||0).toLocaleString("en-US");
- const setBi=(id,value)=>{const el=$bi(id);if(el)el.textContent=value};
- const rowBi=(label,value)=>'<div class="bi-row"><span>'+label+'</span><b>'+value+'</b></div>';
- function render(){
-  if(!Array.isArray(window.orders)&&typeof orders==="undefined")return;
-  const data=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
-  const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status!=="Delivery Done"&&o.status!=="Returned");
-  const dueFn=o=>typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0));
-  const totalFn=o=>typeof total==="function"?total(o):Number(o.price||0)+Number(o.shipping||0);
-  const profitFn=o=>typeof orderProfit==="function"?orderProfit(o):0;
-  const dueOrders=valid.filter(o=>dueFn(o)>0),dueSum=dueOrders.reduce((n,o)=>n+dueFn(o),0);
-  const profit=valid.reduce((n,o)=>n+profitFn(o),0);
-  const denominator=valid.length,returnRate=denominator?returned.length/denominator*100:0;
-  let score=denominator?Math.max(0,Math.min(100,Math.round(100-(returnRate*.7)-(dueOrders.length/denominator*25)-(pending.length/denominator*12)))):null;
-  setBi("sbmBiHealth",score===null?"ডেটা নেই":score+"/100");
-  setBi("sbmBiHealthNote",score===null?"অন্তত কিছু অর্ডার হলে স্কোর দেখা যাবে":score>=80?"ব্যবসার অবস্থা ভালো":score>=55?"কিছু জায়গায় উন্নতি প্রয়োজন":"বকেয়া ও রিটার্নের দিকে নজর দিন");
-  setBi("sbmBiProfit",moneyBi(profit));setBi("sbmBiDue",moneyBi(dueSum));setBi("sbmBiDueNote",dueOrders.length+"টি অর্ডারে বকেয়া রয়েছে");
-  setBi("sbmBiReturnRisk",returnRate.toFixed(1)+"%");setBi("sbmBiReturnNote",returned.length+"টি রিটার্ন / "+denominator+"টি মোট অর্ডার");
-  const leaks=[];
-  if(dueSum)leaks.push(rowBi("আদায় না হওয়া বকেয়া",moneyBi(dueSum)+" · "+dueOrders.length+"টি অর্ডার"));
-  if(returned.length)leaks.push(rowBi("রিটার্ন অর্ডার",returned.length+"টি · সম্ভাব্য ক্ষতি "+moneyBi(-returned.reduce((n,o)=>n+Math.max(0,-profitFn(o)),0))));
-  if(pending.length)leaks.push(rowBi("এখনো সম্পন্ন হয়নি",pending.length+"টি অর্ডার"));
-  if(!leaks.length)leaks.push(rowBi("বড় কোনো সতর্কতা নেই","বর্তমান ডেটায়"));
-  $bi("sbmBiLeaks").innerHTML=leaks.join("");
-  const customers=new Map();
-  valid.forEach(o=>{const key=String(o.phone||o.name||"অজানা").trim().toLowerCase();let c=customers.get(key);if(!c){c={name:o.name||"অজানা",count:0,sales:0,due:0};customers.set(key,c)}c.count++;if(o.status==="Delivery Done")c.sales+=Number(o.price||0);c.due+=dueFn(o)});
-  const cs=[...customers.values()],repeat=cs.filter(c=>c.count>1).sort((a,b)=>b.count-a.count).slice(0,3);
-  $bi("sbmBiCustomers").innerHTML=cs.length?rowBi("মোট আলাদা কাস্টমার",cs.length+" জন")+rowBi("পুনরায় অর্ডার করেছেন",repeat.length+" জন (শীর্ষ ৩)")+repeat.map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),c.count+"টি অর্ডার · বকেয়া "+moneyBi(c.due))).join(""):rowBi("তথ্য নেই","অর্ডার পাওয়া যায়নি");
-  const couriers=new Map();valid.forEach(o=>{const k=o.courier||o.delivery||"উল্লেখ নেই";const c=couriers.get(k)||{n:0,r:0};c.n++;if(o.status==="Returned")c.r++;couriers.set(k,c)});
-  $bi("sbmBiCourier").innerHTML=couriers.size?[...couriers].map(([k,c])=>rowBi(String(k).replace(/[<>&"]/g,""),c.n+"টি অর্ডার · রিটার্ন "+(c.r/c.n*100).toFixed(1)+"%")).join(""):rowBi("কুরিয়ার তথ্য নেই","অর্ডারে কুরিয়ারের নাম যোগ হলে বিশ্লেষণ হবে");
-  const dates=valid.map(o=>new Date(o.date||0)).filter(d=>Number.isFinite(d.getTime())&&d.getTime()>0);
-  if(dates.length){const start=new Date(Math.min(...dates.map(d=>d.getTime()))),end=new Date(Math.max(...dates.map(d=>d.getTime())));const days=Math.max(1,Math.ceil((end-start)/86400000)+1),sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),avg=sales/days;setBi("sbmBiForecast", "সময়কাল: "+days+" দিন · সম্পন্ন অর্ডার: "+delivered.length+" · দৈনিক গড় বিক্রি: "+moneyBi(avg)+" · পরের ৩০ দিনের সরল অনুমান: "+moneyBi(avg*30));}
-  else setBi("sbmBiForecast","যথেষ্ট তারিখযুক্ত অর্ডার পাওয়া যায়নি।");
-  const deliveredCount=delivered.length,extra=deliveredCount?Math.round(profit/deliveredCount*.1):0;
-  setBi("sbmBiWhatIf",deliveredCount?"+ "+moneyBi(extra):"ডেটা নেই");
-  setBi("sbmBiWhatIfNote",deliveredCount?"এটি গড় অর্ডার লাভের ১০% ধরে উদাহরণ; বাস্তব ফলাফল নয়।":"লাভের হিসাবের জন্য ডেলিভারি ও পেমেন্ট ডেটা প্রয়োজন।");
-  const life=cs.map(c=>({name:c.name,count:c.count,sales:c.sales,due:c.due})).sort((a,b)=>b.sales-a.sales);
-  const clvTotal=life.reduce((n,c)=>n+c.sales,0),repeatRate=cs.length?cs.filter(c=>c.count>1).length/cs.length*100:0;
-  $bi("sbmBiLifetime").innerHTML=life.length?rowBi("প্রতি কাস্টমারে গড় সম্পন্ন বিক্রি",moneyBi(clvTotal/life.length))+rowBi("পুনরায় অর্ডার কাস্টমার",repeatRate.toFixed(1)+"%")+life.slice(0,3).map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),moneyBi(c.sales)+" · "+c.count+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","কাস্টমার অর্ডার পাওয়া যায়নি");
-  const opp=[];if(repeatRate<25&&cs.length>=4)opp.push("পুনরায় অর্ডার বাড়াতে পুরোনো কাস্টমারদের নতুন কালেকশন জানানো যেতে পারে।");if(dueSum>0)opp.push("বকেয়া কাস্টমারদের সঙ্গে যোগাযোগ করে আদায় বাড়ানোর সুযোগ আছে।");const noPhone=valid.filter(o=>!String(o.phone||"").trim()).length;if(noPhone)opp.push(noPhone+"টি অর্ডারে ফোন নম্বর নেই—কাস্টমার ফলোআপ কঠিন হতে পারে।");if(!opp.length)opp.push("বর্তমান অর্ডার ডেটায় বড় সুযোগ-সংকেত নেই।");$bi("sbmBiOpportunity").innerHTML=opp.map(x=>rowBi("সুযোগ",x)).join("");
-  const crisis=[];if(dueOrders.length>=3)crisis.push("বকেয়া অর্ডার "+dueOrders.length+"টি—আদায়ের অগ্রাধিকার দিন।");if(returnRate>=20&&denominator>=5)crisis.push("রিটার্ন হার তুলনামূলক বেশি; পণ্যের বর্ণনা ও কনফার্মেশন যাচাই করুন।");if(pending.length>=5)crisis.push("পেন্ডিং অর্ডার "+pending.length+"টি—ডেলিভারি আপডেট পরীক্ষা করুন।");if(!crisis.length)crisis.push("বর্তমান ডেটায় উচ্চ ঝুঁকির সতর্কতা পাওয়া যায়নি।");$bi("sbmBiCrisis").innerHTML=crisis.map(x=>rowBi("সতর্কতা",x)).join("");
-  const mission=[];if(dueOrders.length)mission.push("আজকের লক্ষ্য: "+Math.min(3,dueOrders.length)+"টি বকেয়া অর্ডারে ফলোআপ।");if(pending.length)mission.push(pending.length+"টি পেন্ডিং অর্ডারের অবস্থা যাচাই।");if(cs.length&&repeatRate<35)mission.push("পুরোনো কাস্টমারদের জন্য নতুন অফার প্রস্তুত।");if(!mission.length)mission.push("অর্ডার ও পেমেন্টের তথ্য নিয়মিত আপডেট রাখুন।");$bi("sbmBiMission").innerHTML=mission.map(x=>rowBi("পরবর্তী পদক্ষেপ",x)).join("");
-  const products=new Map();valid.forEach(o=>{const k=String(o.productName||o.category||"পণ্য").trim();const p=products.get(k)||{n:0,price:0};p.n++;p.price+=Number(o.price||0);products.set(k,p)});$bi("sbmBiPricing").innerHTML=products.size?[...products].sort((a,b)=>b[1].n-a[1].n).slice(0,5).map(([k,p])=>rowBi(String(k).replace(/[<>&"]/g,""),"গড় বিক্রয় "+moneyBi(p.price/p.n)+" · "+p.n+"টি অর্ডার")).join(""):rowBi("তথ্য নেই","পণ্যের অর্ডার পাওয়া যায়নি");
 
- }
- window.sbmRenderIntelligence=render;
- function install(){
-  const nav=document.querySelector("#sidebar .nav");if(nav&&!document.querySelector('[data-page="sbmIntelligencePage"]')){const b=document.createElement("button");b.type="button";b.dataset.page="sbmIntelligencePage";b.innerHTML='<span>◈</span><span>Business Intelligence</span>';b.addEventListener("click",()=>{if(typeof showPage==="function")showPage("sbmIntelligencePage")});nav.appendChild(b)}
-  render();
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
- const originalShow=window.showPage;
- if(typeof originalShow==="function"&&!originalShow.__sbmBiWrapped){const wrapped=function(id,options){const result=originalShow.call(this,id,options);if(id==="sbmIntelligencePage")render();return result};wrapped.__sbmBiWrapped=true;window.showPage=wrapped;}
-})();
-</script>
 </body>
      </html>
 
