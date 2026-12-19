@@ -3081,18 +3081,19 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 .mobile-bottom-nav{display:none}
 @media(max-width:850px){
  .mobile-bottom-nav{
-  position:fixed!important;z-index:1100!important;left:10px!important;right:10px!important;
-  bottom:calc(8px + env(safe-area-inset-bottom))!important;
-  min-height:67px!important;padding:7px 5px!important;box-sizing:border-box!important;
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
-  border:1px solid rgba(190,220,255,.28)!important;border-radius:23px!important;
+  position:fixed!important;z-index:1100!important;left:50%!important;right:auto!important;
+  width:min(calc(100% - 48px),430px)!important;transform:translateX(-50%)!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  min-height:56px!important;padding:5px 8px!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;
+  border:1px solid rgba(190,220,255,.32)!important;border-radius:999px!important;
   background:linear-gradient(135deg,rgba(226,241,255,.19),rgba(25,49,79,.68) 48%,rgba(12,24,43,.78))!important;
   -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
   box-shadow:0 12px 35px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.07)!important;
  }
  .mobile-bottom-nav button{
-  position:relative!important;min-width:0!important;min-height:51px!important;padding:5px 1px!important;
-  border:1px solid transparent!important;border-radius:16px!important;background:transparent!important;
+  position:relative!important;min-width:0!important;min-height:44px!important;padding:4px 1px!important;
+  border:1px solid transparent!important;border-radius:999px!important;background:transparent!important;
   color:rgba(231,241,255,.78)!important;display:flex!important;flex-direction:column!important;
   align-items:center!important;justify-content:center!important;gap:3px!important;
   font-family:'Hind Siliguri',sans-serif!important;font-size:9px!important;font-weight:600!important;
@@ -3101,8 +3102,8 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
  }
  .mobile-bottom-nav button .mobile-nav-icon{
-  width:29px!important;height:27px!important;display:grid!important;place-items:center!important;
-  border-radius:10px!important;font-family:Arial,sans-serif!important;font-size:22px!important;font-weight:500!important;
+  width:25px!important;height:24px!important;display:grid!important;place-items:center!important;
+  border-radius:50%!important;font-family:Arial,sans-serif!important;font-size:20px!important;font-weight:500!important;
   line-height:1!important;color:inherit!important;
   transition:transform .38s cubic-bezier(.18,.9,.25,1.35),background .32s,filter .32s!important;
  }
@@ -3127,9 +3128,9 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  .sidebar .nav-group{margin-top:4px!important}
 }
 @media(max-width:360px){
- .mobile-bottom-nav{left:6px!important;right:6px!important;padding:6px 3px!important;min-height:63px!important}
- .mobile-bottom-nav button{font-size:8px!important}
- .mobile-bottom-nav button .mobile-nav-icon{font-size:20px!important;width:26px!important}
+ .mobile-bottom-nav{width:calc(100% - 28px)!important;min-height:53px!important;padding:4px 5px!important}
+ .mobile-bottom-nav button{min-height:42px!important;font-size:8px!important}
+ .mobile-bottom-nav button .mobile-nav-icon{font-size:18px!important;width:22px!important;height:22px!important}
 }
 @media(prefers-reduced-motion:reduce){.mobile-bottom-nav button,.mobile-bottom-nav button .mobile-nav-icon{transition:none!important}}
 </style>
