@@ -1829,6 +1829,7 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   <article class="bi-card bi-wide"><h3>Automatic Business Auditor · হিসাব যাচাই</h3><div class="bi-list" id="sbmBiAudit"></div></article>
   <article class="bi-card bi-wide"><h3>Customer Intelligence · কাস্টমার আচরণ</h3><div class="bi-list" id="sbmBiCustomers"></div></article>
   <article class="bi-card bi-wide"><h3>Courier Risk Analyzer</h3><div class="bi-list" id="sbmBiCourier"></div></article>
+  <article class="bi-card bi-wide"><h3>Delivery Exception Alerts · ডেলিভারি যাচাই</h3><div class="bi-list" id="sbmBiDeliveryAlerts"></div><div class="bi-sub">তারিখ ও বর্তমান অর্ডার তথ্য থেকে সম্ভাব্য আটকে থাকা অর্ডার দেখায়; কুরিয়ারের লাইভ ট্র্যাকিং নয়।</div></article>
   <article class="bi-card bi-wide"><h3>Sales Forecast · বিক্রির প্রবণতা</h3><div class="bi-list" id="sbmBiForecast"></div></article>
   <article class="bi-card bi-wide"><h3>Customer Lifetime Value · কাস্টমারের মোট মূল্য</h3><div class="bi-list" id="sbmBiLifetime"></div></article>
   <article class="bi-card bi-wide"><h3>Opportunity Radar · ব্যবসার সুযোগ</h3><div class="bi-list" id="sbmBiOpportunity"></div></article>
@@ -1886,8 +1887,19 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   valid.forEach(o=>{const key=String(o.phone||o.name||"অজানা").trim().toLowerCase();let c=customers.get(key);if(!c){c={name:o.name||"অজানা",count:0,sales:0,due:0};customers.set(key,c)}c.count++;if(o.status==="Delivery Done")c.sales+=Number(o.price||0);c.due+=dueFn(o)});
   const cs=[...customers.values()],repeat=cs.filter(c=>c.count>1).sort((a,b)=>b.count-a.count).slice(0,3);
   $bi("sbmBiCustomers").innerHTML=cs.length?rowBi("মোট আলাদা কাস্টমার",cs.length+" জন")+rowBi("পুনরায় অর্ডার করেছেন",repeat.length+" জন (শীর্ষ ৩)")+repeat.map(c=>rowBi(String(c.name).replace(/[<>&"]/g,""),c.count+"টি অর্ডার · বকেয়া "+moneyBi(c.due))).join(""):rowBi("তথ্য নেই","অর্ডার পাওয়া যায়নি");
-  const couriers=new Map();valid.forEach(o=>{const k=o.courier||o.delivery||"উল্লেখ নেই";const c=couriers.get(k)||{n:0,r:0};c.n++;if(o.status==="Returned")c.r++;couriers.set(k,c)});
-  $bi("sbmBiCourier").innerHTML=couriers.size?[...couriers].map(([k,c])=>rowBi(String(k).replace(/[<>&"]/g,""),c.n+"টি অর্ডার · রিটার্ন "+(c.r/c.n*100).toFixed(1)+"%")).join(""):rowBi("কুরিয়ার তথ্য নেই","অর্ডারে কুরিয়ারের নাম যোগ হলে বিশ্লেষণ হবে");
+  const couriers=new Map();valid.forEach(o=>{const k=String(o.courier||o.delivery||"").trim();if(!k)return;const c=couriers.get(k)||{n:0,delivered:0,returned:0,pending:0};c.n++;if(o.status==="Delivery Done")c.delivered++;else if(o.status==="Returned")c.returned++;else if(o.status==="Pending")c.pending++;couriers.set(k,c)});
+  const courierRows=[...couriers].sort((a,b)=>b[1].n-a[1].n).map(([k,c])=>{const outcomes=c.delivered+c.returned,rate=outcomes?((c.delivered/outcomes)*100).toFixed(1)+"%":"ফলাফল নেই";return rowBi(String(k).replace(/[<>&"]/g,""),c.n+"টি অর্ডার · ডেলিভারি সফল "+rate+" · রিটার্ন "+c.returned+" · পেন্ডিং "+c.pending+(outcomes<5?" · নমুনা কম":""))});
+  $bi("sbmBiCourier").innerHTML=courierRows.length?courierRows.join(""):rowBi("যথেষ্ট তথ্য নেই","কুরিয়ারের নাম দেওয়া অর্ডার পাওয়া যায়নি।");
+  const alerts=[];
+  const now=Date.now(),day=86400000;
+  const stale=valid.filter(o=>o.status==="Pending"&&Number.isFinite(new Date(o.date||0).getTime())&&now-new Date(o.date).getTime()>7*day);
+  if(stale.length)alerts.push(rowBi("৭ দিনের বেশি সময় ধরে পেন্ডিং",stale.length+"টি অর্ডার · অর্ডার লিস্টে যাচাই করুন"));
+  const noTracking=valid.filter(o=>o.status==="Pending"&&String(o.courier||"").trim()&&!String(o.trackingNumber||"").trim());
+  if(noTracking.length)alerts.push(rowBi("কুরিয়ার দেওয়া, ট্র্যাকিং নম্বর নেই",noTracking.length+"টি অর্ডার · বুকিং সম্পন্ন হয়েছে কি না যাচাই করুন"));
+  const noDate=valid.filter(o=>o.status==="Pending"&&!Number.isFinite(new Date(o.date||0).getTime()));
+  if(noDate.length)alerts.push(rowBi("তারিখ যাচাই প্রয়োজন",noDate.length+"টি পেন্ডিং অর্ডার"));
+  if(!alerts.length)alerts.push(rowBi("কোনো সম্ভাব্য ডেলিভারি ব্যতিক্রম নেই","বর্তমান সংরক্ষিত তথ্য অনুযায়ী"));
+  $bi("sbmBiDeliveryAlerts").innerHTML=alerts.join("");
   const dates=valid.map(o=>new Date(o.date||0)).filter(d=>Number.isFinite(d.getTime())&&d.getTime()>0);
   if(dates.length){const start=new Date(Math.min(...dates.map(d=>d.getTime()))),end=new Date(Math.max(...dates.map(d=>d.getTime())));const days=Math.max(1,Math.ceil((end-start)/86400000)+1),sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),avg=sales/days;setBi("sbmBiForecast", "সময়কাল: "+days+" দিন · সম্পন্ন অর্ডার: "+delivered.length+" · দৈনিক গড় বিক্রি: "+moneyBi(avg)+" · পরের ৩০ দিনের সরল অনুমান: "+moneyBi(avg*30)+(delivered.length<10?" · নমুনা কম, নির্ভরযোগ্য পূর্বাভাস নয়":" · সরল গড়ভিত্তিক, নিশ্চিত পূর্বাভাস নয়"));}
   else setBi("sbmBiForecast","যথেষ্ট তারিখযুক্ত অর্ডার পাওয়া যায়নি।");
