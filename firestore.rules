@@ -31,6 +31,12 @@ service cloud.firestore {
       allow read, write: if isTeamMember();
     }
 
+    // Private customer profiles: only the owning Admin can access them.
+    // Kept outside businessData because that legacy tree is shared with staff.
+    match /customerProfiles/{userId}/items/{profileId} {
+      allow read, write: if isAdmin() && request.auth.uid == userId;
+    }
+
     // Manager cloud orders are scoped to the signed-in Admin's own account.
     // Store orders mirrored here are written by the trusted Firebase Admin SDK.
     match /users/{userId}/orders/{orderId} {
