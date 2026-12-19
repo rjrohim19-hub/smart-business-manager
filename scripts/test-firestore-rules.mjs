@@ -38,6 +38,9 @@ try {
     await setDoc(doc(db, "users", otherUid, "orders", "private"), { id: "private" });
     await setDoc(doc(db, "storeOrders", "web_order"), { status: "Pending" });
     await setDoc(doc(db, "businessData", "sample"), { value: "team data" });
+    await setDoc(doc(db, "customerProfiles", adminUid, "items", "profile-1"), {
+      key: "01700000000", name: "Private customer", phone: "01700000000"
+    });
   });
 
   const admin = testEnv.authenticatedContext(adminUid).firestore();
@@ -53,6 +56,15 @@ try {
   await assertSucceeds(updateDoc(doc(admin, "users", adminUid, "orders", "existing"), { price: 1300 }));
   await assertSucceeds(deleteDoc(doc(admin, "users", adminUid, "orders", "existing")));
   await assertFails(getDoc(doc(admin, "users", otherUid, "orders", "private")));
+
+  // Customer profiles are private to the owning Admin, never visible to staff/customers.
+  await assertSucceeds(getDoc(doc(admin, "customerProfiles", adminUid, "items", "profile-1")));
+  await assertSucceeds(setDoc(doc(admin, "customerProfiles", adminUid, "items", "profile-2"), { name: "New profile" }));
+  await assertFails(getDoc(doc(admin, "customerProfiles", otherUid, "items", "profile-1")));
+  await assertFails(getDoc(doc(staff, "customerProfiles", adminUid, "items", "profile-1")));
+  await assertFails(setDoc(doc(staff, "customerProfiles", staffUid, "items", "forged"), { name: "forged" }));
+  await assertFails(getDoc(doc(customer, "customerProfiles", adminUid, "items", "profile-1")));
+  await assertFails(getDoc(doc(anonymous, "customerProfiles", adminUid, "items", "profile-1")));
 
   // Admin notifications: own read access and read-flag-only updates.
   await assertSucceeds(getDocs(collection(admin, "adminNotifications", adminUid, "items")));
@@ -95,7 +107,7 @@ try {
   await assertSucceeds(getDoc(doc(anonymous, "storeProducts", "legacy-public")));
   await assertFails(getDoc(doc(anonymous, "storeOrders", "web_order")));
 
-  console.log("Firestore Rules tests passed: Admin, Staff, customer, anonymous, notifications, products and order isolation.");
+  console.log("Firestore Rules tests passed: Admin, Staff, customer, anonymous, private customer profiles, notifications, products and order isolation.");
 } finally {
   await testEnv.cleanup();
 }
