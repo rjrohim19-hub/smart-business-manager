@@ -1826,6 +1826,7 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   <article class="bi-card"><h3>আটকে থাকা বকেয়া</h3><div class="bi-value" id="sbmBiDue">৳০</div><div class="bi-sub" id="sbmBiDueNote">যেসব অর্ডারে টাকা বাকি আছে</div></article>
   <article class="bi-card"><h3>রিটার্ন ঝুঁকি</h3><div class="bi-value" id="sbmBiReturnRisk">০%</div><div class="bi-sub" id="sbmBiReturnNote">মোট অর্ডারের তুলনায় রিটার্ন</div></article>
   <article class="bi-card bi-wide"><h3>Profit Leak Detector · লাভ কমার জায়গা</h3><div class="bi-list" id="sbmBiLeaks"></div></article>
+  <article class="bi-card bi-wide"><h3>Automatic Business Auditor · হিসাব যাচাই</h3><div class="bi-list" id="sbmBiAudit"></div></article>
   <article class="bi-card bi-wide"><h3>Customer Intelligence · কাস্টমার আচরণ</h3><div class="bi-list" id="sbmBiCustomers"></div></article>
   <article class="bi-card bi-wide"><h3>Courier Risk Analyzer</h3><div class="bi-list" id="sbmBiCourier"></div></article>
   <article class="bi-card bi-wide"><h3>Sales Forecast · বিক্রির প্রবণতা</h3><div class="bi-list" id="sbmBiForecast"></div></article>
@@ -1848,7 +1849,7 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
  function render(){
   if(!Array.isArray(window.orders)&&typeof orders==="undefined")return;
   const data=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
-  const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status!=="Delivery Done"&&o.status!=="Returned");
+  const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status==="Pending");
   const dueFn=o=>typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0));
   const totalFn=o=>typeof total==="function"?total(o):Number(o.price||0)+Number(o.shipping||0);
   const profitFn=o=>typeof orderProfit==="function"?orderProfit(o):0;
@@ -1857,7 +1858,7 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   const denominator=valid.length,returnRate=denominator?returned.length/denominator*100:0;
   let score=denominator?Math.max(0,Math.min(100,Math.round(100-(returnRate*.7)-(dueOrders.length/denominator*25)-(pending.length/denominator*12)))):null;
   setBi("sbmBiHealth",score===null?"ডেটা নেই":score+"/100");
-  setBi("sbmBiHealthNote",score===null?"অন্তত কিছু অর্ডার হলে স্কোর দেখা যাবে":score>=80?"ব্যবসার অবস্থা ভালো":score>=55?"কিছু জায়গায় উন্নতি প্রয়োজন":"বকেয়া ও রিটার্নের দিকে নজর দিন");
+  setBi("sbmBiHealthNote",score===null?"অন্তত কিছু অর্ডার হলে স্কোর দেখা যাবে":(denominator<10?"কম ডেটা · প্রাথমিক স্কোর · ":"")+(score>=80?"ব্যবসার অবস্থা ভালো":score>=55?"কিছু জায়গায় উন্নতি প্রয়োজন":"বকেয়া ও রিটার্নের দিকে নজর দিন"));
   setBi("sbmBiProfit",moneyBi(profit));setBi("sbmBiDue",moneyBi(dueSum));setBi("sbmBiDueNote",dueOrders.length+"টি অর্ডারে বকেয়া রয়েছে");
   setBi("sbmBiReturnRisk",returnRate.toFixed(1)+"%");setBi("sbmBiReturnNote",returned.length+"টি রিটার্ন / "+denominator+"টি মোট অর্ডার");
   const leaks=[];
@@ -1866,6 +1867,21 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   if(pending.length)leaks.push(rowBi("এখনো সম্পন্ন হয়নি",pending.length+"টি অর্ডার"));
   if(!leaks.length)leaks.push(rowBi("বড় কোনো সতর্কতা নেই","বর্তমান ডেটায়"));
   $bi("sbmBiLeaks").innerHTML=leaks.join("");
+  const audit=[];
+  const idCounts=new Map();valid.forEach(o=>{const k=String(o.id||"").trim();if(k)idCounts.set(k,(idCounts.get(k)||0)+1)});
+  const duplicateIds=[...idCounts.values()].filter(n=>n>1).reduce((n,v)=>n+v-1,0);
+  const missingPhone=valid.filter(o=>!String(o.phone||"").trim()).length;
+  const missingName=valid.filter(o=>!String(o.name||"").trim()).length;
+  const invalidMoney=valid.filter(o=>["price","shipping","paid","cost","courierCost","returnCost"].some(k=>o[k]!==undefined&&(!Number.isFinite(Number(o[k]))||Number(o[k])<0))).length;
+  const overpaid=valid.filter(o=>Number(o.paid||0)>totalFn(o)).length;
+  if(duplicateIds)audit.push(rowBi("সম্ভাব্য ডুপ্লিকেট অর্ডার আইডি",duplicateIds+"টি রেকর্ড"));
+  if(missingPhone)audit.push(rowBi("ফোন নম্বর নেই",missingPhone+"টি অর্ডার"));
+  if(missingName)audit.push(rowBi("কাস্টমারের নাম নেই",missingName+"টি অর্ডার"));
+  if(invalidMoney)audit.push(rowBi("অস্বাভাবিক/ঋণাত্মক টাকার মান",invalidMoney+"টি অর্ডার"));
+  if(overpaid)audit.push(rowBi("মোট টাকার চেয়ে জমা বেশি",overpaid+"টি অর্ডার"));
+  if(!audit.length)audit.push(rowBi("প্রাথমিক যাচাই", "কোনো সাধারণ অসঙ্গতি ধরা পড়েনি"));
+  audit.push(rowBi("যাচাই করা হয়েছে",valid.length+"টি অর্ডার · শুধু সতর্কতা, কোনো তথ্য পরিবর্তন নয়"));
+  $bi("sbmBiAudit").innerHTML=audit.join("");
   const customers=new Map();
   valid.forEach(o=>{const key=String(o.phone||o.name||"অজানা").trim().toLowerCase();let c=customers.get(key);if(!c){c={name:o.name||"অজানা",count:0,sales:0,due:0};customers.set(key,c)}c.count++;if(o.status==="Delivery Done")c.sales+=Number(o.price||0);c.due+=dueFn(o)});
   const cs=[...customers.values()],repeat=cs.filter(c=>c.count>1).sort((a,b)=>b.count-a.count).slice(0,3);
@@ -1873,7 +1889,7 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
   const couriers=new Map();valid.forEach(o=>{const k=o.courier||o.delivery||"উল্লেখ নেই";const c=couriers.get(k)||{n:0,r:0};c.n++;if(o.status==="Returned")c.r++;couriers.set(k,c)});
   $bi("sbmBiCourier").innerHTML=couriers.size?[...couriers].map(([k,c])=>rowBi(String(k).replace(/[<>&"]/g,""),c.n+"টি অর্ডার · রিটার্ন "+(c.r/c.n*100).toFixed(1)+"%")).join(""):rowBi("কুরিয়ার তথ্য নেই","অর্ডারে কুরিয়ারের নাম যোগ হলে বিশ্লেষণ হবে");
   const dates=valid.map(o=>new Date(o.date||0)).filter(d=>Number.isFinite(d.getTime())&&d.getTime()>0);
-  if(dates.length){const start=new Date(Math.min(...dates.map(d=>d.getTime()))),end=new Date(Math.max(...dates.map(d=>d.getTime())));const days=Math.max(1,Math.ceil((end-start)/86400000)+1),sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),avg=sales/days;setBi("sbmBiForecast", "সময়কাল: "+days+" দিন · সম্পন্ন অর্ডার: "+delivered.length+" · দৈনিক গড় বিক্রি: "+moneyBi(avg)+" · পরের ৩০ দিনের সরল অনুমান: "+moneyBi(avg*30));}
+  if(dates.length){const start=new Date(Math.min(...dates.map(d=>d.getTime()))),end=new Date(Math.max(...dates.map(d=>d.getTime())));const days=Math.max(1,Math.ceil((end-start)/86400000)+1),sales=delivered.reduce((n,o)=>n+Number(o.price||0),0),avg=sales/days;setBi("sbmBiForecast", "সময়কাল: "+days+" দিন · সম্পন্ন অর্ডার: "+delivered.length+" · দৈনিক গড় বিক্রি: "+moneyBi(avg)+" · পরের ৩০ দিনের সরল অনুমান: "+moneyBi(avg*30)+(delivered.length<10?" · নমুনা কম, নির্ভরযোগ্য পূর্বাভাস নয়":" · সরল গড়ভিত্তিক, নিশ্চিত পূর্বাভাস নয়"));}
   else setBi("sbmBiForecast","যথেষ্ট তারিখযুক্ত অর্ডার পাওয়া যায়নি।");
   const deliveredCount=delivered.length,extra=deliveredCount?Math.round(profit/deliveredCount*.1):0;
   setBi("sbmBiWhatIf",deliveredCount?"+ "+moneyBi(extra):"ডেটা নেই");
