@@ -121,7 +121,8 @@ The following is implemented on `feature/business-intelligence-ultimate` and rem
 - Courier analysis now excludes orders with no recorded courier, separates delivered/returned/pending counts, and marks small outcome samples.
 - Delivery exception review flags pending orders older than seven days, courier-assigned pending orders without a tracking number, and pending orders with missing/invalid dates. These are review prompts, not live courier tracking.
 - Read-only order timeline view reconstructs available creation, status-history and payment-ledger entries from existing order records. It does not claim to persist a new append-only event log; legacy gaps remain visible.
-- Existing customer profile UI and local profile notes/tags remain in place; the isolated customer domain module is not yet connected to Firebase or the live UI.
+- Customer profile UI now mirrors owner profile fields (name, phone, address, notes and tags) to the signed-in admin UID under `businessData/{uid}/customerProfiles`, while retaining local-first behavior. Cloud merge uses `updatedAt`; profile sync failure does not block order/payment operations. Full normalized Customer 360 ledger integration and cross-device/browser runtime verification remain outstanding.
+- The existing `adminNotifications/{uid}/items` inbox now opens in an in-app modal, displays the latest 20 records, and allows marking individual items read using the existing restricted `read`-only Firestore update. This surfaces existing server-created notifications; automatic generation of all planned business/payment/due/audit event types is still outstanding.
 
 Not yet release-complete: authenticated timeline persistence, full Customer 360 ledger integration, notification center integration, verified courier lifecycle/API integration, business memory and command-center actions, end-to-end browser regression testing, and security/rules review.
 
