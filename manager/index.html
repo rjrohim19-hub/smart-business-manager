@@ -1928,6 +1928,10 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
 </main>
 </div>
 
+<div class="modal-backdrop" id="storeNotificationModal" role="dialog" aria-modal="true" aria-labelledby="storeNotificationTitle" onclick="if(event.target===this)closeStoreNotifications()">
+ <div class="glass modal-card"><div class="panel-title"><h3 id="storeNotificationTitle">নোটিফিকেশন</h3><button class="btn secondary" type="button" onclick="closeStoreNotifications()">বন্ধ করুন ✕</button></div><div id="storeNotificationBody"></div></div>
+</div>
+
 <div class="modal-backdrop" id="customerModal" onclick="if(event.target===this)closeCustomerModal()">
  <div class="glass modal-card">
   <div class="panel-title"><h3 id="customerModalTitle">কাস্টমার বিস্তারিত</h3><button class="btn secondary" onclick="closeCustomerModal()">বন্ধ করুন ✕</button></div>
@@ -2105,13 +2109,23 @@ async function openStoreNotifications(){
  if(!db||!currentUser)return;
  try{
   const ref=db.collection("adminNotifications").doc(currentUser.uid).collection("items");
-  const snap=await ref.orderBy("createdAt","desc").limit(10).get();
-  if(snap.empty){alert("নতুন কোনো অনলাইন অর্ডার নোটিফিকেশন নেই।");return}
-  const lines=snap.docs.map(d=>{const x=d.data();return (x.read?"":"● ")+(x.title||"নতুন অর্ডার")+" — "+(x.message||x.orderId||"")});
-  alert(lines.join("\\n"));
-  const batch=db.batch();snap.docs.filter(d=>!d.data().read).forEach(d=>batch.update(d.ref,{read:true}));await batch.commit();await loadStoreNotifications();
+  const snap=await ref.orderBy("createdAt","desc").limit(20).get();
+  $("storeNotificationTitle").textContent="নোটিফিকেশন";
+  const body=$("storeNotificationBody");
+  if(!body)return;
+  if(snap.empty){body.innerHTML='<div class="empty" style="padding:24px">এখনো কোনো নোটিফিকেশন নেই।</div>'}
+  else{
+   body.innerHTML='<div class="notification-list">'+snap.docs.map(d=>{const x=d.data()||{},raw=x.createdAt,dt=raw&&typeof raw.toDate==="function"?raw.toDate():new Date(raw||0),date=Number.isNaN(dt.getTime())?"":dt.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});return '<article class="glass panel" style="padding:12px;margin:8px 0;border-color:'+(x.read?'var(--line)':'var(--accent)')+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>'+esc(x.title||"নতুন নোটিফিকেশন")+'</b><small>'+esc(date)+'</small></div><p style="margin:8px 0">'+esc(x.message||x.orderId||"")+'</p>'+(x.read?'<small class="note">পড়া হয়েছে</small>':'<button type="button" class="btn secondary" data-notification-id="'+esc(d.id)+'" onclick="markStoreNotificationRead(this.dataset.notificationId)">পড়া হয়েছে</button>')+'</article>'}).join("")+'</div>';
+  }
+  $("storeNotificationModal").classList.add("show");
  }catch(e){console.error(e);alert("নোটিফিকেশন লোড করা যায়নি।")}
 }
+async function markStoreNotificationRead(id){
+ if(!db||!currentUser||!id)return;
+ try{await db.collection("adminNotifications").doc(currentUser.uid).collection("items").doc(String(id)).update({read:true});await openStoreNotifications();await loadStoreNotifications()}
+ catch(e){console.error(e);alert("নোটিফিকেশন আপডেট করা যায়নি।")}
+}
+function closeStoreNotifications(){$("storeNotificationModal")?.classList.remove("show")}
 async function loadCloudOrders(){
  if(!db||!currentUser)return;
  try{
