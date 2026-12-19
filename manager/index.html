@@ -2774,9 +2774,7 @@ function runDedicatedInvoicePrint(){
  const preview=$("dedicatedInvoicePreview");if(!preview||!preview.innerHTML.trim()){alert("ইনভয়েস পাওয়া যায়নি।");return}
  const invoiceId=(preview.innerText.match(/Invoice ID:\s*([^\n]+)/i)||[])[1]||"Invoice";
  const w=window.open("","_blank","width=850,height=700");if(!w){alert("পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
- w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(invoiceId)+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172033}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #d8e0ea;padding:10px;text-align:left}p{line-height:1.6}@page{size:A4;margin:14mm}</style></head><body>'+preview.innerHTML+'
-
-</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
+ w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(invoiceId)+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172033}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #d8e0ea;padding:10px;text-align:left}p{line-height:1.6}@page{size:A4;margin:14mm}</style></head><body>'+preview.innerHTML+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
 }
 function downloadOrderInvoice(){runDedicatedInvoicePrint();suiteLog("Invoice PDF download","Invoice saved through browser print dialog")}
 function printOrderInvoice(){runDedicatedInvoicePrint();suiteLog("Invoice print","Dedicated invoice page")}
