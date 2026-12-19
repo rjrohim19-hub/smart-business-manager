@@ -2384,7 +2384,6 @@ function showOrderTimeline(id){
  history.forEach(item=>add(item.date,"স্ট্যাটাস: "+String(item.status||"তথ্য নেই"),"অর্ডারের অবস্থা পরিবর্তন","status"));
  const payments=paymentLedger(o);
  payments.forEach(item=>add(item.date,"পেমেন্ট: "+money(item.amount),String(item.method||"পেমেন্ট")+(item.note?" · "+item.note:""),"payment"));
- if(String(o.trackingNumber||"").trim())add(o.date,"ট্র্যাকিং নম্বর সংরক্ষিত",String(o.courier||"কুরিয়ার")+" · "+String(o.trackingNumber),"courier");
  events.sort((a,b)=>(a.stamp?.getTime()||0)-(b.stamp?.getTime()||0));
  const rows=events.map(item=>'<div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,rgba(148,163,184,.18))"><div style="width:10px;height:10px;flex:0 0 10px;border-radius:50%;margin-top:6px;background:'+(item.kind==="payment"?"#12d6a0":item.kind==="status"?"#55baff":"#a58bff")+'"></div><div style="min-width:0"><b>'+esc(item.title)+'</b><div class="bi-sub">'+esc(item.stamp?item.stamp.toLocaleString("bn-BD"):"তারিখ সংরক্ষিত নেই")+'</div><div style="font-size:13px;margin-top:4px;overflow-wrap:anywhere">'+esc(item.detail)+'</div></div></div>').join("");
  const courier='<div class="report-box" style="margin-bottom:12px"><b>কুরিয়ার তথ্য</b><div class="bi-sub">'+esc(o.courier||"কুরিয়ার উল্লেখ নেই")+' · ট্র্যাকিং: '+esc(o.trackingNumber||"নেই")+'</div></div>';
