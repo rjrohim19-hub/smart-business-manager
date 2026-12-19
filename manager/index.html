@@ -1178,6 +1178,34 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #dashboard .dashboard-middle>.customer-panel{padding:12px!important;}
 }
 </style>
+
+<style id="simple-navigation-refresh">
+/* Simple, grouped navigation: keep everyday tasks visible and advanced tools tucked away. */
+#sidebar .nav{gap:5px;flex:1 1 auto}
+#sidebar .nav>button{min-height:45px}
+#sidebar .nav-group{margin-top:7px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.035);overflow:hidden}
+#sidebar .nav-group>summary{min-height:45px;display:flex;align-items:center;gap:10px;padding:6px 10px;list-style:none;cursor:pointer;color:#f2f6fb;font:600 14px 'Hind Siliguri',sans-serif}
+#sidebar .nav-group>summary::-webkit-details-marker{display:none}
+#sidebar .nav-group>summary:after{content:'⌄';margin-left:auto;color:#c7d5e4;font-size:18px;transition:transform .18s}
+#sidebar .nav-group[open]>summary:after{transform:rotate(180deg)}
+#sidebar .nav-group>summary .ico{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.09);font-size:17px}
+#sidebar .nav-group-count{margin-left:auto;color:#aebed0;font:11px 'Hind Siliguri',sans-serif;white-space:nowrap}
+#sidebar .nav-group[open] .nav-group-count{display:none}
+#sidebar .nav-group-items{padding:2px 6px 7px;border-top:1px solid rgba(255,255,255,.09)}
+#sidebar .nav-group-items button{min-height:39px;padding:5px 8px;gap:8px;font-size:13px;border-radius:10px}
+#sidebar .nav-group-items button .ico{width:27px;height:27px;min-width:27px;font-size:15px;border-radius:8px}
+#sidebar .nav-group-items button .nav-label{font-size:13px}
+.sidebar:not(.expanded) .nav-group>summary{justify-content:center;padding:6px 0}
+.sidebar:not(.expanded) .nav-group>summary .nav-label,.sidebar:not(.expanded) .nav-group-count{display:none}
+.sidebar:not(.expanded) .nav-group>summary:after{display:none}
+.sidebar:not(.expanded) .nav-group-items button{justify-content:center;padding:5px 0}
+@media(max-width:850px){
+ #sidebar .nav{overflow:visible}
+ #sidebar .nav-label,#sidebar .side-group-label,#sidebar .side-search input{display:block}
+ #sidebar .nav-group>summary{min-height:41px;font-size:14px}
+ #sidebar .nav-group-items button{min-height:38px}
+}
+</style>
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
@@ -1206,21 +1234,25 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
   <button class="side-collapse" type="button" onclick="toggleSidebarWidth()" aria-label="সাইডবার বড় বা ছোট করুন" title="সাইডবার বড় বা ছোট করুন">‹</button>
  </div>
  <label class="side-search"><span>⌕</span><input id="sidebarSearch" type="search" placeholder="পেজ খুঁজুন..." aria-label="মেনু খুঁজুন"><kbd>⌕</kbd></label>
- <div class="side-group-label">মূল মেনু</div>
- <nav class="nav">
-  <button class="active" data-page="dashboard" title="হোম ড্যাশবোর্ড"><span class="ico">⌂</span><span class="nav-label">হোম ড্যাশবোর্ড</span></button>
+ <div class="side-group-label">প্রধান কাজ</div>
+ <nav class="nav" aria-label="প্রধান কাজ">
+  <button class="active" data-page="dashboard" title="হোম"><span class="ico">⌂</span><span class="nav-label">হোম</span></button>
   <button data-page="neworder" title="নতুন অর্ডার"><span class="ico">＋</span><span class="nav-label">নতুন অর্ডার</span></button>
-  <button data-page="orders" title="অর্ডার লিস্ট"><span class="ico">▣</span><span class="nav-label">অর্ডার লিস্ট</span></button>
-  <button data-page="customers" title="কাস্টমার হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার হিসাব</span></button>
-  <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
-  <button data-page="growthhub" title="স্মার্ট গ্রোথ সেন্টার"><span class="ico">🚀</span><span class="nav-label">স্মার্ট গ্রোথ সেন্টার</span></button>
-  <button data-page="aibrain" title="AI Business Brain"><span class="ico">🧠</span><span class="nav-label">AI Business Brain</span></button>
-  <button data-page="businesssuite" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
-  <button type="button" title="AI Assistant" onclick="location.href='./knowledge-center.html'"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
-  
-  <button data-page="reports" title="রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
-  <button data-page="backup" title="ডাউনলোড & ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ডাউনলোড & ব্যাকআপ</span></button>
-  <button data-page="settings" title="সেটিংস"><span class="ico">⚙</span><span class="nav-label">সেটিংস</span></button>
+  <button data-page="orders" title="সব অর্ডার"><span class="ico">▣</span><span class="nav-label">অর্ডার লিস্ট</span></button>
+  <button data-page="customers" title="কাস্টমার ও বাকি হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার ও বাকি হিসাব</span></button>
+  <button data-page="reports" title="বিক্রি ও লাভ-ক্ষতির রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
+  <details class="nav-group" id="otherFeaturesGroup">
+   <summary><span class="ico">☷</span><span class="nav-label">অন্যান্য ফিচার</span><span class="nav-group-count">আরও ৬টি</span></summary>
+   <div class="nav-group-items">
+    <button data-page="smarttools" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
+    <button data-page="growthhub" title="স্মার্ট গ্রোথ সেন্টার"><span class="ico">🚀</span><span class="nav-label">গ্রোথ সেন্টার</span></button>
+    <button data-page="aibrain" title="AI Business Brain"><span class="ico">🧠</span><span class="nav-label">AI Business Brain</span></button>
+    <button data-page="businesssuite" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
+    <button type="button" title="AI Assistant" onclick="location.href='./knowledge-center.html'"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
+    <button data-page="backup" title="ডাউনলোড ও ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ব্যাকআপ</span></button>
+    <button data-page="settings" title="সেটিংস"><span class="ico">⚙</span><span class="nav-label">সেটিংস</span></button>
+   </div>
+  </details>
  </nav>
  <div class="side-extra">
   <button type="button" title="Seller Store Admin" onclick="location.href='/store/admin.html'"><span class="ico">🛍️</span><span class="nav-label">Seller Store Admin</span></button>
@@ -1850,8 +1882,15 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
  const setBi=(id,value)=>{const el=$bi(id);if(el)el.textContent=value};
  const rowBi=(label,value)=>'<div class="bi-row"><span>'+label+'</span><b>'+value+'</b></div>';
  function render(){
-  if(!Array.isArray(window.orders)&&typeof orders==="undefined")return;
-  const data=Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"?orders:[]);
+  // Always normalize the source before using array methods. The main app
+  // keeps orders in a lexical variable and can recover malformed cached data.
+  const data=typeof ensureOrdersArray==="function"
+   ? ensureOrdersArray()
+   : (Array.isArray(window.orders)?window.orders:(typeof orders!=="undefined"&&Array.isArray(orders)?orders:[]));
+  if(!Array.isArray(data)){
+   console.error("Business Intelligence: orders source is not an array; rendering an empty safe state.");
+   return;
+  }
   const valid=data.filter(o=>o&&typeof o==="object"),delivered=valid.filter(o=>o.status==="Delivery Done"),returned=valid.filter(o=>o.status==="Returned"),pending=valid.filter(o=>o.status==="Pending");
   const dueFn=o=>typeof due==="function"?due(o):Math.max(0,Number(o.price||0)+Number(o.shipping||0)-Number(o.paid||0));
   const totalFn=o=>typeof total==="function"?total(o):Number(o.price||0)+Number(o.shipping||0);
@@ -2203,10 +2242,10 @@ function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdr
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
 function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches){closeMobileMenu();return;}const side=$("sidebar");side.classList.toggle("expanded");localStorage.setItem("sbmSidebarExpanded",side.classList.contains("expanded")?"1":"0");}
 (function(){const side=$("sidebar");if(side&&localStorage.getItem("sbmSidebarExpanded")==="1")side.classList.add("expanded");})();
-(function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});});})();
+(function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase(),group=$("otherFeaturesGroup");document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});if(group){group.open=!!q&&Array.from(group.querySelectorAll("button")).some(b=>b.style.display!=="none");}});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
-function showPage(id,options={}){const target=document.getElementById(id);if(!target||!target.classList.contains("page"))return;const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id){previousPageId=currentPage;if(!options.fromHistory){try{history.pushState({...(history.state||{}),sbmPage:id},"","#"+id)}catch(e){console.warn("Navigation history unavailable:",e)}}}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));target.classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="aibrain")renderAIBrain();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
+function showPage(id,options={}){const target=document.getElementById(id);if(!target||!target.classList.contains("page"))return;const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id){previousPageId=currentPage;if(!options.fromHistory){try{history.pushState({...(history.state||{}),sbmPage:id},"","#"+id)}catch(e){console.warn("Navigation history unavailable:",e)}}}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));target.classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));document.querySelectorAll(".mobile-bottom-nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="aibrain")renderAIBrain();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
 const initialActivePage=document.querySelector(".page.active")?.id||"dashboard";
 try{history.replaceState({...(history.state||{}),sbmPage:initialActivePage},"",location.pathname+location.search+"#"+initialActivePage)}catch(e){console.warn("Navigation history initialization failed:",e)}
 window.addEventListener("popstate",event=>{const pageId=event.state?.sbmPage;if(pageId&&document.getElementById(pageId)?.classList.contains("page"))showPage(pageId,{fromHistory:true});else showPage("dashboard",{fromHistory:true})});
@@ -3029,6 +3068,71 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   <div class="confirm-actions"><button type="button" class="confirm-cancel" onclick="closeWhatsAppComposer()">বাতিল</button><button type="button" class="confirm-delete" style="background:linear-gradient(120deg,#20c878,#12804d)" onclick="sendWhatsAppTemplate()">WhatsApp খুলুন</button></div>
   <small style="display:block;margin-top:10px;opacity:.8">মেসেজটি WhatsApp-এ প্রস্তুত হবে; পাঠানোর আগে আপনাকে Send চাপতে হবে।</small>
  </div></div>
+
+<!-- Premium five-item mobile bottom navigation -->
+<nav class="mobile-bottom-nav" aria-label="মোবাইল প্রধান মেনু">
+ <button type="button" data-page="dashboard" class="active" aria-label="হোম" onclick="showPage('dashboard')"><span class="mobile-nav-icon">⌂</span><span>হোম</span></button>
+ <button type="button" data-page="neworder" aria-label="নতুন অর্ডার" onclick="showPage('neworder')"><span class="mobile-nav-icon">＋</span><span>নতুন অর্ডার</span></button>
+ <button type="button" data-page="orders" aria-label="অর্ডার লিস্ট" onclick="showPage('orders')"><span class="mobile-nav-icon">▣</span><span>অর্ডার</span></button>
+ <button type="button" data-page="customers" aria-label="কাস্টমার ও বাকি হিসাব" onclick="showPage('customers')"><span class="mobile-nav-icon">♟</span><span>কাস্টমার</span></button>
+ <button type="button" data-page="reports" aria-label="রিপোর্ট" onclick="showPage('reports')"><span class="mobile-nav-icon">▥</span><span>রিপোর্ট</span></button>
+</nav>
+<style id="premium-mobile-bottom-navigation">
+.mobile-bottom-nav{display:none}
+@media(max-width:850px){
+ .mobile-bottom-nav{
+  position:fixed!important;z-index:1100!important;left:10px!important;right:10px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  min-height:67px!important;padding:7px 5px!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
+  border:1px solid rgba(190,220,255,.28)!important;border-radius:23px!important;
+  background:linear-gradient(135deg,rgba(226,241,255,.19),rgba(25,49,79,.68) 48%,rgba(12,24,43,.78))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.07)!important;
+ }
+ .mobile-bottom-nav button{
+  position:relative!important;min-width:0!important;min-height:51px!important;padding:5px 1px!important;
+  border:1px solid transparent!important;border-radius:16px!important;background:transparent!important;
+  color:rgba(231,241,255,.78)!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  font-family:'Hind Siliguri',sans-serif!important;font-size:9px!important;font-weight:600!important;
+  line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,color .32s,box-shadow .32s!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+ }
+ .mobile-bottom-nav button .mobile-nav-icon{
+  width:29px!important;height:27px!important;display:grid!important;place-items:center!important;
+  border-radius:10px!important;font-family:Arial,sans-serif!important;font-size:22px!important;font-weight:500!important;
+  line-height:1!important;color:inherit!important;
+  transition:transform .38s cubic-bezier(.18,.9,.25,1.35),background .32s,filter .32s!important;
+ }
+ .mobile-bottom-nav button:active{transform:scale(.91)!important}
+ .mobile-bottom-nav button:active .mobile-nav-icon{transform:scale(.82)!important}
+ .mobile-bottom-nav button.active{
+  color:#fff!important;border-color:rgba(123,199,255,.32)!important;
+  background:linear-gradient(145deg,rgba(79,166,255,.3),rgba(26,103,185,.18))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 18px rgba(39,145,255,.15)!important;
+ }
+ .mobile-bottom-nav button.active .mobile-nav-icon{
+  color:#fff!important;background:linear-gradient(145deg,rgba(93,190,255,.48),rgba(31,111,218,.3))!important;
+  box-shadow:0 0 15px rgba(44,161,255,.28),inset 0 1px 0 rgba(255,255,255,.3)!important;
+  transform:translateY(-1px) scale(1.04)!important;filter:drop-shadow(0 0 5px rgba(92,190,255,.4))!important;
+ }
+ .mobile-bottom-nav button.active:after{content:"";position:absolute;top:2px;left:50%;width:15px;height:2px;border-radius:3px;background:#9bdcff;box-shadow:0 0 9px #58baff;transform:translateX(-50%)}
+ .main,body:has(.sidebar.expanded) .main{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+ /* Five everyday actions stay in the bottom glass bar; drawer is for everything else. */
+ .sidebar .side-group-label{display:none!important}
+ .sidebar .nav>button[data-page]{display:none!important}
+ .sidebar .nav{gap:6px!important}
+ .sidebar .nav-group{margin-top:4px!important}
+}
+@media(max-width:360px){
+ .mobile-bottom-nav{left:6px!important;right:6px!important;padding:6px 3px!important;min-height:63px!important}
+ .mobile-bottom-nav button{font-size:8px!important}
+ .mobile-bottom-nav button .mobile-nav-icon{font-size:20px!important;width:26px!important}
+}
+@media(prefers-reduced-motion:reduce){.mobile-bottom-nav button,.mobile-bottom-nav button .mobile-nav-icon{transition:none!important}}
+</style>
 
 </body>
      </html>
