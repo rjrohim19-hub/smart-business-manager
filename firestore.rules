@@ -26,9 +26,15 @@ service cloud.firestore {
       allow list, create, update, delete: if false;
     }
 
-    // Existing Smart Business Manager team data permissions.
-    match /businessData/{document=**} {
-      allow read, write: if isTeamMember();
+    // Legacy businessData is no longer broadly accessible to every team member.
+    // Customer profiles stay Admin-only while they are migrated from this legacy path.
+    match /businessData/{userId}/customerProfiles/{profileId} {
+      allow read, write: if isAdmin() && request.auth.uid == userId;
+    }
+
+    // Cloud backups are private to the owning Admin.
+    match /businessData/{userId}/backups/{backupId} {
+      allow read, write: if isAdmin() && request.auth.uid == userId;
     }
 
     // Private customer profiles: only the owning Admin can access them.
