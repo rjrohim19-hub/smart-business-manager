@@ -2775,70 +2775,7 @@ function runDedicatedInvoicePrint(){
  const invoiceId=(preview.innerText.match(/Invoice ID:\s*([^\n]+)/i)||[])[1]||"Invoice";
  const w=window.open("","_blank","width=850,height=700");if(!w){alert("পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
  w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(invoiceId)+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172033}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #d8e0ea;padding:10px;text-align:left}p{line-height:1.6}@page{size:A4;margin:14mm}</style></head><body>'+preview.innerHTML+'
-<!-- Premium five-item mobile bottom navigation -->
-<nav class="mobile-bottom-nav" aria-label="মোবাইল প্রধান মেনু">
- <button type="button" data-page="dashboard" class="active" aria-label="হোম" onclick="showPage('dashboard')"><span class="mobile-nav-icon">⌂</span><span>হোম</span></button>
- <button type="button" data-page="neworder" aria-label="নতুন অর্ডার" onclick="showPage('neworder')"><span class="mobile-nav-icon">＋</span><span>নতুন অর্ডার</span></button>
- <button type="button" data-page="orders" aria-label="অর্ডার লিস্ট" onclick="showPage('orders')"><span class="mobile-nav-icon">▣</span><span>অর্ডার</span></button>
- <button type="button" data-page="customers" aria-label="কাস্টমার ও বাকি হিসাব" onclick="showPage('customers')"><span class="mobile-nav-icon">♟</span><span>কাস্টমার</span></button>
- <button type="button" data-page="reports" aria-label="রিপোর্ট" onclick="showPage('reports')"><span class="mobile-nav-icon">▥</span><span>রিপোর্ট</span></button>
-</nav>
-<style id="premium-mobile-bottom-navigation">
-.mobile-bottom-nav{display:none}
-@media(max-width:850px){
- .mobile-bottom-nav{
-  position:fixed!important;z-index:1100!important;left:10px!important;right:10px!important;
-  bottom:calc(8px + env(safe-area-inset-bottom))!important;
-  min-height:67px!important;padding:7px 5px!important;box-sizing:border-box!important;
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
-  border:1px solid rgba(190,220,255,.28)!important;border-radius:23px!important;
-  background:linear-gradient(135deg,rgba(226,241,255,.19),rgba(25,49,79,.68) 48%,rgba(12,24,43,.78))!important;
-  -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
-  box-shadow:0 12px 35px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.07)!important;
- }
- .mobile-bottom-nav button{
-  position:relative!important;min-width:0!important;min-height:51px!important;padding:5px 1px!important;
-  border:1px solid transparent!important;border-radius:16px!important;background:transparent!important;
-  color:rgba(231,241,255,.78)!important;display:flex!important;flex-direction:column!important;
-  align-items:center!important;justify-content:center!important;gap:3px!important;
-  font-family:'Hind Siliguri',sans-serif!important;font-size:9px!important;font-weight:600!important;
-  line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;
-  transition:transform .32s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,color .32s,box-shadow .32s!important;
-  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
- }
- .mobile-bottom-nav button .mobile-nav-icon{
-  width:29px!important;height:27px!important;display:grid!important;place-items:center!important;
-  border-radius:10px!important;font-family:Arial,sans-serif!important;font-size:22px!important;font-weight:500!important;
-  line-height:1!important;color:inherit!important;
-  transition:transform .38s cubic-bezier(.18,.9,.25,1.35),background .32s,filter .32s!important;
- }
- .mobile-bottom-nav button:active{transform:scale(.91)!important}
- .mobile-bottom-nav button:active .mobile-nav-icon{transform:scale(.82)!important}
- .mobile-bottom-nav button.active{
-  color:#fff!important;border-color:rgba(123,199,255,.32)!important;
-  background:linear-gradient(145deg,rgba(79,166,255,.3),rgba(26,103,185,.18))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 18px rgba(39,145,255,.15)!important;
- }
- .mobile-bottom-nav button.active .mobile-nav-icon{
-  color:#fff!important;background:linear-gradient(145deg,rgba(93,190,255,.48),rgba(31,111,218,.3))!important;
-  box-shadow:0 0 15px rgba(44,161,255,.28),inset 0 1px 0 rgba(255,255,255,.3)!important;
-  transform:translateY(-1px) scale(1.04)!important;filter:drop-shadow(0 0 5px rgba(92,190,255,.4))!important;
- }
- .mobile-bottom-nav button.active:after{content:"";position:absolute;top:2px;left:50%;width:15px;height:2px;border-radius:3px;background:#9bdcff;box-shadow:0 0 9px #58baff;transform:translateX(-50%)}
- .main,body:has(.sidebar.expanded) .main{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
- /* Five everyday actions stay in the bottom glass bar; drawer is for everything else. */
- .sidebar .side-group-label{display:none!important}
- .sidebar .nav>button[data-page]{display:none!important}
- .sidebar .nav{gap:6px!important}
- .sidebar .nav-group{margin-top:4px!important}
-}
-@media(max-width:360px){
- .mobile-bottom-nav{left:6px!important;right:6px!important;padding:6px 3px!important;min-height:63px!important}
- .mobile-bottom-nav button{font-size:8px!important}
- .mobile-bottom-nav button .mobile-nav-icon{font-size:20px!important;width:26px!important}
-}
-@media(prefers-reduced-motion:reduce){.mobile-bottom-nav button,.mobile-bottom-nav button .mobile-nav-icon{transition:none!important}}
-</style>
+
 </body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
 }
 function downloadOrderInvoice(){runDedicatedInvoicePrint();suiteLog("Invoice PDF download","Invoice saved through browser print dialog")}
@@ -3133,6 +3070,71 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   <div class="confirm-actions"><button type="button" class="confirm-cancel" onclick="closeWhatsAppComposer()">বাতিল</button><button type="button" class="confirm-delete" style="background:linear-gradient(120deg,#20c878,#12804d)" onclick="sendWhatsAppTemplate()">WhatsApp খুলুন</button></div>
   <small style="display:block;margin-top:10px;opacity:.8">মেসেজটি WhatsApp-এ প্রস্তুত হবে; পাঠানোর আগে আপনাকে Send চাপতে হবে।</small>
  </div></div>
+
+<!-- Premium five-item mobile bottom navigation -->
+<nav class="mobile-bottom-nav" aria-label="মোবাইল প্রধান মেনু">
+ <button type="button" data-page="dashboard" class="active" aria-label="হোম" onclick="showPage('dashboard')"><span class="mobile-nav-icon">⌂</span><span>হোম</span></button>
+ <button type="button" data-page="neworder" aria-label="নতুন অর্ডার" onclick="showPage('neworder')"><span class="mobile-nav-icon">＋</span><span>নতুন অর্ডার</span></button>
+ <button type="button" data-page="orders" aria-label="অর্ডার লিস্ট" onclick="showPage('orders')"><span class="mobile-nav-icon">▣</span><span>অর্ডার</span></button>
+ <button type="button" data-page="customers" aria-label="কাস্টমার ও বাকি হিসাব" onclick="showPage('customers')"><span class="mobile-nav-icon">♟</span><span>কাস্টমার</span></button>
+ <button type="button" data-page="reports" aria-label="রিপোর্ট" onclick="showPage('reports')"><span class="mobile-nav-icon">▥</span><span>রিপোর্ট</span></button>
+</nav>
+<style id="premium-mobile-bottom-navigation">
+.mobile-bottom-nav{display:none}
+@media(max-width:850px){
+ .mobile-bottom-nav{
+  position:fixed!important;z-index:1100!important;left:10px!important;right:10px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  min-height:67px!important;padding:7px 5px!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;
+  border:1px solid rgba(190,220,255,.28)!important;border-radius:23px!important;
+  background:linear-gradient(135deg,rgba(226,241,255,.19),rgba(25,49,79,.68) 48%,rgba(12,24,43,.78))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
+  box-shadow:0 12px 35px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.07)!important;
+ }
+ .mobile-bottom-nav button{
+  position:relative!important;min-width:0!important;min-height:51px!important;padding:5px 1px!important;
+  border:1px solid transparent!important;border-radius:16px!important;background:transparent!important;
+  color:rgba(231,241,255,.78)!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  font-family:'Hind Siliguri',sans-serif!important;font-size:9px!important;font-weight:600!important;
+  line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,color .32s,box-shadow .32s!important;
+  -webkit-tap-highlight-color:transparent!important;touch-action:manipulation!important;
+ }
+ .mobile-bottom-nav button .mobile-nav-icon{
+  width:29px!important;height:27px!important;display:grid!important;place-items:center!important;
+  border-radius:10px!important;font-family:Arial,sans-serif!important;font-size:22px!important;font-weight:500!important;
+  line-height:1!important;color:inherit!important;
+  transition:transform .38s cubic-bezier(.18,.9,.25,1.35),background .32s,filter .32s!important;
+ }
+ .mobile-bottom-nav button:active{transform:scale(.91)!important}
+ .mobile-bottom-nav button:active .mobile-nav-icon{transform:scale(.82)!important}
+ .mobile-bottom-nav button.active{
+  color:#fff!important;border-color:rgba(123,199,255,.32)!important;
+  background:linear-gradient(145deg,rgba(79,166,255,.3),rgba(26,103,185,.18))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 18px rgba(39,145,255,.15)!important;
+ }
+ .mobile-bottom-nav button.active .mobile-nav-icon{
+  color:#fff!important;background:linear-gradient(145deg,rgba(93,190,255,.48),rgba(31,111,218,.3))!important;
+  box-shadow:0 0 15px rgba(44,161,255,.28),inset 0 1px 0 rgba(255,255,255,.3)!important;
+  transform:translateY(-1px) scale(1.04)!important;filter:drop-shadow(0 0 5px rgba(92,190,255,.4))!important;
+ }
+ .mobile-bottom-nav button.active:after{content:"";position:absolute;top:2px;left:50%;width:15px;height:2px;border-radius:3px;background:#9bdcff;box-shadow:0 0 9px #58baff;transform:translateX(-50%)}
+ .main,body:has(.sidebar.expanded) .main{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+ /* Five everyday actions stay in the bottom glass bar; drawer is for everything else. */
+ .sidebar .side-group-label{display:none!important}
+ .sidebar .nav>button[data-page]{display:none!important}
+ .sidebar .nav{gap:6px!important}
+ .sidebar .nav-group{margin-top:4px!important}
+}
+@media(max-width:360px){
+ .mobile-bottom-nav{left:6px!important;right:6px!important;padding:6px 3px!important;min-height:63px!important}
+ .mobile-bottom-nav button{font-size:8px!important}
+ .mobile-bottom-nav button .mobile-nav-icon{font-size:20px!important;width:26px!important}
+}
+@media(prefers-reduced-motion:reduce){.mobile-bottom-nav button,.mobile-bottom-nav button .mobile-nav-icon{transition:none!important}}
+</style>
 
 </body>
      </html>
