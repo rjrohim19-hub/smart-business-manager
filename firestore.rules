@@ -7,12 +7,6 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isTeamMember() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
-        && get(/databases/$(database)/documents/teamMembers/$(request.auth.uid)).data.role in ['admin', 'staff'];
-    }
-
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/teamMembers/$(request.auth.uid))
@@ -38,7 +32,7 @@ service cloud.firestore {
     }
 
     // Private customer profiles: only the owning Admin can access them.
-    // Kept outside businessData because that legacy tree is shared with staff.
+    // Kept in a separate owner-only path; legacy records are also owner-only during migration.
     match /customerProfiles/{userId}/items/{profileId} {
       allow read, write: if isAdmin() && request.auth.uid == userId;
     }
