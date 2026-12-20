@@ -2849,39 +2849,7 @@ function runDedicatedInvoicePrint(){
  const invoiceId=(preview.innerText.match(/Invoice ID:\s*([^\n]+)/i)||[])[1]||"Invoice";
  const w=window.open("","_blank","width=850,height=700");if(!w){alert("পপ-আপ অনুমতি দিন, তারপর আবার চেষ্টা করুন।");return}
  w.document.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>'+esc(invoiceId)+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172033}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #d8e0ea;padding:10px;text-align:left}p{line-height:1.6}@page{size:A4;margin:14mm}</style></head><body>'+preview.innerHTML+'
-<style id="global-search-theme-match">
-/* Keep the inline search visually identical to the active DAY / DUSK / NIGHT header. */
-.topbar .day-header-tools .day-header-icon.global-search-expanded{
-  background:var(--header-glass-bg,var(--header-icon-bg,rgba(255,255,255,.14)))!important;
-  border:1px solid var(--header-glass-border,var(--header-icon-border,rgba(255,255,255,.3)))!important;
-  color:var(--header-text,var(--text,#243044))!important;
-  box-shadow:var(--header-glass-shadow,0 8px 24px rgba(0,0,0,.16))!important;
-  backdrop-filter:blur(20px) saturate(1.25)!important;
-  -webkit-backdrop-filter:blur(20px) saturate(1.25)!important;
-}
-.global-search-expanded .global-search-symbol{color:var(--header-accent,var(--accent,#b58a4c))!important}
-.global-search-expanded input{color:var(--header-text,var(--text,#243044))!important;caret-color:var(--header-accent,var(--accent,#b58a4c))!important}
-.global-search-expanded input::placeholder{color:var(--header-muted,var(--muted,#8993a2))!important;opacity:1!important}
-.global-search-expanded .global-search-close{
-  background:var(--header-icon-bg,rgba(128,128,128,.13))!important;
-  border:1px solid var(--header-icon-border,rgba(255,255,255,.24))!important;
-  color:var(--header-text,var(--text,#243044))!important;
-}
-.global-search-inline-results-floating{
-  background:var(--header-glass-bg,var(--card,rgba(255,255,255,.97)))!important;
-  border:1px solid var(--header-glass-border,rgba(255,255,255,.35))!important;
-  color:var(--header-text,var(--text,#243044))!important;
-  box-shadow:var(--header-glass-shadow,0 18px 42px rgba(20,30,48,.2))!important;
-  backdrop-filter:blur(24px) saturate(1.3)!important;
-  -webkit-backdrop-filter:blur(24px) saturate(1.3)!important;
-}
-.global-search-inline-results-floating .global-search-result,
-.global-search-inline-results-floating .global-search-section{color:var(--header-text,var(--text,#243044))!important}
-.global-search-inline-results-floating .global-search-result-copy small,
-.global-search-inline-results-floating .global-search-result-meta,
-.global-search-inline-results-floating .global-search-empty{color:var(--header-muted,var(--muted,#8993a2))!important}
-.global-search-inline-results-floating .global-search-result:active{background:var(--header-icon-active,rgba(128,128,128,.12))!important}
-</style>
+
 
 </body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
 }
@@ -3243,6 +3211,39 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 @media(prefers-reduced-motion:reduce){.mobile-bottom-nav button,.mobile-bottom-nav button .mobile-nav-icon{transition:none!important}}
 </style>
 
+<style id="global-search-theme-match">
+/* Keep the inline search visually identical to the active DAY / DUSK / NIGHT header. */
+.topbar .day-header-tools .day-header-icon.global-search-expanded{
+  background:var(--header-glass-bg,var(--header-icon-bg,rgba(255,255,255,.14)))!important;
+  border:1px solid var(--header-glass-border,var(--header-icon-border,rgba(255,255,255,.3)))!important;
+  color:var(--header-text,var(--text,#243044))!important;
+  box-shadow:var(--header-glass-shadow,0 8px 24px rgba(0,0,0,.16))!important;
+  backdrop-filter:blur(20px) saturate(1.25)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.25)!important;
+}
+.global-search-expanded .global-search-symbol{color:var(--header-accent,var(--accent,#b58a4c))!important}
+.global-search-expanded input{color:var(--header-text,var(--text,#243044))!important;caret-color:var(--header-accent,var(--accent,#b58a4c))!important}
+.global-search-expanded input::placeholder{color:var(--header-muted,var(--muted,#8993a2))!important;opacity:1!important}
+.global-search-expanded .global-search-close{
+  background:var(--header-icon-bg,rgba(128,128,128,.13))!important;
+  border:1px solid var(--header-icon-border,rgba(255,255,255,.24))!important;
+  color:var(--header-text,var(--text,#243044))!important;
+}
+.global-search-inline-results-floating{
+  background:var(--header-glass-bg,var(--card,rgba(255,255,255,.97)))!important;
+  border:1px solid var(--header-glass-border,rgba(255,255,255,.35))!important;
+  color:var(--header-text,var(--text,#243044))!important;
+  box-shadow:var(--header-glass-shadow,0 18px 42px rgba(20,30,48,.2))!important;
+  backdrop-filter:blur(24px) saturate(1.3)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.3)!important;
+}
+.global-search-inline-results-floating .global-search-result,
+.global-search-inline-results-floating .global-search-section{color:var(--header-text,var(--text,#243044))!important}
+.global-search-inline-results-floating .global-search-result-copy small,
+.global-search-inline-results-floating .global-search-result-meta,
+.global-search-inline-results-floating .global-search-empty{color:var(--header-muted,var(--muted,#8993a2))!important}
+.global-search-inline-results-floating .global-search-result:active{background:var(--header-icon-active,rgba(128,128,128,.12))!important}
+</style>
 </body>
      </html>
 
