@@ -4163,7 +4163,7 @@ body[data-mood="day"] .empty {color:#887866!important;}
  // Seed dynamically-created scroll areas (the customer profile modal is created after search).
  const observer=new MutationObserver(records=>{
   records.forEach(record=>record.addedNodes.forEach(node=>{
-   if(node.nodeType===1)seedScrollable(node);
+   if(node.nodeType===1){seedScrollable(node);let parent=node.parentElement;while(parent){seedScrollable(parent);parent=parent.parentElement;}}
   }));
  });
  observer.observe(document.body,{childList:true,subtree:true});
