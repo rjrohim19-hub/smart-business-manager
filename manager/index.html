@@ -1347,7 +1347,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
  </div>
  <div class="day-header-tools" aria-label="দ্রুত নেভিগেশন">
   <button class="day-header-icon" type="button" aria-label="খুঁজুন" title="খুঁজুন" onclick="document.getElementById('sidebarSearch')?.focus()">⌕</button>
-  <button class="day-header-icon" type="button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" onclick="openStoreNotifications()">♧</button>
+  <button class="day-header-icon" type="button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" onclick="openStoreNotifications()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="storeNotifyCount" class="day-header-notify-count">0</span></button>
   <button class="day-header-icon day-header-menu" type="button" aria-label="মেনু" title="মেনু" onclick="toggleMobileMenu()">☰</button>
  </div>
  <div class="top-left">
@@ -1367,13 +1367,15 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
      <button type="button" class="header-theme-choice" onclick="setMoodTheme('night');closeHeaderMore()" aria-label="Night Mode"><span>🌙</span><small>Night</small></button>
     </div>
     <div class="header-menu-divider"></div>
+    <div class="header-storage-label">ডাটা স্টোরেজ</div>
+    <div class="header-storage-status" aria-live="polite"><span class="header-storage-dot"></span><span id="cloudStatus">● Local Data Mode</span></div>
+    <div class="header-menu-divider"></div>
     <button type="button" onclick="logoutApp();closeHeaderMore()">⇥ <span>লগআউট</span></button>
    </div>
   </div>
  </div>
  <div class="top-actions">
   <button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button>
-  <div class="top-pill" id="cloudStatus">● Local Data Mode</div>
  </div>
 </header>
 
@@ -3581,4 +3583,11 @@ body[data-mood="dusk"]{--header-glass-bg:rgba(45,31,68,.48);--header-glass-borde
 body[data-mood="night"]{--header-glass-bg:rgba(7,24,49,.52);--header-glass-border:rgba(111,190,255,.26);--header-glass-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.15);--header-logo-bg:linear-gradient(145deg,rgba(155,224,255,.9),rgba(40,101,177,.78));--header-logo-border:rgba(142,216,255,.44);--header-text:#f3f8ff;--header-muted:#b7cce6;--header-accent:#c8edff;--header-icon-bg:rgba(67,151,225,.14);--header-icon-border:rgba(116,194,255,.30);--header-icon-active:rgba(67,151,225,.28);}
 @media(max-width:520px){.topbar{min-height:60px!important;padding:8px 11px!important;gap:8px!important;border-radius:19px!important;}.day-header-logo{width:36px;height:36px;flex-basis:36px;border-radius:12px;}.day-header-brand-copy strong{font-size:13px;}.day-header-brand-copy small{font-size:9px;}.day-header-tools{gap:6px!important;}.day-header-icon{width:35px;height:35px;font-size:19px;}}
 @media(max-width:360px){.day-header-brand-copy small{display:none;}.day-header-tools{gap:4px!important;}.day-header-icon{width:32px;height:32px;}}
+
+.day-header-icon{position:relative!important;}
+.day-header-notify-count{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;display:grid;place-items:center;border-radius:999px;background:#e45b68;color:#fff;font-size:9px;font-weight:800;line-height:1;border:1px solid rgba(255,255,255,.75);}
+.header-storage-label{padding:8px 12px 4px;font-size:11px;font-weight:800;letter-spacing:.2px;opacity:.72;}
+.header-storage-status{display:flex;align-items:center;gap:8px;margin:2px 8px 8px;padding:9px 11px;border-radius:12px;background:rgba(128,128,128,.10);border:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;overflow-wrap:anywhere;}
+.header-storage-status #cloudStatus{display:block!important;position:static!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:12px!important;}
+.header-storage-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#e0a33b;box-shadow:0 0 0 3px rgba(224,163,59,.16);}
 </style>
