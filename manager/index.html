@@ -2262,11 +2262,11 @@ function openHeaderSearch(){
  searchBtn.classList.add("global-search-expanded");
  searchBtn.removeAttribute("onclick");
  searchBtn.setAttribute("aria-label","সার্চ লিখুন");
- searchBtn.innerHTML='<span class="global-search-symbol">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="নাম, মোবাইল, পণ্য বা ফিচার খুঁজুন..."><button class="global-search-close" type="button" aria-label="বন্ধ করুন" onclick="event.stopPropagation();closeGlobalSearch()">✕</button>';
+ searchBtn.innerHTML='<span class="global-search-symbol">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="কাস্টমারের নাম বা মোবাইল নম্বর লিখুন..."><button class="global-search-close" type="button" aria-label="বন্ধ করুন" onclick="event.stopPropagation();closeGlobalSearch()">✕</button>';
  const results=document.createElement("div");
  results.id="globalSearchResults";
  results.className="global-search-inline-results global-search-inline-results-floating";
- results.innerHTML='<div class="global-search-empty">যেমন: জ্যাকেট, 01XXXXXXXXX, রিপোর্ট</div>';
+ results.innerHTML='<div class="global-search-empty">কাস্টমারের নাম বা মোবাইল নম্বর লিখুন</div>';
  topbar.appendChild(results);
  const input=$("globalSearchInput");
  input.addEventListener("input",renderGlobalSearchResults);
@@ -2287,31 +2287,16 @@ function closeGlobalSearch(){
  const brand=topbar.querySelector(".day-header-brand");
  if(brand)brand.style.visibility="";
 }
-function openGlobalSearchOrder(id,query){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;closeGlobalSearch();showPage("orders");const q=$("orderSearch");if(q){q.value=String(query||o.phone||o.name||"");renderOrders()} }
-function openGlobalSearchCustomer(phoneOrName){closeGlobalSearch();showPage("customers");const q=$("customerSearch");if(q){q.value=phoneOrName;renderCustomers()}}
+function openGlobalSearchCustomer(encoded){const key=decodeURIComponent(String(encoded||""));const c=customerMap().find(x=>x.key===key);if(!c)return;closeGlobalSearch();viewCustomer(encodeURIComponent(key));}
 function renderGlobalSearchResults(){
  const input=$("globalSearchInput"),box=$("globalSearchResults");if(!input||!box)return;
  const q=String(input.value||"").trim().toLocaleLowerCase();
- if(!q){box.innerHTML='<div class="global-search-empty">যেমন: জ্যাকেট, 01XXXXXXXXX, রিপোর্ট</div>';return}
- const matched=ensureOrdersArray().filter(o=>[o.name,o.phone,o.invoiceId,o.category,o.productName,o.id].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
- const features=[
-  {id:"dashboard",name:"হোম ড্যাশবোর্ড",keys:"হোম ড্যাশবোর্ড dashboard"},
-  {id:"neworder",name:"নতুন অর্ডার",keys:"নতুন অর্ডার যোগ order"},
-  {id:"orders",name:"অর্ডার লিস্ট",keys:"অর্ডার লিস্ট সকল অর্ডার"},
-  {id:"customers",name:"কাস্টমার হিসাব",keys:"কাস্টমার বাকি হিসাব customer"},
-  {id:"reports",name:"রিপোর্ট",keys:"রিপোর্ট লাভ ক্ষতি বিক্রি"},
-  {id:"growthhub",name:"স্মার্ট গ্রোথ সেন্টার",keys:"গ্রোথ growth sms loyalty"}
- ].filter(x=>(x.name+" "+x.keys).toLocaleLowerCase().includes(q));
- let html="";
- if(matched.length){
-  html+='<div class="global-search-section">অর্ডার ও কাস্টমার · '+matched.length+'টি মিল</div>';
-  html+=matched.slice(0,12).map(o=>'<button type="button" class="global-search-result" onclick="openGlobalSearchOrder(\''+String(o.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\',\''+esc(q)+'\')"><span class="global-search-result-icon">▣</span><span class="global-search-result-copy"><b>'+esc(o.productName||o.category||"অর্ডার")+' · '+esc(o.name||"নাম নেই")+'</b><small>'+esc(o.phone||"ফোন নেই")+' · '+esc(o.invoiceId||("অর্ডার #"+String(o.id).slice(-6)))+'</small></span><span class="global-search-result-meta">'+money(due(o))+' বাকি</span></button>').join("");
- }
- if(features.length){
-  html+='<div class="global-search-section">ফিচার</div>';
-  html+=features.map(x=>'<button type="button" class="global-search-result" onclick="closeGlobalSearch();showPage(\''+x.id+'\')"><span class="global-search-result-icon">↗</span><span class="global-search-result-copy"><b>'+x.name+'</b><small>এই ফিচারে যান</small></span></button>').join("");
- }
- box.innerHTML=html||'<div class="global-search-empty">কোনো মিল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
+ if(!q){box.innerHTML='<div class="global-search-empty">কাস্টমারের নাম বা মোবাইল নম্বর লিখুন</div>';return}
+ const matched=customerMap().filter(c=>[c.name,c.phone].some(v=>String(v||"").toLocaleLowerCase().includes(q))).slice(0,30);
+ if(!matched.length){box.innerHTML='<div class="global-search-empty">কোনো কাস্টমার পাওয়া যায়নি। নাম বা নম্বর ঠিক করে লিখুন।</div>';return}
+ let html='<div class="global-search-section">কাস্টমার · '+matched.length+' জন</div>';
+ html+=matched.map(c=>'<button type="button" class="global-search-result" onclick="openGlobalSearchCustomer(\''+encodeURIComponent(c.key)+'\')"><span class="global-search-result-icon">👤</span><span class="global-search-result-copy"><b>'+esc(c.name||"নাম নেই")+'</b><small>'+esc(c.phone||"মোবাইল নম্বর নেই")+' · '+String(c.count||0)+'টি অর্ডার</small></span><span class="global-search-result-meta">'+money(c.balance)+' বাকি</span></button>').join("");
+ box.innerHTML=html;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlobalSearch()});
 function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches){closeMobileMenu();return;}const side=$("sidebar");side.classList.toggle("expanded");localStorage.setItem("sbmSidebarExpanded",side.classList.contains("expanded")?"1":"0");}
