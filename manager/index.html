@@ -3591,3 +3591,117 @@ body[data-mood="night"]{--header-glass-bg:rgba(7,24,49,.52);--header-glass-borde
 .header-storage-status #cloudStatus{display:block!important;position:static!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:12px!important;}
 .header-storage-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#e0a33b;box-shadow:0 0 0 3px rgba(224,163,59,.16);}
 </style>
+
+<style id="day-glass-universal-components">
+/* Extend the DAY frosted-glass language to the remaining page modules and icons only. */
+body[data-mood="day"] .stat,
+body[data-mood="day"] .report-box,
+body[data-mood="day"] .customer-kpi,
+body[data-mood="day"] .order-card,
+body[data-mood="day"] .customer-card,
+body[data-mood="day"] .account-card,
+body[data-mood="day"] .backup-card,
+body[data-mood="day"] .notification-item,
+body[data-mood="day"] .activity-item,
+body[data-mood="day"] .insight-card,
+body[data-mood="day"] .info-card,
+body[data-mood="day"] .summary-card,
+body[data-mood="day"] .filter-card,
+body[data-mood="day"] .form-section,
+body[data-mood="day"] .settings-card,
+body[data-mood="day"] .setting-card {
+ color:#493d30!important;
+ background:linear-gradient(145deg,rgba(255,252,246,.70),rgba(245,234,216,.48))!important;
+ border:1px solid rgba(255,255,255,.82)!important;
+ border-radius:21px!important;
+ box-shadow:0 10px 28px rgba(91,68,42,.09),inset 0 1px 0 rgba(255,255,255,.92)!important;
+ -webkit-backdrop-filter:blur(23px) saturate(150%)!important;
+ backdrop-filter:blur(23px) saturate(150%)!important;
+}
+body[data-mood="day"] .stat{--accent:#b99a70!important;--accent2:#98764d!important;--tint:rgba(185,154,112,.16)!important;}
+body[data-mood="day"] .stat-label,
+body[data-mood="day"] .stat-foot,
+body[data-mood="day"] .stat h2{color:#574632!important;text-shadow:none!important;}
+body[data-mood="day"] .stat-icon,
+body[data-mood="day"] .qicon,
+body[data-mood="day"] .heading-icon,
+body[data-mood="day"] .mobile-nav-icon,
+body[data-mood="day"] .feature-icon,
+body[data-mood="day"] .menu-icon,
+body[data-mood="day"] .settings-icon,
+body[data-mood="day"] .notification-icon,
+body[data-mood="day"] .action-icon,
+body[data-mood="day"] .ico {
+ color:#806342!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(222,205,178,.62))!important;
+ border:1px solid rgba(255,255,255,.88)!important;
+ box-shadow:0 5px 14px rgba(104,78,47,.10),inset 0 1px 0 #fff!important;
+ border-radius:14px!important;
+ text-shadow:none!important;
+ filter:none!important;
+}
+body[data-mood="day"] .stat-icon{border-radius:17px!important;}
+body[data-mood="day"] .qicon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px!important;}
+body[data-mood="day"] .status,
+body[data-mood="day"] .badge,
+body[data-mood="day"] .tag,
+body[data-mood="day"] .count-badge {
+ border:1px solid rgba(255,255,255,.76)!important;
+ box-shadow:0 3px 9px rgba(91,68,42,.07),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+body[data-mood="day"] .toolbar,
+body[data-mood="day"] .form-actions,
+body[data-mood="day"] .customer-row,
+body[data-mood="day"] .legend-row {
+ border-color:rgba(145,119,84,.18)!important;
+}
+body[data-mood="day"] .table-wrap,
+body[data-mood="day"] .report-table-wrap {
+ border-radius:17px!important;
+}
+body[data-mood="day"] .field input:focus,
+body[data-mood="day"] .field select:focus,
+body[data-mood="day"] .field textarea:focus,
+body[data-mood="day"] .search:focus {
+ border-color:rgba(174,139,91,.72)!important;
+ box-shadow:0 0 0 3px rgba(174,139,91,.12),inset 0 1px 3px rgba(99,75,48,.05)!important;
+}
+body[data-mood="day"] .quick-button:hover,
+body[data-mood="day"] .nav button:hover,
+body[data-mood="day"] .nav button.active {
+ transform:translateY(-2px);
+}
+body[data-mood="day"] .quick-button {
+ color:#5b4935!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(231,216,194,.48))!important;
+ border:1px solid rgba(255,255,255,.84)!important;
+ box-shadow:0 8px 20px rgba(91,68,42,.08),inset 0 1px 0 #fff!important;
+}
+body[data-mood="day"] .quick-button .qicon {color:#806342!important;text-shadow:none!important;}
+body[data-mood="day"] .quick-button span:last-child {color:#594733!important;}
+body[data-mood="day"] .donut:before {background:rgba(255,249,239,.96)!important;border-color:rgba(255,255,255,.85)!important;}
+body[data-mood="day"] .donut strong {color:#6b5437!important;}
+body[data-mood="day"] .link-btn {
+ color:#fffaf2!important;background:linear-gradient(135deg,#b99a70,#8d704b)!important;
+ border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 6px 16px rgba(115,85,50,.15)!important;
+}
+body[data-mood="day"] .empty {color:#887866!important;}
+@media(max-width:850px){
+ body[data-mood="day"] .stat,
+ body[data-mood="day"] .report-box,
+ body[data-mood="day"] .customer-kpi,
+ body[data-mood="day"] .order-card,
+ body[data-mood="day"] .customer-card,
+ body[data-mood="day"] .account-card,
+ body[data-mood="day"] .backup-card,
+ body[data-mood="day"] .notification-item,
+ body[data-mood="day"] .activity-item,
+ body[data-mood="day"] .insight-card,
+ body[data-mood="day"] .info-card,
+ body[data-mood="day"] .summary-card,
+ body[data-mood="day"] .filter-card,
+ body[data-mood="day"] .form-section,
+ body[data-mood="day"] .settings-card,
+ body[data-mood="day"] .setting-card {border-radius:18px!important;}
+}
+</style>
