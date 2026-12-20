@@ -2315,6 +2315,8 @@ try{history.replaceState({...(history.state||{}),sbmPage:initialActivePage},"",l
 window.addEventListener("popstate",event=>{const pageId=event.state?.sbmPage;if(pageId&&document.getElementById(pageId)?.classList.contains("page"))showPage(pageId,{fromHistory:true});else showPage("dashboard",{fromHistory:true})});
 function cancelOrderForm(){resetForm();showPage(previousPageId||"dashboard")}
 document.querySelectorAll(".nav button[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+// Close any open customer profile immediately when either desktop or mobile navigation is tapped.
+document.querySelectorAll(".nav button[data-page],.mobile-bottom-nav button[data-page]").forEach(b=>b.addEventListener("click",()=>closeCustomerModal(),{capture:true}));
 initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"short",month:"short",day:"numeric"});
  function updateHeaderClock(){const clock=$("headerClock");if(clock)clock.textContent=new Date().toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
