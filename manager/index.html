@@ -3705,3 +3705,71 @@ body[data-mood="day"] .empty {color:#887866!important;}
  body[data-mood="day"] .setting-card {border-radius:18px!important;}
 }
 </style>
+
+
+<style id="minimal-premium-dashboard-v1">
+/* Minimal Premium pass: simplify the dashboard without removing data or changing actions. */
+#dashboard .stats-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:12px!important;margin-bottom:14px!important;
+}
+#dashboard .stat{
+ min-height:112px!important;padding:15px 14px 13px 58px!important;
+ border-radius:19px!important;box-shadow:0 8px 24px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+#dashboard .stat-icon{left:13px!important;top:17px!important;width:36px!important;height:36px!important;border-radius:12px!important;font-size:19px!important;}
+#dashboard .stat-label{font-size:13px!important;margin:0 0 5px!important;}
+#dashboard .stat h2{font-size:clamp(18px,2.2vw,24px)!important;line-height:1.18!important;overflow-wrap:anywhere;}
+#dashboard .stat-foot{font-size:10px!important;font-weight:600!important;margin-top:6px!important;opacity:.78!important;}
+#dashboard .dashboard-sales-summary{grid-column:1/-1!important;min-height:210px!important;padding:15px 17px!important;border-radius:20px!important;}
+#dashboard .dashboard-sales-summary .chart-wrap{height:145px!important;}
+#dashboard .dashboard-middle{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;gap:12px!important;margin-bottom:13px!important;}
+#dashboard .pending-dashboard-stat{min-height:150px!important;}
+#dashboard .customer-panel{min-height:150px!important;padding:14px!important;}
+#dashboard .customer-summary{min-height:105px!important;gap:12px!important;}
+#dashboard .donut-wrap{width:94px!important;height:94px!important;flex-basis:94px!important;}
+#dashboard .donut:before{inset:11px!important;}
+#dashboard .donut strong{font-size:19px!important;}
+#dashboard .legend-row{font-size:12px!important;padding:5px 0!important;}
+#dashboard .legend-total{font-size:12px!important;padding-top:7px!important;}
+#dashboard .legend-total span{font-size:18px!important;}
+#dashboard .quick-panel{padding:14px!important;margin-bottom:13px!important;}
+#dashboard .quick-panel .panel-title{margin-bottom:10px!important;}
+#dashboard .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+#dashboard .quick-button{min-height:62px!important;flex-direction:row!important;justify-content:flex-start!important;padding:9px 12px!important;gap:9px!important;border-radius:14px!important;}
+#dashboard .quick-button .qicon{width:34px!important;height:34px!important;font-size:20px!important;display:grid!important;place-items:center!important;border-radius:11px!important;}
+#dashboard .quick-button span:last-child{font-size:12px!important;}
+#dashboard .business-insights{padding:15px!important;margin-bottom:13px!important;}
+#dashboard .insight-grid{gap:8px!important;}
+#dashboard .insight-metric{padding:10px!important;border-radius:13px!important;}
+#dashboard .dashboard-bottom{display:block!important;}
+#dashboard .recent-panel{padding:14px!important;}
+#dashboard .panel-title{margin-bottom:12px!important;}
+@media(max-width:850px){
+ #dashboard .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+ #dashboard .stat{min-height:96px!important;padding:12px 10px 10px 48px!important;border-radius:16px!important;}
+ #dashboard .stat-icon{left:10px!important;top:14px!important;width:30px!important;height:30px!important;font-size:16px!important;border-radius:10px!important;}
+ #dashboard .stat-label{font-size:11px!important;line-height:1.25!important;}
+ #dashboard .stat h2{font-size:19px!important;}
+ #dashboard .stat-foot{font-size:9px!important;margin-top:4px!important;}
+ #dashboard .dashboard-sales-summary{padding:12px!important;min-height:185px!important;}
+ #dashboard .dashboard-sales-summary .chart-wrap{height:120px!important;}
+ #dashboard .dashboard-middle{grid-template-columns:1fr!important;gap:9px!important;}
+ #dashboard .pending-dashboard-stat{min-height:92px!important;}
+ #dashboard .customer-panel{min-height:130px!important;}
+ #dashboard .customer-summary{justify-content:flex-start!important;}
+ #dashboard .quick-panel{display:none!important;}
+ #dashboard .business-insights{margin-bottom:12px!important;}
+ #dashboard .dashboard-bottom{margin-bottom:90px!important;}
+ #dashboard .recent-panel .table-wrap{border-radius:13px!important;}
+}
+@media(max-width:380px){
+ #dashboard .stat{padding-left:43px!important;}
+ #dashboard .stat-icon{width:27px!important;height:27px!important;left:8px!important;}
+ #dashboard .stat h2{font-size:17px!important;}
+ #dashboard .chart-tabs button{padding:6px 9px!important;font-size:11px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+ #dashboard .stat,#dashboard .quick-button{transition:none!important;}
+}
+</style>
