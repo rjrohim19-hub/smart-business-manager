@@ -3209,16 +3209,16 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 </style>
 
 <style id="global-search-theme-match">
-/* Expand the existing header search button; keep results in the active glass theme. */
+/* High-contrast, theme-aware search panel and readable result typography. */
 @keyframes globalSearchExpandLeft{
  from{opacity:.72;transform:translateY(-50%) scaleX(.14)}
  to{opacity:1;transform:translateY(-50%) scaleX(1)}
 }
 .topbar .day-header-tools .day-header-icon.global-search-expanded{
- background:var(--header-glass-bg,rgba(7,24,49,.82))!important;
- border:1px solid var(--header-glass-border,rgba(111,190,255,.32))!important;
+ background:var(--header-glass-bg,rgba(7,24,49,.9))!important;
+ border:1px solid var(--header-glass-border,rgba(111,190,255,.38))!important;
  color:var(--header-text,#f3f8ff)!important;
- box-shadow:var(--header-glass-shadow,0 12px 30px rgba(0,0,0,.3))!important;
+ box-shadow:var(--header-glass-shadow,0 12px 30px rgba(0,0,0,.34))!important;
  backdrop-filter:blur(22px) saturate(1.35)!important;
  -webkit-backdrop-filter:blur(22px) saturate(1.35)!important;
  transform-origin:right center!important;
@@ -3228,33 +3228,50 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 .global-search-expanded input{color:var(--header-text,#f3f8ff)!important;caret-color:var(--header-accent,#c8edff)!important}
 .global-search-expanded input::placeholder{color:var(--header-muted,#b7cce6)!important;opacity:1!important}
 .global-search-expanded .global-search-close{
- background:var(--header-icon-bg,rgba(67,151,225,.18))!important;
- border:1px solid var(--header-icon-border,rgba(116,194,255,.3))!important;
+ background:var(--header-icon-bg,rgba(67,151,225,.2))!important;
+ border:1px solid var(--header-icon-border,rgba(116,194,255,.34))!important;
  color:var(--header-text,#f3f8ff)!important;
 }
 .global-search-inline-results-floating{
- background:var(--header-glass-bg,rgba(7,24,49,.88))!important;
- border:1px solid var(--header-glass-border,rgba(111,190,255,.32))!important;
+ background:var(--header-glass-bg,rgba(7,24,49,.96))!important;
+ border:1px solid var(--header-glass-border,rgba(111,190,255,.38))!important;
  color:var(--header-text,#f3f8ff)!important;
- box-shadow:var(--header-glass-shadow,0 18px 42px rgba(0,0,0,.34))!important;
+ box-shadow:var(--header-glass-shadow,0 18px 42px rgba(0,0,0,.4))!important;
  backdrop-filter:blur(24px) saturate(1.35)!important;
  -webkit-backdrop-filter:blur(24px) saturate(1.35)!important;
 }
+body[data-mood="night"] .global-search-inline-results-floating{background:rgba(7,24,49,.97)!important;color:#f3f8ff!important;border-color:rgba(111,190,255,.38)!important}
+body[data-mood="dusk"] .global-search-inline-results-floating{background:rgba(35,24,55,.97)!important;color:#fff1e8!important;border-color:rgba(207,174,255,.38)!important}
+body[data-mood="day"] .global-search-inline-results-floating{background:rgba(255,249,239,.98)!important;color:#493d30!important;border-color:rgba(255,255,255,.92)!important}
+.global-search-inline-results-floating .global-search-section,
 .global-search-inline-results-floating .global-search-result,
-.global-search-inline-results-floating .global-search-section{color:var(--header-text,#f3f8ff)!important}
-.global-search-inline-results-floating .global-search-result-icon{
- background:var(--header-icon-bg,rgba(67,151,225,.18))!important;
- border:1px solid var(--header-icon-border,rgba(116,194,255,.22))!important;
- color:var(--header-accent,#c8edff)!important;
-}
+.global-search-inline-results-floating .global-search-result-copy,
+.global-search-inline-results-floating .global-search-result-copy b{color:var(--header-text,#f3f8ff)!important;opacity:1!important}
+.global-search-inline-results-floating .global-search-result-copy b{font-weight:700!important}
 .global-search-inline-results-floating .global-search-result-copy small,
 .global-search-inline-results-floating .global-search-result-meta,
-.global-search-inline-results-floating .global-search-empty{color:var(--header-muted,#b7cce6)!important}
+.global-search-inline-results-floating .global-search-empty{color:var(--header-muted,#b7cce6)!important;opacity:1!important}
+.global-search-inline-results-floating .global-search-result-meta{font-weight:700!important}
+.global-search-inline-results-floating .global-search-result-icon{
+ background:var(--header-icon-bg,rgba(67,151,225,.2))!important;
+ border:1px solid var(--header-icon-border,rgba(116,194,255,.28))!important;
+ color:var(--header-accent,#c8edff)!important;
+}
 .global-search-inline-results-floating .global-search-result:active,
 .global-search-inline-results-floating .global-search-result:hover{background:var(--header-icon-active,rgba(67,151,225,.2))!important}
-@media(prefers-reduced-motion:reduce){
- .topbar .day-header-tools .day-header-icon.global-search-expanded{animation:none!important}
-}
+body[data-mood="night"] .global-search-inline-results-floating .global-search-result-copy b{color:#f3f8ff!important}
+body[data-mood="night"] .global-search-inline-results-floating .global-search-result-copy small,
+body[data-mood="night"] .global-search-inline-results-floating .global-search-result-meta,
+body[data-mood="night"] .global-search-inline-results-floating .global-search-empty{color:#c5d9f1!important}
+body[data-mood="dusk"] .global-search-inline-results-floating .global-search-result-copy b{color:#fff1e8!important}
+body[data-mood="dusk"] .global-search-inline-results-floating .global-search-result-copy small,
+body[data-mood="dusk"] .global-search-inline-results-floating .global-search-result-meta,
+body[data-mood="dusk"] .global-search-inline-results-floating .global-search-empty{color:#e0cce9!important}
+body[data-mood="day"] .global-search-inline-results-floating .global-search-result-copy b{color:#493d30!important}
+body[data-mood="day"] .global-search-inline-results-floating .global-search-result-copy small,
+body[data-mood="day"] .global-search-inline-results-floating .global-search-result-meta,
+body[data-mood="day"] .global-search-inline-results-floating .global-search-empty{color:#756653!important}
+@media(prefers-reduced-motion:reduce){.topbar .day-header-tools .day-header-icon.global-search-expanded{animation:none!important}}
 </style>
 </body>
      </html>
