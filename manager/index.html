@@ -4059,6 +4059,8 @@ body[data-mood="day"] .empty {color:#887866!important;}
   transform:translateY(calc(-100% - 18px))!important;
   opacity:0!important;pointer-events:none!important;
  }
+ .mobile-bottom-nav{transition:transform .28s ease,opacity .22s ease!important;will-change:transform}
+ .mobile-bottom-nav.bottom-scroll-hidden{transform:translateY(calc(100% + 24px))!important;opacity:0!important;pointer-events:none!important}
 }
 /* Search input always follows the active theme palette and remains readable while typing. */
 .topbar .day-header-tools .day-header-icon.global-search-expanded{
@@ -4096,20 +4098,35 @@ body[data-mood="day"] .empty {color:#887866!important;}
 (function(){
  if(window.__sbmHeaderScrollBehaviorInstalled)return;
  window.__sbmHeaderScrollBehaviorInstalled=true;
- let lastY=window.scrollY||0, ticking=false;
+ let lastY=window.scrollY||0,ticking=false;
  const header=document.querySelector('.topbar');
+ const bottomNav=document.querySelector('.mobile-bottom-nav');
  if(!header)return;
  function updateHeader(){
   const y=window.scrollY||document.documentElement.scrollTop||0;
+  const delta=y-lastY;
   const searchOpen=!!document.querySelector('.topbar .global-search-expanded');
-  if(searchOpen){header.classList.remove('header-scroll-hidden');lastY=y;ticking=false;return;}
-  if(y<45||y<lastY-7){header.classList.remove('header-scroll-hidden');}
-  else if(y>lastY+7){header.classList.add('header-scroll-hidden');}
+  if(y<45){
+   header.classList.remove('header-scroll-hidden');
+   bottomNav?.classList.remove('bottom-scroll-hidden');
+  }else if(delta < -7){
+   // Scroll up: hide the top header and reveal the bottom navigation.
+   if(!searchOpen)header.classList.add('header-scroll-hidden');
+   bottomNav?.classList.remove('bottom-scroll-hidden');
+  }else if(delta > 7){
+   // Scroll down: show the top header and hide the bottom navigation.
+   header.classList.remove('header-scroll-hidden');
+   bottomNav?.classList.add('bottom-scroll-hidden');
+  }
   lastY=y;ticking=false;
  }
  window.addEventListener('scroll',function(){
   if(!ticking){ticking=true;window.requestAnimationFrame(updateHeader);}
  },{passive:true});
- window.addEventListener('resize',function(){header.classList.remove('header-scroll-hidden');lastY=window.scrollY||0;},{passive:true});
+ window.addEventListener('resize',function(){
+  header.classList.remove('header-scroll-hidden');
+  bottomNav?.classList.remove('bottom-scroll-hidden');
+  lastY=window.scrollY||0;
+ },{passive:true});
 })();
 </script>
