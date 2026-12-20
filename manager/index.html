@@ -4099,54 +4099,80 @@ body[data-mood="day"] .empty {color:#887866!important;}
 <script id="mobile-header-scroll-behavior">
 (function(){
  if(window.__sbmHeaderScrollBehaviorInstalled)return;
- window.__sbmHeaderScrollBehaviorInstalled=true;
  const header=document.querySelector('.topbar');
  const bottomNav=document.querySelector('.mobile-bottom-nav');
  if(!header)return;
+ window.__sbmHeaderScrollBehaviorInstalled=true;
  const lastPositions=new WeakMap();
  let framePending=false,pendingDirection=0,pendingAtTop=false;
+ function isDocumentTarget(target){
+  return target===document||target===document.documentElement||target===document.body;
+ }
  function readPosition(target){
-  if(target===document||target===document.documentElement||target===document.body)
+  if(isDocumentTarget(target))
    return window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
   return target&&typeof target.scrollTop==='number'?target.scrollTop:null;
+ }
+ function seedScrollable(root){
+  if(!root)return;
+  const candidates=[];
+  if(root.nodeType===1)candidates.push(root);
+  if(root.querySelectorAll)candidates.push(...root.querySelectorAll('*'));
+  candidates.forEach(el=>{
+   if(el.scrollHeight>el.clientHeight+1)lastPositions.set(el,el.scrollTop||0);
+  });
+ }
+ function applyDirection(direction,atTop){
+  const searchOpen=!!document.querySelector('.topbar .global-search-expanded');
+  if(atTop){
+   header.classList.remove('header-scroll-hidden');
+   bottomNav?.classList.remove('bottom-scroll-hidden');
+  }else if(direction<0){
+   if(!searchOpen)header.classList.add('header-scroll-hidden');
+   bottomNav?.classList.remove('bottom-scroll-hidden');
+  }else if(direction>0){
+   header.classList.remove('header-scroll-hidden');
+   bottomNav?.classList.add('bottom-scroll-hidden');
+  }
+ }
+ function queueDirection(direction,atTop){
+  pendingDirection=direction;
+  pendingAtTop=atTop;
+  if(framePending)return;
+  framePending=true;
+  requestAnimationFrame(()=>{
+   applyDirection(pendingDirection,pendingAtTop);
+   framePending=false;
+  });
  }
  function handleAnyScroll(event){
   const target=event.target;
   const current=readPosition(target);
   if(current===null)return;
-  const key=(target===document||target===document.documentElement||target===document.body)?document:target;
+  const key=isDocumentTarget(target)?document:target;
   const previous=lastPositions.has(key)?lastPositions.get(key):current;
   const delta=current-previous;
   lastPositions.set(key,current);
   if(Math.abs(delta)<1)return;
-  pendingDirection=delta<0?-1:1;
-  pendingAtTop=key===document&&current<45;
-  if(framePending)return;
-  framePending=true;
-  requestAnimationFrame(()=>{
-   const searchOpen=!!document.querySelector('.topbar .global-search-expanded');
-   if(pendingAtTop){
-    header.classList.remove('header-scroll-hidden');
-    bottomNav?.classList.remove('bottom-scroll-hidden');
-   }else if(pendingDirection<0){
-    // Any scrollable area moving upward: tuck away the header and reveal bottom navigation.
-    if(!searchOpen)header.classList.add('header-scroll-hidden');
-    bottomNav?.classList.remove('bottom-scroll-hidden');
-   }else{
-    // Any scrollable area moving downward: reveal the header and tuck away bottom navigation.
-    header.classList.remove('header-scroll-hidden');
-    bottomNav?.classList.add('bottom-scroll-hidden');
-   }
-   framePending=false;
-  });
+  const atTop=key===document&&current<45;
+  queueDirection(delta<0?-1:1,atTop);
  }
- // Capture scroll events from the window and every nested scrollable panel/modal/list.
- window.addEventListener('scroll',handleAnyScroll,{passive:true});
+ // Capture native scroll events from the page and nested panels, including the customer profile modal.
  document.addEventListener('scroll',handleAnyScroll,{capture:true,passive:true});
+ window.addEventListener('scroll',handleAnyScroll,{passive:true});
+ // Seed dynamically-created scroll areas (the customer profile modal is created after search).
+ const observer=new MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType===1)seedScrollable(node);
+  }));
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ seedScrollable(document.body);
  window.addEventListener('resize',()=>{
   header.classList.remove('header-scroll-hidden');
   bottomNav?.classList.remove('bottom-scroll-hidden');
   lastPositions.set(document,window.scrollY||0);
+  seedScrollable(document.body);
  },{passive:true});
  lastPositions.set(document,window.scrollY||0);
 })();
