@@ -1360,13 +1360,12 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
      <button type="button" class="header-theme-choice" onclick="setMoodTheme('night');closeHeaderMore()" aria-label="Night Mode"><span>🌙</span><small>Night</small></button>
     </div>
     <div class="header-menu-divider"></div>
-    <div class="header-menu-divider"></div>
     <div class="header-feature-title">✦ <span>স্মার্ট ফিচারসমূহ</span></div>
     <button type="button" onclick="showPage('smarttools');closeHeaderMore()">✦ <span>স্মার্ট টুলস</span></button>
     <button type="button" onclick="showPage('growthhub');closeHeaderMore()">🚀 <span>গ্রোথ সেন্টার</span></button>
     <button type="button" onclick="showPage('aibrain');closeHeaderMore()">🧠 <span>AI Business Brain</span></button>
     <button type="button" onclick="showPage('businesssuite');closeHeaderMore()">▦ <span>Business Suite</span></button>
-    <button type="button" onclick="location.href='./knowledge-center.html'">🤖 <span>AI Assistant</span></button>
+    <button type="button" onclick="location.href='./knowledge-center.html';closeHeaderMore()">🤖 <span>AI Assistant</span></button>
     <button type="button" onclick="showPage('backup');closeHeaderMore()">⇩ <span>ব্যাকআপ</span></button>
     <button type="button" onclick="showPage('settings');closeHeaderMore()">⚙ <span>সেটিংস</span></button>
     <div class="header-menu-divider"></div>
@@ -4206,13 +4205,17 @@ body[data-mood="day"] .empty {color:#887866!important;}
  document.addEventListener('scroll',handleAnyScroll,{capture:true,passive:true});
  window.addEventListener('scroll',handleAnyScroll,{passive:true});
  // Seed dynamically-created scroll areas (the customer profile modal is created after search).
+ // Seed existing scroll areas once. For later DOM additions, inspect only the
+ // added subtree; never rescan every ancestor up to BODY (which caused lag).
+ seedScrollable(document.body);
  const observer=new MutationObserver(records=>{
-  records.forEach(record=>record.addedNodes.forEach(node=>{
-   if(node.nodeType===1){seedScrollable(node);let parent=node.parentElement;while(parent){seedScrollable(parent);parent=parent.parentElement;}}
-  }));
+  for(const record of records){
+   for(const node of record.addedNodes){
+    if(node.nodeType===1)seedScrollable(node);
+   }
+  }
  });
  observer.observe(document.body,{childList:true,subtree:true});
- seedScrollable(document.body);
  window.addEventListener('resize',()=>{
   header.classList.remove('header-scroll-hidden');
   bottomNav?.classList.remove('bottom-scroll-hidden');
