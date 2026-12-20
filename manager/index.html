@@ -4100,35 +4100,54 @@ body[data-mood="day"] .empty {color:#887866!important;}
 (function(){
  if(window.__sbmHeaderScrollBehaviorInstalled)return;
  window.__sbmHeaderScrollBehaviorInstalled=true;
- let lastY=window.scrollY||0,ticking=false;
  const header=document.querySelector('.topbar');
  const bottomNav=document.querySelector('.mobile-bottom-nav');
  if(!header)return;
- function updateHeader(){
-  const y=window.scrollY||document.documentElement.scrollTop||0;
-  const delta=y-lastY;
-  const searchOpen=!!document.querySelector('.topbar .global-search-expanded');
-  if(y<45){
-   header.classList.remove('header-scroll-hidden');
-   bottomNav?.classList.remove('bottom-scroll-hidden');
-  }else if(delta < -7){
-   // Scroll up: hide the top header and reveal the bottom navigation.
-   if(!searchOpen)header.classList.add('header-scroll-hidden');
-   bottomNav?.classList.remove('bottom-scroll-hidden');
-  }else if(delta > 7){
-   // Scroll down: show the top header and hide the bottom navigation.
-   header.classList.remove('header-scroll-hidden');
-   bottomNav?.classList.add('bottom-scroll-hidden');
-  }
-  lastY=y;ticking=false;
+ const lastPositions=new WeakMap();
+ let framePending=false,pendingDirection=0,pendingAtTop=false;
+ function readPosition(target){
+  if(target===document||target===document.documentElement||target===document.body)
+   return window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+  return target&&typeof target.scrollTop==='number'?target.scrollTop:null;
  }
- window.addEventListener('scroll',function(){
-  if(!ticking){ticking=true;window.requestAnimationFrame(updateHeader);}
- },{passive:true});
- window.addEventListener('resize',function(){
+ function handleAnyScroll(event){
+  const target=event.target;
+  const current=readPosition(target);
+  if(current===null)return;
+  const key=(target===document||target===document.documentElement||target===document.body)?document:target;
+  const previous=lastPositions.has(key)?lastPositions.get(key):current;
+  const delta=current-previous;
+  lastPositions.set(key,current);
+  if(Math.abs(delta)<1)return;
+  pendingDirection=delta<0?-1:1;
+  pendingAtTop=key===document&&current<45;
+  if(framePending)return;
+  framePending=true;
+  requestAnimationFrame(()=>{
+   const searchOpen=!!document.querySelector('.topbar .global-search-expanded');
+   if(pendingAtTop){
+    header.classList.remove('header-scroll-hidden');
+    bottomNav?.classList.remove('bottom-scroll-hidden');
+   }else if(pendingDirection<0){
+    // Any scrollable area moving upward: tuck away the header and reveal bottom navigation.
+    if(!searchOpen)header.classList.add('header-scroll-hidden');
+    bottomNav?.classList.remove('bottom-scroll-hidden');
+   }else{
+    // Any scrollable area moving downward: reveal the header and tuck away bottom navigation.
+    header.classList.remove('header-scroll-hidden');
+    bottomNav?.classList.add('bottom-scroll-hidden');
+   }
+   framePending=false;
+  });
+ }
+ // Capture scroll events from the window and every nested scrollable panel/modal/list.
+ window.addEventListener('scroll',handleAnyScroll,{passive:true});
+ document.addEventListener('scroll',handleAnyScroll,{capture:true,passive:true});
+ window.addEventListener('resize',()=>{
   header.classList.remove('header-scroll-hidden');
   bottomNav?.classList.remove('bottom-scroll-hidden');
-  lastY=window.scrollY||0;
+  lastPositions.set(document,window.scrollY||0);
  },{passive:true});
+ lastPositions.set(document,window.scrollY||0);
 })();
 </script>
