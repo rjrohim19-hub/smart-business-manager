@@ -4014,3 +4014,97 @@ body[data-mood="day"] .empty {color:#887866!important;}
  .global-search-inline-results-floating{left:6px!important;right:99px!important}
 }
 </style>
+
+
+<style id="mobile-navigation-and-search-final-fix">
+/* One final mobile layout override: prevent the floating nav from covering page content. */
+@media(max-width:850px){
+ .main,body:has(.sidebar.expanded) .main{
+  padding-bottom:calc(126px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+ }
+ .mobile-bottom-nav{
+  position:fixed!important;z-index:1100!important;
+  left:50%!important;right:auto!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:calc(100% - 32px)!important;max-width:410px!important;
+  min-height:58px!important;height:auto!important;
+  padding:5px 7px!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;gap:4px!important;
+  overflow:visible!important;
+ }
+ .mobile-bottom-nav button{
+  min-width:0!important;min-height:46px!important;height:auto!important;
+  padding:4px 1px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+  flex-direction:column!important;gap:3px!important;
+  line-height:1.15!important;white-space:normal!important;
+ }
+ .mobile-bottom-nav button>span:last-child{
+  display:block!important;max-width:100%!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ .topbar{
+  transition:transform .28s ease,opacity .22s ease!important;
+  will-change:transform;
+ }
+ .topbar.header-scroll-hidden{
+  transform:translateY(calc(-100% - 18px))!important;
+  opacity:0!important;pointer-events:none!important;
+ }
+}
+/* Search input always follows the active theme palette and remains readable while typing. */
+.topbar .day-header-tools .day-header-icon.global-search-expanded{
+ background:var(--header-glass-bg,rgba(7,24,49,.94))!important;
+ border-color:var(--header-glass-border,rgba(111,190,255,.42))!important;
+ color:var(--header-text,#f3f8ff)!important;
+ box-shadow:var(--header-glass-shadow,0 12px 30px rgba(0,0,0,.28))!important;
+}
+.topbar .day-header-tools .day-header-icon.global-search-expanded input,
+.topbar .day-header-tools .day-header-icon.global-search-expanded input:focus{
+ color:var(--header-text,#f3f8ff)!important;
+ -webkit-text-fill-color:var(--header-text,#f3f8ff)!important;
+ caret-color:var(--header-accent,#c8edff)!important;
+}
+.topbar .day-header-tools .day-header-icon.global-search-expanded input::placeholder{
+ color:var(--header-muted,#b7cce6)!important;
+ -webkit-text-fill-color:var(--header-muted,#b7cce6)!important;
+ opacity:1!important;
+}
+.topbar .day-header-tools .day-header-icon.global-search-expanded .global-search-close{
+ color:var(--header-text,#f3f8ff)!important;
+ background:var(--header-icon-bg,rgba(67,151,225,.18))!important;
+ border:1px solid var(--header-icon-border,rgba(116,194,255,.3))!important;
+}
+.global-search-inline-results-floating{
+ background:var(--header-glass-bg,rgba(7,24,49,.96))!important;
+ border-color:var(--header-glass-border,rgba(111,190,255,.35))!important;
+ color:var(--header-text,#f3f8ff)!important;
+ box-shadow:var(--header-glass-shadow,0 18px 48px rgba(0,0,0,.3))!important;
+}
+@media(prefers-reduced-motion:reduce){.topbar{transition:none!important}}
+</style>
+
+<script id="mobile-header-scroll-behavior">
+(function(){
+ if(window.__sbmHeaderScrollBehaviorInstalled)return;
+ window.__sbmHeaderScrollBehaviorInstalled=true;
+ let lastY=window.scrollY||0, ticking=false;
+ const header=document.querySelector('.topbar');
+ if(!header)return;
+ function updateHeader(){
+  const y=window.scrollY||document.documentElement.scrollTop||0;
+  const searchOpen=!!document.querySelector('.topbar .global-search-expanded');
+  if(searchOpen){header.classList.remove('header-scroll-hidden');lastY=y;ticking=false;return;}
+  if(y<45||y<lastY-7){header.classList.remove('header-scroll-hidden');}
+  else if(y>lastY+7){header.classList.add('header-scroll-hidden');}
+  lastY=y;ticking=false;
+ }
+ window.addEventListener('scroll',function(){
+  if(!ticking){ticking=true;window.requestAnimationFrame(updateHeader);}
+ },{passive:true});
+ window.addEventListener('resize',function(){header.classList.remove('header-scroll-hidden');lastY=window.scrollY||0;},{passive:true});
+})();
+</script>
