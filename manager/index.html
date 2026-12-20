@@ -2252,6 +2252,7 @@ function showSuccessToast(message){const toast=$("sbmToast");if(!toast)return;to
 function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
 function openHeaderSearch(){
+ closeHeaderMore();
  const topbar=document.querySelector(".topbar");
  const tools=topbar?.querySelector(".day-header-tools");
  const searchBtn=tools?.querySelector('button[onclick="openHeaderSearch()"]');
@@ -2314,7 +2315,7 @@ initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"short",month:"short",day:"numeric"});
  function updateHeaderClock(){const clock=$("headerClock");if(clock)clock.textContent=new Date().toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
  updateHeaderClock();setInterval(updateHeaderClock,1000);
- function toggleHeaderMore(event){event?.stopPropagation();const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(!menu||!btn)return;const opening=menu.hidden;menu.hidden=!opening;btn.setAttribute("aria-expanded",String(opening))}
+ function toggleHeaderMore(event){event?.stopPropagation();const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(!menu||!btn)return;const opening=menu.hidden;if(opening)closeGlobalSearch();menu.hidden=!opening;btn.setAttribute("aria-expanded",String(opening))}
  function closeHeaderMore(){const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(menu)menu.hidden=true;if(btn)btn.setAttribute("aria-expanded","false")}
  document.addEventListener("click",event=>{if(!event.target.closest(".header-more-wrap"))closeHeaderMore()});
 function refreshGrowthCouponSuggestions(){const box=$("growthCouponSuggestions"),phone=String($("phone")?.value||"").trim();if(!box)return;box.innerHTML="";box.style.display="none";if(!phone)return;const profile=getCustomerProfiles()[phone];const coupons=Array.isArray(profile?.coupons)?profile.coupons:[];const available=coupons.filter(c=>c&&!c.usedAt&&Number(c.amount)>0);if(!available.length)return;box.style.display="block";box.innerHTML='<b>এই নম্বরে পাওয়া কুপন:</b>'+available.map(c=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;margin-top:6px;border:1px solid var(--line);border-radius:10px"><span><b>'+esc(String(c.code||""))+'</b> · '+money(Number(c.amount||0))+' ছাড়</span><button type="button" class="btn secondary" data-growth-coupon="'+esc(String(c.code||""))+'" onclick="chooseGrowthCoupon(this.dataset.growthCoupon)">ব্যবহার করুন</button></div>').join("");}
