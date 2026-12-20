@@ -959,6 +959,18 @@ body[data-mood="dusk"] #sbmToast .toast-icon{background:rgba(90,220,174,.15);col
 .side-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:13px}
 .side-search input::placeholder{color:#e6d9d2}
 .side-group-label{font-size:10px;letter-spacing:1.5px;color:#e8cbb8;font-weight:800;padding:4px 10px 0;text-transform:uppercase}
+
+.nav{display:none!important}
+.side-feature-heading{display:block!important;margin-top:8px}
+.side-feature-nav{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-bottom:8px}
+.side-feature-btn{position:relative;display:flex;align-items:center;min-height:45px;padding:7px 0;justify-content:center;gap:12px;border:1px solid transparent;border-radius:15px;color:#fff;background:transparent;font-size:14px;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
+.sidebar.expanded .side-feature-btn{justify-content:flex-start;padding:7px 12px}
+.side-feature-btn .ico{width:42px;height:42px;min-width:42px;display:grid;place-items:center;border-radius:13px;font-size:20px;background:rgba(255,255,255,.055);color:#fff}
+.sidebar.expanded .side-feature-btn .ico{width:32px;height:32px;min-width:32px;background:transparent}
+.side-feature-btn:hover{background:rgba(255,255,255,.13);border-color:#ffffff28;transform:translateX(2px)}
+.sidebar:not(.expanded) .side-feature-btn:hover:after{content:attr(title);position:absolute;left:57px;top:50%;transform:translateY(-50%);z-index:10;background:#24242a;color:#fff;border:1px solid #ffffff33;border-radius:9px;padding:7px 10px;font-size:12px;box-shadow:0 6px 18px #0005}
+.sidebar.expanded .side-feature-nav .nav-label{display:block!important}
+
 .nav{gap:5px;flex:1;overflow-y:auto;overflow-x:hidden}
 .nav button,.side-extra button{position:relative;min-height:47px;padding:8px 0;justify-content:center;gap:12px;border:1px solid transparent;border-radius:15px;color:#fff;background:transparent;font-size:15px;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s}
 .sidebar.expanded .nav button,.sidebar.expanded .side-extra button{justify-content:flex-start;padding:8px 12px}
@@ -1242,6 +1254,16 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
   <button data-page="customers" title="কাস্টমার ও বাকি হিসাব"><span class="ico">♟</span><span class="nav-label">কাস্টমার ও বাকি হিসাব</span></button>
   <button data-page="reports" title="বিক্রি ও লাভ-ক্ষতির রিপোর্ট"><span class="ico">▥</span><span class="nav-label">রিপোর্ট</span></button>
   <button data-page="settings" title="সেটিংস"><span class="ico">⚙</span><span class="nav-label">সেটিংস</span></button> </nav>
+ <div class="side-group-label side-feature-heading">অন্যান্য ফিচার</div>
+ <nav class="side-feature-nav" aria-label="অন্যান্য ফিচার">
+  <button type="button" class="side-feature-btn" onclick="showPage('sbmIntelligencePage')" title="Business Intelligence"><span class="ico">◈</span><span class="nav-label">Business Intelligence</span></button>
+  <button type="button" class="side-feature-btn" onclick="showPage('smarttools')" title="স্মার্ট টুলস"><span class="ico">✦</span><span class="nav-label">স্মার্ট টুলস</span></button>
+  <button type="button" class="side-feature-btn" onclick="showPage('growthhub')" title="গ্রোথ সেন্টার"><span class="ico">🚀</span><span class="nav-label">গ্রোথ সেন্টার</span></button>
+  <button type="button" class="side-feature-btn" onclick="showPage('aibrain')" title="AI Business Brain"><span class="ico">🧠</span><span class="nav-label">AI Business Brain</span></button>
+  <button type="button" class="side-feature-btn" onclick="showPage('businesssuite')" title="Business Suite"><span class="ico">▦</span><span class="nav-label">Business Suite</span></button>
+  <button type="button" class="side-feature-btn" onclick="location.href='./knowledge-center.html'" title="AI Assistant"><span class="ico">🤖</span><span class="nav-label">AI Assistant</span></button>
+  <button type="button" class="side-feature-btn" onclick="showPage('backup')" title="ব্যাকআপ"><span class="ico">⇩</span><span class="nav-label">ব্যাকআপ</span></button>
+ </nav>
  <div class="side-extra">
   <button type="button" title="Seller Store Admin" onclick="location.href='/store/admin.html'"><span class="ico">🛍️</span><span class="nav-label">Seller Store Admin</span></button>
   <button type="button" title="লগআউট" onclick="logoutApp()"><span class="ico">⇥</span><span class="nav-label">লগআউট</span></button>
