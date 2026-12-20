@@ -2569,7 +2569,7 @@ function customerReminderText(c){return `আসসালামু আলাই�
 function sendCustomerWhatsApp(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;if(c.balance<=0){alert("এই কাস্টমারের কোনো বাকি নেই।");return}const phone=phoneForWhatsApp(c.phone);if(!phone){alert("কাস্টমারের ফোন নম্বর নেই।");return}window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(customerReminderText(c)),"_blank")}
 async function sendCustomerMessenger(encoded){const c=customerMap().find(x=>x.key===decodeURIComponent(encoded));if(!c)return;if(c.balance<=0){alert("এই কাস্টমারের কোনো বাকি নেই।");return}const msg=customerReminderText(c);try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(msg)}else{prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}}catch(e){prompt("এই মেসেজটি কপি করে Messenger-এ পাঠান:",msg)}window.open("https://m.me/rubaiyag","_blank");alert("বাকি টাকার মেসেজ কপি করা হয়েছে। Messenger-এ কাস্টমারের চ্যাট খুলে Paste করে পাঠান।")}
 function collectCustomerPayment(id,encoded){collectPayment(id);viewCustomer(encoded)}
-function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;const p=getCustomerProfile(key);document.getElementById("customerModalTitle").textContent=c.name+" — কাস্টমার প্রোফাইল";document.getElementById("customerModalBody").innerHTML=`<div class="modal-stats customer-profile-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট কেনাকাটা</small><h2>${money(c.total)}</h2></div><div class="report-box"><small>মোট জমা</small><h2>${money(c.paid)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="glass panel" style="padding:14px;margin:12px 0"><h3 style="margin:0 0 10px">👤 প্রোফাইল তথ্য</h3><div class="form-grid"><div class="field"><label>কাস্টমারের নাম</label><input id="profileName" maxlength="120" value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="profilePhone" maxlength="32" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="profileAddress" rows="2" maxlength="500" placeholder="কাস্টমারের ঠিকানা">${esc(c.address)}</textarea></div><div class="field full"><label>কাস্টমার নোট</label><textarea id="profileNotes" rows="3" maxlength="2000" placeholder="পছন্দ, যোগাযোগের সময় বা বিশেষ নির্দেশনা">${esc(p.notes)}</textarea></div><div class="field full"><label>ট্যাগ (কমা দিয়ে আলাদা করুন)</label><input id="profileTags" maxlength="300" value="${esc((p.tags||[]).join(", "))}" placeholder="যেমন: নিয়মিত, VIP, ঢাকার কাস্টমার"></div></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="saveCustomerProfile('${encodeURIComponent(key)}')">প্রোফাইল সেভ করুন</button></div><small class="note">প্রোফাইল এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। অর্ডার ও পেমেন্টের মূল হিসাব অপরিবর্তিত থাকবে।</small></div><div class="customer-actions" style="margin:12px 0 18px"><button class="btn" onclick="sendCustomerWhatsApp('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>WhatsApp-এ বাকি চাইুন</button><button class="btn secondary" onclick="sendCustomerMessenger('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>Messenger-এ বাকি চাইুন</button></div><p class="note">নির্দিষ্ট অর্ডারের টাকা জমা নিতে সেই অর্ডারের পাশে “টাকা জমা” চাপুন।</p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস / কাজ</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${o.date?new Date(o.date).toLocaleDateString("bn-BD"):"—"}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}<div class="customer-actions"><button class="btn" onclick="collectCustomerPayment('${String(o.id).replace(/'/g,"")}', '${encodeURIComponent(key)}')" ${due(o)<=0?'disabled':''}>৳ টাকা জমা</button><button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট ইতিহাস</button><button class="btn secondary" data-repeat-order-id="${esc(String(o.id))}" onclick="repeatCustomerOrder(this.dataset.repeatOrderId)">↻ আবার অর্ডার</button></div></td></tr>`).join("")}</tbody></table></div>`;document.getElementById("customerModal").classList.add("show")}
+function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerMap().find(x=>x.key===key);if(!c)return;const p=getCustomerProfile(key);document.getElementById("customerModalTitle").textContent=c.name+" — কাস্টমার প্রোফাইল";document.getElementById("customerModalBody").innerHTML=`<div class="modal-stats customer-profile-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>${c.count}</h2></div><div class="report-box"><small>মোট কেনাকাটা</small><h2>${money(c.total)}</h2></div><div class="report-box"><small>মোট জমা</small><h2>${money(c.paid)}</h2></div><div class="report-box"><small>মোট বাকি</small><h2>${money(c.balance)}</h2></div></div><div class="glass panel customer-profile-editor"><h3>👤 প্রোফাইল তথ্য</h3><div class="form-grid"><div class="field"><label>কাস্টমারের নাম</label><input id="profileName" maxlength="120" value="${esc(c.name)}"></div><div class="field"><label>মোবাইল নম্বর</label><input id="profilePhone" maxlength="32" value="${esc(c.phone)}"></div><div class="field full"><label>ঠিকানা</label><textarea id="profileAddress" rows="1" maxlength="500" placeholder="কাস্টমারের ঠিকানা">${esc(c.address)}</textarea></div><div class="field full"><label>কাস্টমার নোট</label><textarea id="profileNotes" rows="1" maxlength="2000" placeholder="পছন্দ, যোগাযোগের সময় বা বিশেষ নির্দেশনা">${esc(p.notes)}</textarea></div><div class="field full"><label>ট্যাগ (কমা দিয়ে আলাদা করুন)</label><input id="profileTags" maxlength="300" value="${esc((p.tags||[]).join(", "))}" placeholder="যেমন: নিয়মিত, VIP, ঢাকার কাস্টমার"></div></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="saveCustomerProfile('${encodeURIComponent(key)}')">প্রোফাইল সেভ করুন</button></div><small class="note">প্রোফাইল এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। অর্ডার ও পেমেন্টের মূল হিসাব অপরিবর্তিত থাকবে।</small></div><div class="customer-actions" style="margin:12px 0 18px"><button class="btn" onclick="sendCustomerWhatsApp('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>WhatsApp-এ বাকি চাইুন</button><button class="btn secondary" onclick="sendCustomerMessenger('${encodeURIComponent(key)}')" ${c.balance<=0?'disabled':''}>Messenger-এ বাকি চাইুন</button></div><p class="note">নির্দিষ্ট অর্ডারের টাকা জমা নিতে সেই অর্ডারের পাশে “টাকা জমা” চাপুন।</p><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>পণ্য</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস / কাজ</th></tr></thead><tbody>${c.orders.map(o=>`<tr><td>${o.date?new Date(o.date).toLocaleDateString("bn-BD"):"—"}</td><td>${esc(o.category)}</td><td>${money(total(o))}</td><td>${money(o.paid)}</td><td>${money(due(o))}</td><td>${badge(o.status)}<div class="customer-actions"><button class="btn" onclick="collectCustomerPayment('${String(o.id).replace(/'/g,"")}', '${encodeURIComponent(key)}')" ${due(o)<=0?'disabled':''}>৳ টাকা জমা</button><button class="btn secondary" onclick="showPaymentHistory('${String(o.id).replace(/'/g,"")}')">পেমেন্ট ইতিহাস</button><button class="btn secondary" data-repeat-order-id="${esc(String(o.id))}" onclick="repeatCustomerOrder(this.dataset.repeatOrderId)">↻ আবার অর্ডার</button></div></td></tr>`).join("")}</tbody></table></div>`;document.getElementById("customerModal").classList.add("show")}
 function closeCustomerModal(){$("customerModal").classList.remove("show")}
 function openDashboardStat(type){
  const cfg={
@@ -4096,6 +4096,52 @@ body[data-mood="day"] .empty {color:#887866!important;}
 @media(prefers-reduced-motion:reduce){.topbar{transition:none!important}}
 </style>
 
+
+<style id="customer-profile-compact-layout">
+/* Compact customer profile: reduce dead space while retaining every field and action. */
+#customerModal{padding:8px!important;align-items:center!important}
+#customerModal>.modal-card{
+ width:min(920px,100%)!important;max-height:calc(100dvh - 16px)!important;
+ padding:12px!important;border-radius:20px!important;overflow-y:auto!important;
+}
+#customerModal .panel-title{position:sticky;top:-12px;z-index:5;margin:-2px -2px 8px!important;padding:4px 2px 8px!important;background:var(--card,rgba(20,30,45,.96));}
+#customerModal .panel-title h3{font-size:16px!important;margin:0!important}
+#customerModal .panel-title .btn{min-height:32px!important;padding:5px 10px!important;font-size:11px!important}
+#customerModal .customer-profile-stats{gap:6px!important;margin:6px 0 8px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#customerModal .customer-profile-stats .report-box{padding:7px 9px!important;min-height:0!important;border-radius:12px!important}
+#customerModal .customer-profile-stats .report-box small{font-size:10px!important;line-height:1.25!important}
+#customerModal .customer-profile-stats .report-box h2{font-size:16px!important;line-height:1.25!important;margin:3px 0 0!important}
+#customerModal .customer-profile-editor{padding:10px!important;margin:7px 0!important;border-radius:14px!important}
+#customerModal .customer-profile-editor h3{font-size:13px!important;margin:0 0 7px!important}
+#customerModal .customer-profile-editor .form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px 9px!important}
+#customerModal .customer-profile-editor .field{margin:0!important;gap:3px!important}
+#customerModal .customer-profile-editor .field.full{grid-column:1/-1!important}
+#customerModal .customer-profile-editor label{font-size:10px!important;margin:0!important}
+#customerModal .customer-profile-editor input,
+#customerModal .customer-profile-editor textarea{min-height:34px!important;height:auto!important;padding:6px 9px!important;font-size:12px!important;line-height:1.35!important}
+#customerModal .customer-profile-editor textarea{min-height:36px!important;resize:vertical!important}
+#customerModal .customer-profile-editor .btn{min-height:34px!important;padding:6px 12px!important;font-size:11px!important}
+#customerModal .customer-profile-editor .note{display:block;margin-top:5px!important;font-size:9px!important;line-height:1.35!important}
+#customerModal .customer-actions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:7px 0!important}
+#customerModal .customer-actions .btn{min-height:32px!important;padding:5px 9px!important;font-size:10px!important}
+#customerModal .note{font-size:10px!important;line-height:1.4!important;margin:5px 0!important}
+#customerModal .table-wrap{max-height:38vh!important;overflow:auto!important;border-radius:12px!important}
+#customerModal table{font-size:10px!important;min-width:650px!important}
+#customerModal th,#customerModal td{padding:6px 7px!important;line-height:1.3!important}
+#customerModal td .customer-actions{margin:4px 0 0!important;gap:4px!important}
+#customerModal td .customer-actions .btn{min-height:28px!important;padding:4px 7px!important;font-size:9px!important}
+@media(max-width:560px){
+ #customerModal{padding:5px!important}
+ #customerModal>.modal-card{padding:9px!important;max-height:calc(100dvh - 10px)!important;border-radius:17px!important}
+ #customerModal .customer-profile-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+ #customerModal .customer-profile-stats .report-box{padding:6px 4px!important}
+ #customerModal .customer-profile-stats .report-box small{font-size:8px!important;white-space:nowrap!important}
+ #customerModal .customer-profile-stats .report-box h2{font-size:12px!important;overflow-wrap:anywhere!important}
+ #customerModal .customer-profile-editor .form-grid{gap:6px!important}
+ #customerModal .customer-profile-editor input,#customerModal .customer-profile-editor textarea{font-size:11px!important}
+ #customerModal .customer-actions .btn{flex:1 1 auto}
+}
+</style>
 <script id="mobile-header-scroll-behavior">
 (function(){
  if(window.__sbmHeaderScrollBehaviorInstalled)return;
