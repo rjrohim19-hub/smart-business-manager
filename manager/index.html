@@ -2266,7 +2266,7 @@ function openHeaderSearch(){
  setTimeout(()=>$("globalSearchInput")?.focus(),50);
 }
 function closeGlobalSearch(){const layer=$("globalSearchLayer");if(layer)layer.classList.remove("show")}
-function openGlobalSearchOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;closeGlobalSearch();showPage("orders");const q=$("orderSearch");if(q){q.value=String(o.phone||o.name||o.productName||"");renderOrders()} }
+function openGlobalSearchOrder(id,query){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;closeGlobalSearch();showPage("orders");const q=$("orderSearch");if(q){q.value=String(query||o.phone||o.name||"");renderOrders()} }
 function openGlobalSearchCustomer(phoneOrName){closeGlobalSearch();showPage("customers");const q=$("customerSearch");if(q){q.value=phoneOrName;renderCustomers()}}
 function renderGlobalSearchResults(){
  const input=$("globalSearchInput"),box=$("globalSearchResults");if(!input||!box)return;
@@ -2284,7 +2284,7 @@ function renderGlobalSearchResults(){
  let html="";
  if(matched.length){
   html+='<div class="global-search-section">অর্ডার ও কাস্টমার · '+matched.length+'টি মিল</div>';
-  html+=matched.slice(0,12).map(o=>'<button type="button" class="global-search-result" onclick="openGlobalSearchOrder(\''+String(o.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\')"><span class="global-search-result-icon">▣</span><span class="global-search-result-copy"><b>'+esc(o.productName||o.category||"অর্ডার")+' · '+esc(o.name||"নাম নেই")+'</b><small>'+esc(o.phone||"ফোন নেই")+' · '+esc(o.invoiceId||("অর্ডার #"+String(o.id).slice(-6)))+'</small></span><span class="global-search-result-meta">'+money(due(o))+' বাকি</span></button>').join("");
+  html+=matched.slice(0,12).map(o=>'<button type="button" class="global-search-result" onclick="openGlobalSearchOrder(\''+String(o.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\',\''+esc(q)+'\')"><span class="global-search-result-icon">▣</span><span class="global-search-result-copy"><b>'+esc(o.productName||o.category||"অর্ডার")+' · '+esc(o.name||"নাম নেই")+'</b><small>'+esc(o.phone||"ফোন নেই")+' · '+esc(o.invoiceId||("অর্ডার #"+String(o.id).slice(-6)))+'</small></span><span class="global-search-result-meta">'+money(due(o))+' বাকি</span></button>').join("");
  }
  if(features.length){
   html+='<div class="global-search-section">ফিচার</div>';
