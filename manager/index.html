@@ -2252,20 +2252,27 @@ function showSuccessToast(message){const toast=$("sbmToast");if(!toast)return;to
 function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
 function openHeaderSearch(){
- let layer=$("globalSearchLayer");
- if(!layer){
-  layer=document.createElement("div");layer.id="globalSearchLayer";layer.className="global-search-layer";
-  layer.innerHTML='<div class="global-search-panel" role="dialog" aria-modal="true" aria-label="সবকিছু খুঁজুন"><div class="global-search-top"><span class="global-search-symbol">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="নাম, মোবাইল, পণ্য, অর্ডার বা ফিচার খুঁজুন..."><button type="button" aria-label="বন্ধ করুন" onclick="closeGlobalSearch()">✕</button></div><div class="global-search-hint">কাস্টমারের নাম/নম্বর, পণ্যের নাম বা ফিচারের নাম লিখুন</div><div id="globalSearchResults" class="global-search-results"><div class="global-search-empty">যেমন: জ্যাকেট, 01XXXXXXXXX, রিপোর্ট</div></div></div>';
-  document.body.appendChild(layer);
-  layer.addEventListener("click",e=>{if(e.target===layer)closeGlobalSearch()});
-  $("globalSearchInput").addEventListener("input",renderGlobalSearchResults);
- }
- layer.classList.add("show");
- $("globalSearchInput").value="";
- renderGlobalSearchResults();
- setTimeout(()=>$("globalSearchInput")?.focus(),50);
+ const topbar=document.querySelector(".topbar");
+ if(!topbar)return;
+ if($("globalSearchDock")){closeGlobalSearch();return}
+ const brand=topbar.querySelector(".day-header-brand");
+ if(brand)brand.style.visibility="hidden";
+ const dock=document.createElement("div");
+ dock.id="globalSearchDock";
+ dock.className="global-search-dock";
+ dock.innerHTML='<div class="global-search-inline-top"><span class="global-search-symbol">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="নাম, মোবাইল, পণ্য বা ফিচার খুঁজুন..."><button type="button" aria-label="বন্ধ করুন" onclick="closeGlobalSearch()">✕</button></div><div id="globalSearchResults" class="global-search-inline-results"><div class="global-search-empty">যেমন: জ্যাকেট, 01XXXXXXXXX, রিপোর্ট</div></div>';
+ topbar.appendChild(dock);
+ $("globalSearchInput").addEventListener("input",renderGlobalSearchResults);
+ $("globalSearchInput").addEventListener("keydown",e=>{if(e.key==="Escape")closeGlobalSearch()});
+ setTimeout(()=>$("globalSearchInput")?.focus(),30);
 }
-function closeGlobalSearch(){const layer=$("globalSearchLayer");if(layer)layer.classList.remove("show")}
+function closeGlobalSearch(){
+ const dock=$("globalSearchDock");
+ if(!dock)return;
+ dock.remove();
+ const brand=document.querySelector(".topbar .day-header-brand");
+ if(brand)brand.style.visibility="";
+}
 function openGlobalSearchOrder(id,query){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;closeGlobalSearch();showPage("orders");const q=$("orderSearch");if(q){q.value=String(query||o.phone||o.name||"");renderOrders()} }
 function openGlobalSearchCustomer(phoneOrName){closeGlobalSearch();showPage("customers");const q=$("customerSearch");if(q){q.value=phoneOrName;renderCustomers()}}
 function renderGlobalSearchResults(){
@@ -3908,4 +3915,22 @@ body[data-mood="day"] .empty {color:#887866!important;}
 .global-search-result-meta{white-space:nowrap}
 .global-search-empty{padding:24px 12px;text-align:center;color:var(--muted,#aeb8c7);font-size:13px}
 @media(max-width:560px){.global-search-layer{padding:9vh 10px 12px}.global-search-panel{border-radius:20px;max-height:82vh}.global-search-top{padding:11px 12px}.global-search-top input{font-size:14px!important}}
+</style>
+
+<style id="global-search-inline-header-style">
+.topbar{position:relative!important}
+.global-search-layer{display:none!important}
+.global-search-dock{position:absolute;z-index:10060;left:12px;right:116px;top:50%;transform:translateY(-50%);min-width:0;border:1px solid rgba(255,255,255,.48);border-radius:16px;background:var(--card,rgba(255,255,255,.94));color:var(--text,#243044);box-shadow:0 8px 28px rgba(25,35,55,.16),inset 0 1px 0 rgba(255,255,255,.7);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35)}
+.global-search-inline-top{height:42px;display:flex;align-items:center;gap:8px;padding:0 10px}
+.global-search-inline-top .global-search-symbol{font-size:23px;line-height:1;color:var(--accent,#b58a4c)}
+.global-search-inline-top input{flex:1;min-width:0;height:100%;border:0!important;outline:0!important;background:transparent!important;color:inherit!important;font:500 13px 'Hind Siliguri',sans-serif!important;box-shadow:none!important;padding:0!important}
+.global-search-inline-top input::placeholder{color:var(--muted,#8993a2);opacity:1}
+.global-search-inline-top button{width:27px;height:27px;flex:0 0 27px;border:0;border-radius:50%;background:rgba(128,128,128,.13);color:inherit;font-size:14px}
+.global-search-inline-results{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:min(58vh,390px);overflow:auto;padding:5px;border:1px solid rgba(255,255,255,.48);border-radius:16px;background:var(--card,rgba(255,255,255,.97));color:var(--text,#243044);box-shadow:0 18px 48px rgba(20,30,48,.2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.global-search-inline-results:empty{display:none}
+.global-search-inline-results .global-search-section{padding:8px 9px 5px}
+.global-search-inline-results .global-search-result{padding:9px;border-radius:11px}
+.global-search-inline-results .global-search-empty{padding:12px 10px;font-size:12px;color:var(--muted,#8993a2)}
+@media(max-width:520px){.global-search-dock{left:8px;right:105px;border-radius:14px}.global-search-inline-top{height:39px;padding:0 8px;gap:6px}.global-search-inline-top input{font-size:12px!important}.global-search-inline-results{max-height:55vh}}
+@media(max-width:370px){.global-search-dock{left:6px;right:99px}.global-search-inline-top input{font-size:11px!important}}
 </style>
