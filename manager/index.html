@@ -1288,9 +1288,13 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
 .topbar .header-more-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-radius:10px;background:transparent;color:#e7eef6;text-align:left;font:600 12px 'Hind Siliguri',sans-serif;cursor:pointer}
 .topbar .header-more-menu button:hover{background:rgba(255,255,255,.08)}
 .topbar .header-more-menu button:last-child{color:#ffb5b5}
-.topbar .header-more-menu{width:218px}
-.topbar .header-more-menu{z-index:1000;max-height:min(70vh,360px);overflow-y:auto;overscroll-behavior:contain;right:0}
-@media(max-width:560px){.topbar .header-more-menu{width:min(218px,calc(100vw - 32px));right:0}}
+.topbar .header-more-menu{width:190px;padding:6px;z-index:1000;max-height:min(65vh,320px);overflow-y:auto;overscroll-behavior:contain;right:0;border-radius:13px}
+.topbar .header-more-menu button{gap:8px;padding:7px 9px;font-size:11px;border-radius:9px}
+.topbar .header-more-menu .header-theme-choice{min-height:49px;padding:5px 3px;border-radius:9px}
+.topbar .header-theme-choice span{font-size:17px}
+.topbar .header-theme-choice small{font-size:9px}
+.topbar .header-theme-title{padding:6px 8px 5px;font-size:10px}
+@media(max-width:560px){.topbar .header-more-menu{width:min(190px,calc(100vw - 32px));right:0}}
 
 .topbar .header-theme-title{display:flex;align-items:center;gap:8px;padding:8px 9px 7px;color:#a9bfd5;font:700 11px 'Hind Siliguri',sans-serif;letter-spacing:.2px}
 .topbar .header-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 3px 8px}
@@ -2305,7 +2309,7 @@ function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches)
 (function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase(),group=$("otherFeaturesGroup");document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});if(group){group.open=!!q&&Array.from(group.querySelectorAll("button")).some(b=>b.style.display!=="none");}});})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMenu()});
 let previousPageId="dashboard";
-function showPage(id,options={}){const target=document.getElementById(id);if(!target||!target.classList.contains("page"))return;const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id){previousPageId=currentPage;if(!options.fromHistory){try{history.pushState({...(history.state||{}),sbmPage:id},"","#"+id)}catch(e){console.warn("Navigation history unavailable:",e)}}}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));target.classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));document.querySelectorAll(".mobile-bottom-nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="aibrain")renderAIBrain();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
+function showPage(id,options={}){const target=document.getElementById(id);if(!target||!target.classList.contains("page"))return;if(id==="settings")closeCustomerModal();const currentPage=document.querySelector(".page.active")?.id;if(currentPage&&currentPage!==id){previousPageId=currentPage;if(!options.fromHistory){try{history.pushState({...(history.state||{}),sbmPage:id},"","#"+id)}catch(e){console.warn("Navigation history unavailable:",e)}}}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));target.classList.add("active");document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));document.querySelectorAll(".mobile-bottom-nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));closeMobileMenu();if(id==="neworder"&&!$("editId").value)resetForm();try{renderAll();if(id==="aibrain")renderAIBrain();if(id==="businesssuite")renderBusinessSuite();if(id==="smarttools")refreshCustomerNoteOptions();if(id==="backup")renderCloudBackupList()}catch(e){console.error("Page refresh error:",e)}}
 const initialActivePage=document.querySelector(".page.active")?.id||"dashboard";
 try{history.replaceState({...(history.state||{}),sbmPage:initialActivePage},"",location.pathname+location.search+"#"+initialActivePage)}catch(e){console.warn("Navigation history initialization failed:",e)}
 window.addEventListener("popstate",event=>{const pageId=event.state?.sbmPage;if(pageId&&document.getElementById(pageId)?.classList.contains("page"))showPage(pageId,{fromHistory:true});else showPage("dashboard",{fromHistory:true})});
