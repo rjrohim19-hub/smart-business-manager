@@ -1361,6 +1361,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
     </div>
     <div class="header-menu-divider"></div>
     <div class="header-feature-title">✦ <span>স্মার্ট ফিচারসমূহ</span></div>
+    <button type="button" data-feature-page="sbmIntelligencePage" onclick="showPage('sbmIntelligencePage');closeHeaderMore()">◈ <span>Business Intelligence</span></button>
     <button type="button" onclick="showPage('smarttools');closeHeaderMore()">✦ <span>স্মার্ট টুলস</span></button>
     <button type="button" onclick="showPage('growthhub');closeHeaderMore()">🚀 <span>গ্রোথ সেন্টার</span></button>
     <button type="button" onclick="showPage('aibrain');closeHeaderMore()">🧠 <span>AI Business Brain</span></button>
@@ -1971,7 +1972,17 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
  }
  window.sbmRenderIntelligence=render;
  function install(){
-  const nav=document.querySelector("#sidebar .nav");if(nav&&!document.querySelector('[data-page="sbmIntelligencePage"]')){const b=document.createElement("button");b.type="button";b.dataset.page="sbmIntelligencePage";b.innerHTML='<span>◈</span><span>Business Intelligence</span>';b.addEventListener("click",()=>{if(typeof showPage==="function")showPage("sbmIntelligencePage")});nav.appendChild(b)}
+  // Business Intelligence is an advanced feature: keep it in the header three-dot menu,
+  // never append it to the primary sidebar navigation.
+  document.querySelectorAll('#sidebar [data-page="sbmIntelligencePage"]').forEach(b=>b.remove());
+  const menu=document.getElementById("headerMoreMenu");
+  if(menu&&!menu.querySelector('[data-feature-page="sbmIntelligencePage"]')){
+   const b=document.createElement("button");b.type="button";b.dataset.featurePage="sbmIntelligencePage";
+   b.innerHTML='◈ <span>Business Intelligence</span>';
+   b.addEventListener("click",()=>{if(typeof showPage==="function")showPage("sbmIntelligencePage");if(typeof closeHeaderMore==="function")closeHeaderMore()});
+   const first=menu.querySelector('[onclick*="showPage(\\'smarttools\\')"]');
+   if(first)menu.insertBefore(b,first);else menu.appendChild(b);
+  }
   render();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
