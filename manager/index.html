@@ -2251,7 +2251,48 @@ let sbmToastTimer=null;
 function showSuccessToast(message){const toast=$("sbmToast");if(!toast)return;toast.querySelector(".toast-message").textContent=message;toast.classList.add("show");clearTimeout(sbmToastTimer);sbmToastTimer=setTimeout(()=>toast.classList.remove("show"),3200)}
 function closeMobileMenu(){ $("sidebar").classList.remove("open"); $("menuBackdrop").classList.remove("open"); document.body.classList.remove("menu-open"); document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","false"); }
 function toggleMobileMenu(){const opening=!$("sidebar").classList.contains("open");if(opening){$("sidebar").classList.add("open");$("menuBackdrop").classList.add("open");document.body.classList.add("menu-open");document.querySelector(".mobile-menu")?.setAttribute("aria-expanded","true")}else closeMobileMenu();}
-function openHeaderSearch(){const side=$("sidebar"),search=$("sidebarSearch");if(!side||!search)return;if(window.matchMedia("(max-width:850px)").matches){if(!side.classList.contains("open"))toggleMobileMenu();side.classList.add("expanded");}else{side.classList.add("expanded");localStorage.setItem("sbmSidebarExpanded","1");}window.setTimeout(()=>{search.focus();search.scrollIntoView({block:"nearest",behavior:"smooth"});},180);}
+function openHeaderSearch(){
+ let layer=$("globalSearchLayer");
+ if(!layer){
+  layer=document.createElement("div");layer.id="globalSearchLayer";layer.className="global-search-layer";
+  layer.innerHTML='<div class="global-search-panel" role="dialog" aria-modal="true" aria-label="সবকিছু খুঁজুন"><div class="global-search-top"><span class="global-search-symbol">⌕</span><input id="globalSearchInput" type="search" autocomplete="off" placeholder="নাম, মোবাইল, পণ্য, অর্ডার বা ফিচার খুঁজুন..."><button type="button" aria-label="বন্ধ করুন" onclick="closeGlobalSearch()">✕</button></div><div class="global-search-hint">কাস্টমারের নাম/নম্বর, পণ্যের নাম বা ফিচারের নাম লিখুন</div><div id="globalSearchResults" class="global-search-results"><div class="global-search-empty">যেমন: জ্যাকেট, 01XXXXXXXXX, রিপোর্ট</div></div></div>';
+  document.body.appendChild(layer);
+  layer.addEventListener("click",e=>{if(e.target===layer)closeGlobalSearch()});
+  $("globalSearchInput").addEventListener("input",renderGlobalSearchResults);
+ }
+ layer.classList.add("show");
+ $("globalSearchInput").value="";
+ renderGlobalSearchResults();
+ setTimeout(()=>$("globalSearchInput")?.focus(),50);
+}
+function closeGlobalSearch(){const layer=$("globalSearchLayer");if(layer)layer.classList.remove("show")}
+function openGlobalSearchOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;closeGlobalSearch();showPage("orders");const q=$("orderSearch");if(q){q.value=String(o.phone||o.name||o.productName||"");renderOrders()} }
+function openGlobalSearchCustomer(phoneOrName){closeGlobalSearch();showPage("customers");const q=$("customerSearch");if(q){q.value=phoneOrName;renderCustomers()}}
+function renderGlobalSearchResults(){
+ const input=$("globalSearchInput"),box=$("globalSearchResults");if(!input||!box)return;
+ const q=String(input.value||"").trim().toLocaleLowerCase();
+ if(!q){box.innerHTML='<div class="global-search-empty">যেমন: জ্যাকেট, 01XXXXXXXXX, রিপোর্ট</div>';return}
+ const matched=ensureOrdersArray().filter(o=>[o.name,o.phone,o.invoiceId,o.category,o.productName,o.id].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+ const features=[
+  {id:"dashboard",name:"হোম ড্যাশবোর্ড",keys:"হোম ড্যাশবোর্ড dashboard"},
+  {id:"neworder",name:"নতুন অর্ডার",keys:"নতুন অর্ডার যোগ order"},
+  {id:"orders",name:"অর্ডার লিস্ট",keys:"অর্ডার লিস্ট সকল অর্ডার"},
+  {id:"customers",name:"কাস্টমার হিসাব",keys:"কাস্টমার বাকি হিসাব customer"},
+  {id:"reports",name:"রিপোর্ট",keys:"রিপোর্ট লাভ ক্ষতি বিক্রি"},
+  {id:"growthhub",name:"স্মার্ট গ্রোথ সেন্টার",keys:"গ্রোথ growth sms loyalty"}
+ ].filter(x=>(x.name+" "+x.keys).toLocaleLowerCase().includes(q));
+ let html="";
+ if(matched.length){
+  html+='<div class="global-search-section">অর্ডার ও কাস্টমার · '+matched.length+'টি মিল</div>';
+  html+=matched.slice(0,12).map(o=>'<button type="button" class="global-search-result" onclick="openGlobalSearchOrder(\''+String(o.id).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+'\')"><span class="global-search-result-icon">▣</span><span class="global-search-result-copy"><b>'+esc(o.productName||o.category||"অর্ডার")+' · '+esc(o.name||"নাম নেই")+'</b><small>'+esc(o.phone||"ফোন নেই")+' · '+esc(o.invoiceId||("অর্ডার #"+String(o.id).slice(-6)))+'</small></span><span class="global-search-result-meta">'+money(due(o))+' বাকি</span></button>').join("");
+ }
+ if(features.length){
+  html+='<div class="global-search-section">ফিচার</div>';
+  html+=features.map(x=>'<button type="button" class="global-search-result" onclick="closeGlobalSearch();showPage(\''+x.id+'\')"><span class="global-search-result-icon">↗</span><span class="global-search-result-copy"><b>'+x.name+'</b><small>এই ফিচারে যান</small></span></button>').join("");
+ }
+ box.innerHTML=html||'<div class="global-search-empty">কোনো মিল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeGlobalSearch()});
 function toggleSidebarWidth(){if(window.matchMedia("(max-width:850px)").matches){closeMobileMenu();return;}const side=$("sidebar");side.classList.toggle("expanded");localStorage.setItem("sbmSidebarExpanded",side.classList.contains("expanded")?"1":"0");}
 (function(){const side=$("sidebar");if(side&&localStorage.getItem("sbmSidebarExpanded")==="1")side.classList.add("expanded");})();
 (function(){const search=$("sidebarSearch");if(!search)return;search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase(),group=$("otherFeaturesGroup");document.querySelectorAll("#sidebar .nav button,#sidebar .side-extra button").forEach(b=>{b.style.display=b.textContent.toLocaleLowerCase().includes(q)?"":"none";});if(group){group.open=!!q&&Array.from(group.querySelectorAll("button")).some(b=>b.style.display!=="none");}});})();
@@ -3845,4 +3886,26 @@ body[data-mood="day"] .empty {color:#887866!important;}
 @media(prefers-reduced-motion:reduce){
  #dashboard .stat,#dashboard .recent-panel,#dashboard .dashboard-sales-summary{transition:none!important;}
 }
+</style>
+
+<style id="global-search-overlay-style">
+.global-search-layer{position:fixed;inset:0;z-index:10050;display:none;align-items:flex-start;justify-content:center;padding: min(14vh,110px) 14px 20px;background:rgba(7,12,22,.52);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.global-search-layer.show{display:flex}
+.global-search-panel{width:min(620px,100%);max-height:76vh;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.42);border-radius:24px;background:var(--card,rgba(25,35,52,.96));box-shadow:0 28px 90px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35);color:var(--text,#fff)}
+.global-search-top{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line,rgba(255,255,255,.15))}
+.global-search-symbol{font-size:28px;line-height:1;color:var(--accent,#d6b47a)}
+.global-search-top input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:inherit!important;font:500 15px 'Hind Siliguri',sans-serif!important;box-shadow:none!important}
+.global-search-top button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(128,128,128,.16);color:inherit;font-size:17px}
+.global-search-hint{padding:9px 17px;color:var(--muted,#aeb8c7);font-size:11px}
+.global-search-results{overflow:auto;padding:3px 10px 13px}
+.global-search-section{padding:10px 8px 6px;color:var(--muted,#aeb8c7);font-size:11px;font-weight:800}
+.global-search-result{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border:0;border-radius:13px;background:transparent;color:inherit;cursor:pointer}
+.global-search-result:active,.global-search-result:hover{background:rgba(128,128,128,.13)}
+.global-search-result-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(160,170,190,.16);font-size:17px}
+.global-search-result-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.global-search-result-copy b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.global-search-result-copy small,.global-search-result-meta{font-size:10px;color:var(--muted,#aeb8c7)}
+.global-search-result-meta{white-space:nowrap}
+.global-search-empty{padding:24px 12px;text-align:center;color:var(--muted,#aeb8c7);font-size:13px}
+@media(max-width:560px){.global-search-layer{padding:9vh 10px 12px}.global-search-panel{border-radius:20px;max-height:82vh}.global-search-top{padding:11px 12px}.global-search-top input{font-size:14px!important}}
 </style>
