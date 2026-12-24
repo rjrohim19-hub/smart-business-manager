@@ -9,12 +9,12 @@
 <meta name="description" content="Smart Business Manager হলো ছোট ব্যবসা ও অনলাইন বিক্রেতাদের জন্য সহজ ব্যবসা ম্যানেজমেন্ট সফটওয়্যার। অর্ডার, কাস্টমার হিসাব, বিক্রি, বাকি টাকা ও লাভ-ক্ষতির রিপোর্ট এক জায়গায় পরিচালনা করুন।">
 <meta name="keywords" content="Smart Business Manager, business management software, business হিসাব, অর্ডার ম্যানেজমেন্ট, কাস্টমার হিসাব, বিক্রির হিসাব, Manager.com">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<link rel="canonical" href="https://rjrohim19-hub.github.io/smart-business-manager/">
+<link rel="canonical" href="https://smart-business-manager-one.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Smart Business Manager">
 <meta property="og:title" content="Smart Business Manager – সহজ ব্যবসা ম্যানেজমেন্ট">
 <meta property="og:description" content="অর্ডার, কাস্টমার হিসাব, বিক্রি, বাকি টাকা ও লাভ-ক্ষতির রিপোর্ট পরিচালনা করুন এক জায়গায়।">
-<meta property="og:url" content="https://rjrohim19-hub.github.io/smart-business-manager/">
+<meta property="og:url" content="https://smart-business-manager-one.vercel.app/">
 <meta property="og:locale" content="bn_BD">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Smart Business Manager">
@@ -1363,7 +1363,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
  </div>
  <div class="day-header-tools" aria-label="দ্রুত নেভিগেশন">
   <button class="day-header-icon" type="button" aria-label="খুঁজুন" title="খুঁজুন" onclick="openHeaderSearch()">⌕</button>
-  <button class="day-header-icon" type="button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" onclick="openStoreNotifications()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="storeNotifyCount" class="day-header-notify-count">0</span></button>
+  <button class="day-header-icon" type="button" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" onclick="openStoreNotifications()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="storeNotifyCount" class="store-notify-count day-header-notify-count">0</span></button>
   <button class="day-header-icon day-header-menu" type="button" aria-label="মেনু" title="মেনু" onclick="toggleMobileMenu()">☰</button>
  </div>
  <div class="top-left">
@@ -1401,7 +1401,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
   </div>
  </div>
  <div class="top-actions">
-  <button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span id="storeNotifyCount">0</span></button>
+  <button class="btn secondary" id="storeNotifyBtn" type="button" onclick="openStoreNotifications()">🔔 <span class="store-notify-count">0</span></button>
  </div>
 </header>
 
@@ -2190,7 +2190,7 @@ async function loadStoreNotifications(){
  try{
   if(storeNotificationUnsub)storeNotificationUnsub();
   const ref=db.collection("adminNotifications").doc(currentUser.uid).collection("items");
-  storeNotificationUnsub=ref.where("read","==",false).onSnapshot(snap=>{$("storeNotifyCount").textContent=String(snap.size);$("storeNotifyBtn").style.display=snap.size?"inline-flex":"none"},e=>console.warn("Store notifications unavailable:",e));
+  storeNotificationUnsub=ref.where("read","==",false).onSnapshot(snap=>{window.__sbmCloudUnreadCount=snap.size;window.refreshSBMNotificationBadge?.()},e=>console.warn("Store notifications unavailable:",e));
  }catch(e){console.warn("Store notifications unavailable:",e)}
 }
 async function openStoreNotifications(){
@@ -3025,6 +3025,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 <script id="sbm-notification-center-script">
 (function(){
  const KEY="sbm_notifications_v1",SEEN="sbm_notif_seen_orders_v1",DUE="sbm_notif_due_state_v1",CUSTOMER_NOTES_KEY="sbm_customer_notes_v1";
+ window.__sbmCloudUnreadCount=Number(window.__sbmCloudUnreadCount)||0;
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn("Notification storage unavailable",e)}};
  function all(){const v=read(KEY);return Array.isArray(v.items)?v.items:[]}
@@ -3038,15 +3039,24 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  }
  function phoneLink(phone){const n=String(phone||"").replace(/[^0-9+]/g,"");return n?'tel:'+n:''}
  function refreshBadge(){
-  const items=all(),unread=items.filter(x=>!x.read&&!x.done).length,btn=document.getElementById("storeNotifyBtn"),count=document.getElementById("storeNotifyCount");
-  if(count)count.textContent=String(unread);
+  const items=all(),unread=items.filter(x=>!x.read&&!x.done).length+Number(window.__sbmCloudUnreadCount||0),btn=document.getElementById("storeNotifyBtn");
+  document.querySelectorAll(".store-notify-count").forEach(el=>{el.textContent=String(unread)});
   if(btn){btn.style.display="inline-flex";btn.setAttribute("aria-label","নোটিফিকেশন "+unread+"টি")}
  }
+ window.refreshSBMNotificationBadge=refreshBadge;
  window.closeSBMNotifications=function(){const m=document.getElementById("sbmNotifModal");if(m){m.classList.remove("show");m.setAttribute("aria-hidden","true")}};
- window.openStoreNotifications=function(){
+ window.openStoreNotifications=async function(){
   const modal=document.getElementById("sbmNotifModal"),list=document.getElementById("sbmNotifList");
   if(!modal||!list)return;
-  const items=all().slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const items=all().slice();
+  if(db&&currentUser){
+   try{
+    const cloudSnap=await db.collection("adminNotifications").doc(currentUser.uid).collection("items").orderBy("createdAt","desc").limit(20).get();
+    cloudSnap.docs.forEach(d=>{const x=d.data()||{};items.push({id:"cloud_"+d.id,type:"cloud",title:x.title||"নতুন নোটিফিকেশন",message:x.message||x.orderId||"",phone:x.phone||"",createdAt:x.createdAt&&typeof x.createdAt.toDate==="function"?x.createdAt.toDate().toISOString():new Date(x.createdAt||0).toISOString(),read:!!x.read,done:false,meta:{cloudId:d.id,orderId:x.orderId}})});
+    window.__sbmCloudUnreadCount=cloudSnap.docs.filter(d=>!(d.data()||{}).read).length;
+   }catch(e){console.warn("Cloud notifications could not be loaded:",e)}
+  }
+  items.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
   list.innerHTML=items.length?items.map(x=>{
    const safeId=encodeURIComponent(x.id),isDue=x.type==="due",isOrder=x.type==="order",isProblem=x.type==="problem",isReminder=x.type==="reminder";
    const label=isDue?"বকেয়া টাকা পরিশোধ করতে হবে":isOrder?"নতুন অর্ডার এসেছে":isProblem?"কাস্টমারের সমস্যা দেখুন":isReminder?"নির্ধারিত সময়ে কাস্টমারকে কল করুন":"বিস্তারিত দেখতে চাপ দিন";
@@ -3058,8 +3068,13 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   refreshBadge();
  };
  window.openSBMNotificationTarget=function(encoded){
-   const id=decodeURIComponent(encoded);let items=all(),item=items.find(x=>x.id===id);if(!item)return;
-   if(!item.read){items=items.map(x=>x.id===id?({...x,read:true,readAt:new Date().toISOString()}):x);save(items);refreshBadge();}
+   const id=decodeURIComponent(encoded);let items=all(),item=items.find(x=>x.id===id);
+   if(!item&&id.startsWith("cloud_"))item={id,type:"cloud",meta:{cloudId:id.slice(6)}};
+   if(!item)return;
+   if(item.type==="cloud"&&db&&currentUser&&item.meta?.cloudId){
+    try{await db.collection("adminNotifications").doc(currentUser.uid).collection("items").doc(String(item.meta.cloudId)).update({read:true});window.__sbmCloudUnreadCount=Math.max(0,Number(window.__sbmCloudUnreadCount||0)-1)}catch(e){console.warn("Cloud notification could not be marked read:",e)}
+   }else if(!item.read){items=items.map(x=>x.id===id?({...x,read:true,readAt:new Date().toISOString()}):x);save(items)}
+   refreshBadge();
   window.closeSBMNotifications();
   if(item.type==="due"&&item.meta&&item.meta.orderId!==undefined){
    const order=orders.find(o=>String(o.id)===String(item.meta.orderId));
@@ -3069,7 +3084,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
    const c=typeof customerMap==="function"?customerMap().find(x=>String(x.phone||"")===String(item.phone)||String(x.key)===String(item.phone)):null;
    if(c&&typeof viewCustomer==="function"){viewCustomer(encodeURIComponent(c.key));return}
   }
-  if(item.type==="order"&&item.meta?.id!==undefined){const o=orders.find(v=>String(v.id)===String(item.meta.id));if(o){editOrder(o.id);return}}
+  if((item.type==="order"&&item.meta?.id!==undefined)||(item.type==="cloud"&&item.meta?.orderId!==undefined)){const targetId=item.type==="cloud"?item.meta.orderId:item.meta.id;const o=orders.find(v=>String(v.id)===String(targetId));if(o){editOrder(o.id);return}}
   alert("এই নোটিফিকেশনের সঙ্গে সংশ্লিষ্ট তথ্য পাওয়া যায়নি।");
  };
  window.completeSBMNotification=function(encoded){
