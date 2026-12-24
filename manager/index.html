@@ -3068,7 +3068,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   modal.classList.add("show");modal.setAttribute("aria-hidden","false");
   refreshBadge();
  };
- window.openSBMNotificationTarget=function(encoded){
+ window.openSBMNotificationTarget=async function(encoded){
    const id=decodeURIComponent(encoded);let items=all(),item=items.find(x=>x.id===id);
    if(!item&&id.startsWith("cloud_"))item=cloudCache.get(id)||{id,type:"cloud",meta:{cloudId:id.slice(6)}};
    if(!item)return;
