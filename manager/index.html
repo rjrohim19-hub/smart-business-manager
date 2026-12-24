@@ -3026,6 +3026,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
 (function(){
  const KEY="sbm_notifications_v1",SEEN="sbm_notif_seen_orders_v1",DUE="sbm_notif_due_state_v1",CUSTOMER_NOTES_KEY="sbm_customer_notes_v1";
  window.__sbmCloudUnreadCount=Number(window.__sbmCloudUnreadCount)||0;
+ const cloudCache=new Map();
  const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn("Notification storage unavailable",e)}};
  function all(){const v=read(KEY);return Array.isArray(v.items)?v.items:[]}
@@ -3052,7 +3053,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
   if(db&&currentUser){
    try{
     const cloudSnap=await db.collection("adminNotifications").doc(currentUser.uid).collection("items").orderBy("createdAt","desc").limit(20).get();
-    cloudSnap.docs.forEach(d=>{const x=d.data()||{};items.push({id:"cloud_"+d.id,type:"cloud",title:x.title||"নতুন নোটিফিকেশন",message:x.message||x.orderId||"",phone:x.phone||"",createdAt:x.createdAt&&typeof x.createdAt.toDate==="function"?x.createdAt.toDate().toISOString():new Date(x.createdAt||0).toISOString(),read:!!x.read,done:false,meta:{cloudId:d.id,orderId:x.orderId}})});
+    cloudSnap.docs.forEach(d=>{const x=d.data()||{},raw=x.createdAt,dt=raw&&typeof raw.toDate==="function"?raw.toDate():new Date(raw||0),item={id:"cloud_"+d.id,type:"cloud",title:x.title||"নতুন নোটিফিকেশন",message:x.message||x.orderId||"",phone:x.phone||"",createdAt:Number.isNaN(dt.getTime())?new Date().toISOString():dt.toISOString(),read:!!x.read,done:false,meta:{cloudId:d.id,orderId:x.orderId}};cloudCache.set(item.id,item);items.push(item)});
     window.__sbmCloudUnreadCount=cloudSnap.docs.filter(d=>!(d.data()||{}).read).length;
    }catch(e){console.warn("Cloud notifications could not be loaded:",e)}
   }
@@ -3069,7 +3070,7 @@ body[data-mood="dusk"] #sbmNotifModal .sbm-notif-item.is-read .sbm-notif-status{
  };
  window.openSBMNotificationTarget=function(encoded){
    const id=decodeURIComponent(encoded);let items=all(),item=items.find(x=>x.id===id);
-   if(!item&&id.startsWith("cloud_"))item={id,type:"cloud",meta:{cloudId:id.slice(6)}};
+   if(!item&&id.startsWith("cloud_"))item=cloudCache.get(id)||{id,type:"cloud",meta:{cloudId:id.slice(6)}};
    if(!item)return;
    if(item.type==="cloud"&&db&&currentUser&&item.meta?.cloudId){
     try{await db.collection("adminNotifications").doc(currentUser.uid).collection("items").doc(String(item.meta.cloudId)).update({read:true});window.__sbmCloudUnreadCount=Math.max(0,Number(window.__sbmCloudUnreadCount||0)-1)}catch(e){console.warn("Cloud notification could not be marked read:",e)}
