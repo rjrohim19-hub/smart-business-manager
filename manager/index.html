@@ -2819,18 +2819,78 @@ async function restoreCloudBackup(backupId){
   if(snapshot.format!=="sbm-cloud-backup-v1"||!Array.isArray(snapshot.entries))throw new Error("ব্যাকআপ ফরম্যাট সঠিক নয়");
   const valid=snapshot.entries.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&(x[0].startsWith("sbm_")||x[0].startsWith("smartBusiness"))&&typeof x[1]==="string");
   if(!valid.length)throw new Error("ব্যাকআপে পুনরুদ্ধারযোগ্য ডেটা নেই");
-  const safety=buildCloudBackupSnapshot();download("smart-business-before-cloud-restore-"+dateKey(new Date())+".json",JSON.stringify(safety,null,2),"application/json");
-  const remove=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith("sbm_")||k.startsWith("smartBusiness")))remove.push(k)}
-  remove.forEach(k=>localStorage.removeItem(k));valid.forEach(([k,v])=>localStorage.setItem(k,v));
-  setCloudBackupStatus("ব্যাকআপ Restore হয়েছে। অ্যাপ রিফ্রেশ হচ্ছে…");setTimeout(()=>location.reload(),500);
+  const orderEntry=valid.find(x=>x[0]===KEY);if(!orderEntry)throw new Error("ব্যাকআপে অর্ডারের মূল ডেটা নেই");
+  const restoredOrders=JSON.parse(orderEntry[1]);
+  if(!Array.isArray(restoredOrders)||restoredOrders.some(o=>!o||typeof o!=="object"||o.id===undefined||o.name===undefined))throw new Error("অর্ডারের ডেটা যাচাই করা যায়নি");
+  const safety=buildCloudBackupSnapshot();safety.format="sbm-full-backup-v1";safety.version=1;safety.orders=ensureOrdersArray();
+  download("smart-business-before-cloud-restore-"+dateKey(new Date())+".json",JSON.stringify(safety,null,2),"application/json");
+  await replaceCloudOrdersForRestore(restoredOrders);
+  const previous=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith("sbm_")||k.startsWith("smartBusiness")))previous.push([k,localStorage.getItem(k)])}
+  try{previous.forEach(([k])=>localStorage.removeItem(k));valid.forEach(([k,v])=>localStorage.setItem(k,v))}
+  catch(writeError){previous.forEach(([k,v])=>localStorage.setItem(k,v));throw writeError}
+  setCloudBackupStatus("পূর্ণ ব্যাকআপ Restore হয়েছে। অ্যাপ রিফ্রেশ হচ্ছে…");setTimeout(()=>location.reload(),500);
  }catch(e){console.error("Cloud restore failed:",e);setCloudBackupStatus("Restore করা যায়নি: "+(e.message||"Unknown error"),true);alert("ক্লাউড ব্যাকআপ Restore করা যায়নি। "+(e.message||"তথ্য যাচাই করুন"))}
 }
 
-function downloadJSON(){const backup={app:"Smart Business Manager",version:3,createdAt:new Date().toISOString(),orders};download("smart-business-backup-"+dateKey(new Date())+".json",JSON.stringify(backup,null,2),"application/json")}
+function downloadJSON(){
+ const backup=buildCloudBackupSnapshot();backup.format="sbm-full-backup-v1";backup.version=1;backup.orders=ensureOrdersArray();
+ download("smart-business-full-backup-"+dateKey(new Date())+".json",JSON.stringify(backup,null,2),"application/json")
+}
+async function replaceCloudOrdersForRestore(restoredOrders){
+ if(!db||!currentUser)return;
+ const ref=db.collection("users").doc(currentUser.uid).collection("orders");
+ const snap=await ref.get(),restoredIds=new Set(restoredOrders.map(o=>String(o.id))),ops=[];
+ snap.docs.forEach(doc=>{
+  const data=doc.data()||{};
+  if(data._sbmDeletedOrderId!==undefined){
+   if(restoredIds.has(String(data._sbmDeletedOrderId)))ops.push({type:"delete",ref:doc.ref});
+   return;
+  }
+  const id=String(data.id!==undefined?data.id:doc.id);
+  ops.push({type:"delete",ref:doc.ref});
+  if(!restoredIds.has(id))ops.push({type:"set",ref:ref.doc("__deleted__"+encodeURIComponent(id)),data:{_sbmDeletedOrderId:id,deletedAt:new Date().toISOString(),reason:"backup_restore_replace"}});
+ });
+ restoredOrders.forEach(o=>ops.push({type:"set",ref:ref.doc(String(o.id)),data:o}));
+ for(let i=0;i<ops.length;i+=400){
+  const batch=db.batch();
+  ops.slice(i,i+400).forEach(op=>op.type==="delete"?batch.delete(op.ref):batch.set(op.ref,op.data,{merge:true}));
+  await batch.commit();
+ }
+}
 function csvCell(value){return '"'+String(value??"").replace(/"/g,'""')+'"'}
 function downloadCSV(){const cols=["name","phone","category","courier","price","cost","shipping","courierCost","returnCost","paid","payment","status","address","date","paymentHistory"];const rows=[cols.map(csvCell).join(","),...orders.map(o=>cols.map(k=>csvCell(k==="paymentHistory"?paymentLedger(o).map(p=>`${p.date||""}: ${p.amount} ${p.method||""}`).join(" | "):o[k])).join(","))];download("smart-business-orders.csv","\uFEFF"+rows.join("\r\n"),"text/csv;charset=utf-8")}
 function downloadCustomersCSV(){const cols=["name","phone","address","orders","total","paid","due"];const rows=[cols.map(csvCell).join(","),...customerMap().map(c=>[c.name,c.phone,c.address,c.count,c.total,c.paid,c.balance].map(csvCell).join(","))];download("smart-business-customers.csv","\uFEFF"+rows.join("\r\n"),"text/csv;charset=utf-8")}
-function restoreJSON(){const file=$("restoreFile").files[0];if(!file)return alert("আগে JSON ফাইল নির্বাচন করুন");const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),incoming=Array.isArray(parsed)?parsed:parsed?.orders;if(!Array.isArray(incoming))throw new Error("invalid");const valid=incoming.filter(o=>o&&typeof o==="object"&&o.id!==undefined&&o.name!==undefined);if(!valid.length&&incoming.length)throw new Error("invalid");if(!confirm(`${valid.length}টি বৈধ অর্ডার ব্যাকআপে আছে। একই ID থাকলে বর্তমান অর্ডারটি রাখা হবে। Restore করবেন?`))return;const map=new Map(valid.map(o=>[String(o.id),o]));orders.forEach(o=>map.set(String(o.id),o));orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));save();alert("ব্যাকআপ সফলভাবে Restore হয়েছে") }catch(e){alert("এই JSON ব্যাকআপটি সঠিক নয় বা পড়া যাচ্ছে না")}};reader.readAsText(file)}
+async function restoreJSON(){
+ const file=$("restoreFile").files[0];if(!file)return alert("আগে JSON ফাইল নির্বাচন করুন");
+ const reader=new FileReader();reader.onload=async()=>{
+  try{
+   const parsed=JSON.parse(reader.result);
+   if(parsed&&parsed.format==="sbm-full-backup-v1"){
+    if(!Array.isArray(parsed.entries))throw new Error("ব্যাকআপের ডেটা তালিকা সঠিক নয়");
+    const valid=parsed.entries.filter(x=>Array.isArray(x)&&typeof x[0]==="string"&&(x[0].startsWith("sbm_")||x[0].startsWith("smartBusiness"))&&typeof x[1]==="string");
+    const orderEntry=valid.find(x=>x[0]===KEY);if(!orderEntry)throw new Error("ব্যাকআপে অর্ডারের মূল ডেটা নেই");
+    const restoredOrders=JSON.parse(orderEntry[1]);
+    if(!Array.isArray(restoredOrders)||restoredOrders.some(o=>!o||typeof o!=="object"||o.id===undefined||o.name===undefined))throw new Error("অর্ডারের ডেটা যাচাই করা যায়নি");
+    if(!confirm("পূর্ণ ব্যাকআপে "+restoredOrders.length+"টি অর্ডার এবং "+valid.length+"টি ডেটা আইটেম আছে। বর্তমান অ্যাপের সংরক্ষিত ডেটা প্রতিস্থাপিত হবে। Restore-এর আগে বর্তমান ডেটার নিরাপত্তা কপি ডাউনলোড হবে। চালাবেন?"))return;
+    const safety=buildCloudBackupSnapshot();safety.format="sbm-full-backup-v1";safety.version=1;safety.orders=ensureOrdersArray();
+    download("smart-business-before-restore-"+dateKey(new Date())+".json",JSON.stringify(safety,null,2),"application/json");
+    if(db&&currentUser)await replaceCloudOrdersForRestore(restoredOrders);
+    const previous=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.startsWith("sbm_")||k.startsWith("smartBusiness")))previous.push([k,localStorage.getItem(k)])}
+    try{previous.forEach(([k])=>localStorage.removeItem(k));valid.forEach(([k,v])=>localStorage.setItem(k,v))}
+    catch(writeError){previous.forEach(([k,v])=>localStorage.setItem(k,v));throw writeError}
+    alert("পূর্ণ ব্যাকআপ Restore হয়েছে। অ্যাপ রিফ্রেশ হচ্ছে…");setTimeout(()=>location.reload(),500);return;
+   }
+   const incoming=Array.isArray(parsed)?parsed:parsed?.orders;
+   if(!Array.isArray(incoming))throw new Error("invalid");
+   const valid=incoming.filter(o=>o&&typeof o==="object"&&o.id!==undefined&&o.name!==undefined);
+   if(!valid.length&&incoming.length)throw new Error("invalid");
+   if(!confirm(valid.length+"টি অর্ডার পাওয়া গেছে। পুরোনো ফরম্যাটের এই ব্যাকআপে শুধু অর্ডার আছে; বর্তমান ডেটার সঙ্গে একই ID থাকলে বর্তমান অর্ডার রাখা হবে। Restore করবেন?"))return;
+   const map=new Map(valid.map(o=>[String(o.id),o]));orders.forEach(o=>map.set(String(o.id),o));
+   orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));save();alert("পুরোনো ফরম্যাটের অর্ডার ব্যাকআপ Restore হয়েছে");
+  }catch(e){console.error("JSON restore failed:",e);alert("ব্যাকআপ Restore করা যায়নি: "+(e.message||"JSON ফাইলটি সঠিক নয়"))}
+ };
+ reader.readAsText(file)
+}
 async function clearAll(){
  if(!confirm("সতর্কতা: সব অর্ডার ও কাস্টমার প্রোফাইল স্থায়ীভাবে মুছে যাবে। JSON Backup ডাউনলোড করে রেখেছেন তো?"))return;
  if(!confirm("শেষবার নিশ্চিত করুন—সব পুরোনো অর্ডার ও কাস্টমার তথ্য মুছে একদম নতুন করে শুরু করবেন?"))return;
