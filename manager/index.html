@@ -1691,7 +1691,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
     <div class="suite-metric"><small>এন্ট্রি সংখ্যা</small><strong id="suiteCashCount">০</strong></div>
    </div>
    <div class="suite-actions" id="cashbookFormToggle" style="margin:14px 0"><button class="btn" type="button" onclick="toggleCashbookEntryForm(true)">＋ নতুন খরচ / আয় যোগ করুন</button></div>
-   <div id="cashbookEntryFormWrap">
+   <div id="cashbookEntryFormWrap" hidden>
    <form onsubmit="addSuiteCashEntry(event)">
     <div class="suite-form-grid">
      <div class="suite-field"><label for="suiteCashType">এন্ট্রির ধরন</label><select id="suiteCashType"><option value="expense">খরচ</option><option value="income">অন্যান্য আয়</option></select></div>
