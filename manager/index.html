@@ -196,6 +196,15 @@ tbody tr:hover{background:#ffffff08}
 .status.pending{background:#f5a6232b;color:#ffcf75;border:1px solid #f5a62366}
 .status.return{background:#ff49652b;color:#ff9cad;border:1px solid #ff496566}
 .status.cancel{background:#9b72ff2b;color:#c8b2ff;border:1px solid #9b72ff80}
+.status-select{font-weight:700!important;border-width:1px!important;border-style:solid!important}
+.status-select.status-pending{background:#f5a6232b!important;color:#ffcf75!important;border-color:#f5a62399!important}
+.status-select.status-cancel{background:#9b72ff2b!important;color:#c8b2ff!important;border-color:#9b72ff99!important}
+.status-select.status-done{background:#00b98733!important;color:#71ffd0!important;border-color:#00d7a599!important}
+.status-select.status-return{background:#ff49652b!important;color:#ff9cad!important;border-color:#ff496599!important}
+body[data-mood="day"] .status-select.status-pending{color:#855300!important}
+body[data-mood="day"] .status-select.status-cancel{color:#6540a8!important}
+body[data-mood="day"] .status-select.status-done{color:#087653!important}
+body[data-mood="day"] .status-select.status-return{color:#a12c45!important}
 .empty{text-align:center!important;color:#b4c5df!important;padding:28px!important}
 .btn{border:1px solid #2cafff66;border-radius:12px;padding:10px 15px;color:white;background:linear-gradient(120deg,#078fff,#4e57df);font-size:13px;font-weight:700;box-shadow:0 5px 15px #006cff30}
 .btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
@@ -2606,7 +2615,7 @@ function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerM
 function closeCustomerModal(){$("customerModal").classList.remove("show")}
 function openDashboardStat(type){
  const cfg={
- sales:{title:"মোট বিক্রির বিস্তারিত",items:orders.filter(o=>o.status==="Delivery Done"),amount:o=>Number(o.price||0),label:"বিক্রির টাকা"},
+ const statusControl=o=>type==="pending"?'<select aria-label="অর্ডার স্ট্যাটাস পরিবর্তন" class="search status-select '+(o.status==="Delivery Done"?"status-done":o.status==="Cancel Order"?"status-cancel":o.status==="Returned"?"status-return":"status-pending")+'" style="min-width:145px;padding:7px 9px" onchange="updateDashboardStatusSelect(this);changeDashboardOrderStatus(\''+String(o.id).replace(/\'/g,"")+'\',this.value)"><option value="Pending" '+(o.status==="Pending"?"selected":"")+' >Pending Order</option><option value="Cancel Order" '+(o.status==="Cancel Order"?"selected":"")+' >Cancel Order</option><option value="Delivery Done" '+(o.status==="Delivery Done"?"selected":"")+' >Delivery Done</option><option value="Returned" '+(o.status==="Returned"?"selected":"")+' >Returned</option></select>':badge(o.status);
  profit:{title:"মোট লাভের বিস্তারিত",items:orders,amount:o=>orderProfit(o),label:"আনুমানিক লাভ"},
  due:{title:"বাকি টাকার বিস্তারিত",items:orders.filter(o=>due(o)>0),amount:o=>due(o),label:"বাকি টাকা"},
  done:{title:"ডেলিভারি সম্পন্ন অর্ডার",items:orders.filter(o=>o.status==="Delivery Done"),amount:o=>total(o),label:"অর্ডারের মোট"},
@@ -2624,6 +2633,8 @@ function openDashboardStat(type){
  $("customerModalBody").innerHTML=body;
  $("customerModal").classList.add("show");
 }
+
+function updateDashboardStatusSelect(select){if(!select)return;select.classList.remove("status-pending","status-cancel","status-done","status-return");const cls=select.value==="Delivery Done"?"status-done":select.value==="Cancel Order"?"status-cancel":select.value==="Returned"?"status-return":"status-pending";select.classList.add(cls)}
 
 function changeDashboardOrderStatus(id,nextStatus){
  const allowed=["Pending","Cancel Order","Delivery Done","Returned"];if(!allowed.includes(nextStatus))return;
