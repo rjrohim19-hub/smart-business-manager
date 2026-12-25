@@ -2115,9 +2115,10 @@ function ensureOrdersArray(){
 }
 const money=n=>"৳"+Number(n||0).toLocaleString("en-US");
 const total=o=>Number(o.price||0)+Number(o.shipping||0);
-const orderProfit=o=>o.status==="Delivery Done"&&due(o)===0?total(o)-Number(o.cost||0)-Number(o.courierCost||0):o.status==="Returned"?-(Number(o.returnCost||0)+Number(o.courierCost||0)+(o.returnCondition==="lost"?Number(o.cost||0):0)):0;
+const paidAmount=o=>o?.status==="Delivery Done"?total(o):Number(o?.paid||0);
+const orderProfit=o=>o.status==="Delivery Done"?total(o)-Number(o.cost||0)-Number(o.courierCost||0):o.status==="Returned"?-(Number(o.returnCost||0)+Number(o.courierCost||0)+(o.returnCondition==="lost"?Number(o.cost||0):0)):0;
 function paymentLedger(o){if(Array.isArray(o.payments)&&o.payments.length)return o.payments;const paid=Number(o.paid||0);return paid>0?[{amount:paid,method:o.payment||"পুরোনো জমা",date:o.date||new Date().toISOString(),note:"আগের অর্ডারের জমা (ইতিহাস স্বয়ংক্রিয়ভাবে তৈরি)"}]:[]}
-const due=o=>o?.status==="Returned"||o?.status==="Cancel Order"?0:Math.max(0,total(o)-Number(o.paid||0));
+const due=o=>o?.status==="Returned"||o?.status==="Cancel Order"||o?.status==="Delivery Done"?0:Math.max(0,total(o)-Number(o.paid||0));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let chartRange="week",lastSaved=new Date(),firebaseReady=false,auth=null,db=null,currentUser=null,cloudBusy=false,storeNotificationUnsub=null;
 
@@ -2493,7 +2494,7 @@ function copyOrderDetails(id){
 📝 অন্যান্য বিস্তারিত: ${val(o.details)}
 
 অর্ডারের মোট: ${money(total(o))} টাকা
-জমা: ${money(o.paid)} টাকা
+জমা: ${money(paidAmount(o))} টাকা
 বাকি: ${money(due(o))} টাকা
 
 ধন্যবাদ,
@@ -2517,7 +2518,7 @@ function buildWhatsAppTemplate(o,type){
  };
  const custom=getGrowthTemplates?.()[type];
  if(custom){
-  const vals={name:o.name||"কাস্টমার",product,total:money(total(o)),paid:money(o.paid),due:money(due(o)),shipping:money(o.shipping),courier:o.courier||"—",tracking:o.trackingNumber||"এখনো যোগ করা হয়নি"};
+  const vals={name:o.name||"কাস্টমার",product,total:money(total(o)),paid:money(paidAmount(o)),due:money(due(o)),shipping:money(o.shipping),courier:o.courier||"—",tracking:o.trackingNumber||"এখনো যোগ করা হয়নি"};
   let template=custom.split('\n').filter(line=>!/invoice\s*id|\{invoice\}/i.test(line)).join('\n');
   if(type==="shipped"&&!/\{tracking\}/.test(template))template+="\n🔎 ট্র্যাকিং নম্বর: {tracking}";
   return template.replace(/\{(name|product|total|paid|due|shipping|courier|tracking)\}/g,(m,k)=>String(vals[k]??m));
@@ -2563,7 +2564,7 @@ function legacyCustomerProfileCloudRef(){if(!db||!currentUser)return null;return
 async function syncCustomerProfileToCloud(key,profile){const ref=customerProfileCloudRef();if(!ref||!profile)return false;try{const safeKey=encodeURIComponent(String(key)).slice(0,900);await ref.doc(safeKey).set({key:String(key),name:String(profile.name||""),phone:String(profile.phone||""),address:String(profile.address||""),notes:String(profile.notes||""),tags:Array.isArray(profile.tags)?profile.tags.slice(0,12).map(x=>String(x).slice(0,60)):[],createdAt:profile.createdAt||new Date().toISOString(),updatedAt:profile.updatedAt||new Date().toISOString()},{merge:true});return true}catch(e){console.warn("Customer profile cloud sync failed:",e);showSuccessToast("প্রোফাইল ডিভাইসে সেভ হয়েছে; Cloud sync হয়নি");return false}}
 async function loadCloudCustomerProfiles(){const ref=customerProfileCloudRef(),legacy=legacyCustomerProfileCloudRef();if(!ref)return;try{const [snap,legacySnap]=await Promise.all([ref.get(),legacy?legacy.get():Promise.resolve({docs:[]})]);const all=getCustomerProfiles();let changed=false;const legacyProfilesComplete=legacySnap.docs.every(doc=>String((doc.data()||{}).key||"").trim().length>0);[...snap.docs,...legacySnap.docs].forEach(doc=>{const remote=doc.data()||{},key=String(remote.key||"").trim();if(!key)return;const local=all[key]||{},remoteTime=Date.parse(remote.updatedAt||"")||0,localTime=Date.parse(local.updatedAt||"")||0;if(!local.updatedAt||remoteTime>localTime){all[key]={name:String(remote.name||""),phone:String(remote.phone||key),address:String(remote.address||""),notes:String(remote.notes||""),tags:Array.isArray(remote.tags)?remote.tags.slice(0,12):[],createdAt:remote.createdAt||"",updatedAt:remote.updatedAt||""};changed=true}});if(changed)localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,JSON.stringify(all));if(changed)renderCustomers();let copied=true;for(const key of Object.keys(all)){if(!await syncCustomerProfileToCloud(key,all[key]))copied=false}if(copied&&legacyProfilesComplete&&legacySnap.docs.length){for(const oldDoc of legacySnap.docs)await oldDoc.ref.delete();console.info("Legacy customer profiles migrated to Admin-only storage:",legacySnap.docs.length)}else if(!legacyProfilesComplete){console.warn("Legacy customer profile migration paused: one or more legacy records have no customer key and were preserved.");setCloudStatus("Cloud Connected · Legacy Profile Review Needed",true)}}catch(e){console.warn("Customer profiles cloud load/migration failed:",e);setCloudStatus("Cloud Connected · Customer Sync Error",true)}}
 async function syncAllCustomerProfilesToCloud(){const all=getCustomerProfiles();let ok=true;for(const key of Object.keys(all)){if(!await syncCustomerProfileToCloud(key,all[key]))ok=false}return ok}
-function customerMap(){ensureOrdersArray();const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=Number(o.paid||0);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});const profiles=getCustomerProfiles();Object.keys(profiles).forEach(key=>{if(!map.has(key)){const p=profiles[key]||{};map.set(key,{key,name:p.name||key,phone:p.phone||key,address:p.address||"",count:0,total:0,paid:0,balance:0,orders:[]})}});return Array.from(map.values()).map(c=>{const p=profiles[c.key]||{};c.profile=p;c.name=p.name||c.name;c.phone=p.phone||c.phone;c.address=p.address||c.address;c.notes=p.notes||"";c.tags=Array.isArray(p.tags)?p.tags:[];c.lastOrderAt=c.orders.map(o=>new Date(o.date||0).getTime()).filter(Number.isFinite).sort((a,b)=>b-a)[0]||0;return c}).sort((a,b)=>b.balance-a.balance)}
+function customerMap(){ensureOrdersArray();const map=new Map();orders.forEach(o=>{const key=String(o.phone||o.name||"unknown").trim();if(!map.has(key))map.set(key,{key,name:o.name,phone:o.phone,address:o.address||"",count:0,total:0,paid:0,balance:0,orders:[]});const c=map.get(key);c.count++;c.total+=total(o);c.paid+=paidAmount(o);c.balance+=due(o);c.orders.push(o);if(!c.address&&o.address)c.address=o.address});const profiles=getCustomerProfiles();Object.keys(profiles).forEach(key=>{if(!map.has(key)){const p=profiles[key]||{};map.set(key,{key,name:p.name||key,phone:p.phone||key,address:p.address||"",count:0,total:0,paid:0,balance:0,orders:[]})}});return Array.from(map.values()).map(c=>{const p=profiles[c.key]||{};c.profile=p;c.name=p.name||c.name;c.phone=p.phone||c.phone;c.address=p.address||c.address;c.notes=p.notes||"";c.tags=Array.isArray(p.tags)?p.tags:[];c.lastOrderAt=c.orders.map(o=>new Date(o.date||0).getTime()).filter(Number.isFinite).sort((a,b)=>b-a)[0]||0;return c}).sort((a,b)=>b.balance-a.balance)}
 function refreshCustomerNoteOptions(){
  const select=$("customerNoteSelect");if(!select)return;
  const previous=String(select.value||""),map=new Map(),source=Array.isArray(orders)?orders:[];
@@ -2638,7 +2639,7 @@ function updateDashboardStatusSelect(select){if(!select)return;select.classList.
 function changeDashboardOrderStatus(id,nextStatus){
  const allowed=["Pending","Cancel Order","Delivery Done","Returned"];if(!allowed.includes(nextStatus))return;
  const order=orders.find(o=>String(o.id)===String(id));if(!order||order.status===nextStatus)return;
- const previous=order.status;order.status=nextStatus;
+ const previous=order.status;order.status=nextStatus;if(nextStatus==="Delivery Done"){order.paid=total(order);order.payment=order.payment||"Cash on Delivery";}
  if(!Array.isArray(order.statusHistory))order.statusHistory=[{status:previous,date:order.date||new Date().toISOString()}];
  order.statusHistory.push({status:nextStatus,date:new Date().toISOString()});save();openDashboardStat("pending");showSuccessToast("অর্ডারের স্ট্যাটাস পরিবর্তন হয়েছে: "+nextStatus);
 }
@@ -2852,7 +2853,7 @@ function switchSuiteTab(tab){document.querySelectorAll("[data-suite-tab]").forEa
 function renderBusinessSuite(){ensureOrdersArray();renderSuiteCRM();renderSuiteCashbook();renderSuiteCampaigns();renderSuiteTeam();renderSuiteAdvisor();renderSuiteInvoice();renderSuiteWorkspace()}
 function renderSuiteCRM(){
  const map=new Map();
- orders.forEach(o=>{const phone=String(o.phone||"").trim(),name=String(o.name||"অজানা");const key=phone||name.toLocaleLowerCase();if(!map.has(key))map.set(key,{key,name,phone,address:o.address||"",orders:[],sales:0,paid:0,due:0});const c=map.get(key);c.orders.push(o);c.sales+=o.status==="Delivery Done"?Number(o.price||0):0;c.paid+=Number(o.paid||0);c.due+=due(o);if(!c.address&&o.address)c.address=o.address});
+ orders.forEach(o=>{const phone=String(o.phone||"").trim(),name=String(o.name||"অজানা");const key=phone||name.toLocaleLowerCase();if(!map.has(key))map.set(key,{key,name,phone,address:o.address||"",orders:[],sales:0,paid:0,due:0});const c=map.get(key);c.orders.push(o);c.sales+=o.status==="Delivery Done"?Number(o.price||0):0;c.paid+=paidAmount(o);c.due+=due(o);if(!c.address&&o.address)c.address=o.address});
  const all=[...map.values()].map(c=>({...c,last:c.orders.reduce((a,o)=>!a||new Date(o.date)>new Date(a.date)?o:a,null)})).sort((a,b)=>b.orders.length-a.orders.length);
  const repeat=all.filter(c=>c.orders.length>1).length;
  $("suiteCrmCount").textContent=all.length.toLocaleString("bn-BD")+" জন";$("suiteRepeatCount").textContent=repeat.toLocaleString("bn-BD")+" জন";
