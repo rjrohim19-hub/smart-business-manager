@@ -2865,6 +2865,7 @@ async function clearAll(){
   localStorage.removeItem("sbm_notif_seen_orders_v1");
   localStorage.removeItem("sbm_notif_due_state_v1");
   window.__sbmCloudUnreadCount=0;
+  window.refreshSBMNotificationBadge?.();
   orders=[];
   localStorage.setItem(KEY,"[]");
   localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,"{}");
