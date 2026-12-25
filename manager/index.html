@@ -2809,7 +2809,7 @@ async function renderCloudBackupList(){
   box.querySelectorAll("[data-cloud-restore]").forEach(button=>button.addEventListener("click",()=>restoreCloudBackup(button.dataset.cloudRestore)));
  }catch(e){console.error("Cloud backup list failed:",e);box.innerHTML='<div class="suite-empty">ব্যাকআপ তালিকা লোড করা যায়নি। Firestore Rules ও ইন্টারনেট পরীক্ষা করুন।</div>';setCloudBackupStatus("ক্লাউড ব্যাকআপ তালিকা পড়া যায়নি: "+(e.message||"Unknown error"),true)}
 }
-async function restoreCloudBackup(backupId){
+async async function restoreCloudBackup(backupId){
  if(!backupId||!confirm("এই ব্যাকআপটি বর্তমান ডিভাইসের Smart Business Manager ডেটা দিয়ে প্রতিস্থাপন করবে। Restore করার আগে বর্তমান ডেটা ডাউনলোড হবে। চালিয়ে যাবেন?"))return;
  try{
   const ref=cloudBackupRef().doc(backupId),metaSnap=await ref.get();if(!metaSnap.exists)throw new Error("ব্যাকআপটি পাওয়া যায়নি");
