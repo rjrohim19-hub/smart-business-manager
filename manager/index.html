@@ -2820,7 +2820,49 @@ function csvCell(value){return '"'+String(value??"").replace(/"/g,'""')+'"'}
 function downloadCSV(){const cols=["name","phone","category","courier","price","cost","shipping","courierCost","returnCost","paid","payment","status","address","date","paymentHistory"];const rows=[cols.map(csvCell).join(","),...orders.map(o=>cols.map(k=>csvCell(k==="paymentHistory"?paymentLedger(o).map(p=>`${p.date||""}: ${p.amount} ${p.method||""}`).join(" | "):o[k])).join(","))];download("smart-business-orders.csv","\uFEFF"+rows.join("\r\n"),"text/csv;charset=utf-8")}
 function downloadCustomersCSV(){const cols=["name","phone","address","orders","total","paid","due"];const rows=[cols.map(csvCell).join(","),...customerMap().map(c=>[c.name,c.phone,c.address,c.count,c.total,c.paid,c.balance].map(csvCell).join(","))];download("smart-business-customers.csv","\uFEFF"+rows.join("\r\n"),"text/csv;charset=utf-8")}
 function restoreJSON(){const file=$("restoreFile").files[0];if(!file)return alert("আগে JSON ফাইল নির্বাচন করুন");const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result),incoming=Array.isArray(parsed)?parsed:parsed?.orders;if(!Array.isArray(incoming))throw new Error("invalid");const valid=incoming.filter(o=>o&&typeof o==="object"&&o.id!==undefined&&o.name!==undefined);if(!valid.length&&incoming.length)throw new Error("invalid");if(!confirm(`${valid.length}টি বৈধ অর্ডার ব্যাকআপে আছে। একই ID থাকলে বর্তমান অর্ডারটি রাখা হবে। Restore করবেন?`))return;const map=new Map(valid.map(o=>[String(o.id),o]));orders.forEach(o=>map.set(String(o.id),o));orders=Array.from(map.values()).sort((a,b)=>new Date(b.date)-new Date(a.date));save();alert("ব্যাকআপ সফলভাবে Restore হয়েছে") }catch(e){alert("এই JSON ব্যাকআপটি সঠিক নয় বা পড়া যাচ্ছে না")}};reader.readAsText(file)}
-function clearAll(){if(confirm("সতর্কতা: সব অর্ডার স্থায়ীভাবে মুছে যাবে। আগে JSON Backup নিয়েছেন তো?")){if(!confirm("শেষবার নিশ্চিত করুন—সব অর্ডার মুছে ফেলব?"))return;orders=[];save();alert("সব অর্ডার মুছে ফেলা হয়েছে")}}
+async function clearAll(){
+ if(!confirm("সতর্কতা: সব অর্ডার ও কাস্টমার প্রোফাইল স্থায়ীভাবে মুছে যাবে। JSON Backup ডাউনলোড করে রেখেছেন তো?"))return;
+ if(!confirm("শেষবার নিশ্চিত করুন—সব পুরোনো অর্ডার ও কাস্টমার তথ্য মুছে একদম নতুন করে শুরু করবেন?"))return;
+ if(db&&!currentUser){alert("Cloud-এ লগইন নেই। নিরাপদে মুছতে Admin হিসেবে লগইন করুন; কোনো তথ্য মুছা হয়নি।");return}
+ try{
+  if(db&&currentUser){
+   const orderRef=db.collection("users").doc(currentUser.uid).collection("orders");
+   const orderSnap=await orderRef.get();
+   const oldOrders=orderSnap.docs.filter(doc=>!(doc.data()||{})._sbmDeletedOrderId);
+   for(let i=0;i<oldOrders.length;i+=200){
+    const batch=db.batch();
+    oldOrders.slice(i,i+200).forEach(doc=>{
+     const data=doc.data()||{},orderId=String(data.id!==undefined?data.id:doc.id);
+     batch.set(orderRef.doc("__deleted__"+encodeURIComponent(orderId)),{_sbmDeletedOrderId:orderId,deletedAt:new Date().toISOString(),reason:"admin_clear_all"});
+     batch.delete(doc.ref);
+    });
+    await batch.commit();
+   }
+   const profileRefs=[
+    db.collection("customerProfiles").doc(currentUser.uid).collection("items"),
+    db.collection("businessData").doc(currentUser.uid).collection("customerProfiles")
+   ];
+   for(const ref of profileRefs){
+    const snap=await ref.get();
+    for(let i=0;i<snap.docs.length;i+=450){
+     const batch=db.batch();
+     snap.docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
+     await batch.commit();
+    }
+   }
+  }
+  orders=[];
+  localStorage.setItem(KEY,"[]");
+  localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,"{}");
+  localStorage.setItem(SBM_NOTES_KEY,"{}");
+  save();
+  refreshCustomerNoteOptions();
+  alert("পুরোনো অর্ডার ও কাস্টমার প্রোফাইল মুছে ফেলা হয়েছে। এখন নতুন অর্ডার দিয়ে হিসাব শুরু করতে পারবেন।");
+ }catch(e){
+  console.error("Clear all data failed:",e);
+  alert("Cloud থেকে সব তথ্য নিরাপদে মুছা যায়নি। স্থানীয় অর্ডারগুলো রাখা হয়েছে। Error: "+(e.message||"Unknown error"));
+ }
+}
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(drawChart,120)});if("ResizeObserver" in window){new ResizeObserver(()=>drawChart()).observe($("chart").parentElement)}
 
 initCustomSelects();
