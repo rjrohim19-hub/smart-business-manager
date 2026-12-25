@@ -1675,15 +1675,8 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
 </section>
 
 <section class="page" id="cashbook">
- <div class="business-suite-hero">
-  <span class="suite-eyebrow">BUSINESS CASHBOOK</span>
-  <h2>অতিরিক্ত খরচ ও বিনিয়োগ</h2>
-  <p>বিজ্ঞাপন, পণ্য ক্রয়, ব্যবসায় বিনিয়োগ এবং অন্যান্য আয়-খরচ আলাদাভাবে লিখে রাখুন।</p>
-  <div class="suite-actions"><button class="btn secondary" type="button" onclick="showPage('dashboard')">← ড্যাশবোর্ডে ফিরুন</button><button class="btn secondary" type="button" onclick="showPage('businesssuite')">Business Suite</button></div>
- </div>
  <div class="cashbook-page-content" id="suitePanel-cashbook">
   <div class="glass suite-panel">
-   <div class="suite-panel-head"><div><h3>৳ Cashbook & Expense Management</h3><p>অর্ডারের হিসাব থেকে আলাদা অন্যান্য আয় ও ব্যবসার খরচ লিখে রাখুন।</p></div><span class="suite-status">Manual cash entries</span></div>
    <div class="suite-metrics">
     <div class="suite-metric"><small>অন্যান্য আয়</small><strong id="suiteCashIncome">৳০</strong></div>
     <div class="suite-metric"><small>রেকর্ড করা খরচ</small><strong id="suiteCashExpense">৳০</strong></div>
@@ -1699,11 +1692,12 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
      <div class="suite-field"><label for="suiteCashAmount">টাকার পরিমাণ (৳)</label><input id="suiteCashAmount" type="number" min="1" step="0.01" required placeholder="যেমন 500"></div>
      <div class="suite-field"><label for="suiteCashDate">তারিখ</label><input id="suiteCashDate" type="date" required></div>
      <div class="suite-field"><label for="suiteCashMethod">পেমেন্ট মাধ্যম</label><select id="suiteCashMethod"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select></div>
+     <div class="suite-field"><label for="suiteCashNote">বিবরণ</label><input id="suiteCashNote" maxlength="180" placeholder="খরচের কারণ / নোট"></div>
     </div>
     <div class="suite-actions"><button class="btn" type="submit">＋ এন্ট্রি সংরক্ষণ</button><button class="btn secondary" type="button" onclick="toggleCashbookEntryForm(false)">বন্ধ করুন</button></div>
    </form>
    </div>
-   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>তারিখ</th><th>ধরন</th><th>ক্যাটাগরি</th><th>পরিমাণ</th><th>মাধ্যম</th><th>অ্যাকশন</th></tr></thead><tbody id="suiteCashRows"></tbody></table></div>
+   <div class="suite-table-wrap"><table class="suite-table"><thead><tr><th>তারিখ</th><th>ধরন</th><th>ক্যাটাগরি</th><th>পরিমাণ</th><th>মাধ্যম</th><th>বিবরণ</th><th>অ্যাকশন</th></tr></thead><tbody id="suiteCashRows"></tbody></table></div>
    <p class="suite-note">গুরুত্বপূর্ণ: অর্ডারের বিক্রি বা কাস্টমারের জমা টাকা এখানে আবার আয় হিসেবে যোগ করবেন না। এতে একই টাকা দুবার গণনা হতে পারে। এই Cashbook বর্তমানে আলাদা অন্যান্য আয়/খরচের হিসাব রাখে।</p>
   </div>
  </div>
@@ -2934,7 +2928,7 @@ function renderSuiteCRM(){
 function renderSuiteCashbook(){
  const rows=suiteRead(SUITE_CASH_KEY,[]).filter(x=>!x.voided),income=rows.filter(x=>x.type==="income").reduce((n,x)=>n+Number(x.amount||0),0),expense=rows.filter(x=>x.type==="expense").reduce((n,x)=>n+Number(x.amount||0),0);
  $("suiteCashIncome").textContent=money(income);$("suiteCashExpense").textContent=money(expense);$("suiteCashNet").textContent=money(income-expense);$("suiteCashCount").textContent=rows.length.toLocaleString("bn-BD");
- $("suiteCashRows").innerHTML=rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>"<tr><td>"+suiteDate(x.date)+"</td><td>"+(x.type==="income"?"অন্যান্য আয়":"খরচ")+"</td><td>"+esc(x.category)+"</td><td>"+money(x.amount)+"</td><td>"+esc(x.method)+"</td><td><button class=\"btn secondary\" type=\"button\" onclick=\"voidSuiteCashEntry('"+x.id+"')\">Void</button></td></tr>").join("")||'<tr><td colspan="6" class="suite-empty">এখনো কোনো এন্ট্রি নেই।</td></tr>';
+ $("suiteCashRows").innerHTML=rows.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>"<tr><td>"+suiteDate(x.date)+"</td><td>"+(x.type==="income"?"অন্যান্য আয়":"খরচ")+"</td><td>"+esc(x.category)+"</td><td>"+money(x.amount)+"</td><td>"+esc(x.method)+"</td><td>"+esc(x.note||"—")+"</td><td><button class=\"btn secondary\" type=\"button\" onclick=\"voidSuiteCashEntry('"+x.id+"')\">Void</button></td></tr>").join("")||'<tr><td colspan="7" class="suite-empty">এখনো কোনো এন্ট্রি নেই।</td></tr>';
 }
 function toggleCashbookEntryForm(open){
  const wrap=$("cashbookEntryFormWrap"),toggle=$("cashbookFormToggle");if(!wrap||!toggle)return;
@@ -2943,7 +2937,7 @@ function toggleCashbookEntryForm(open){
 }
 function addSuiteCashEntry(event){
  event.preventDefault();const amount=Number($("suiteCashAmount").value);if(!Number.isFinite(amount)||amount<=0){alert("সঠিক টাকার পরিমাণ লিখুন।");return}
- const rows=suiteRead(SUITE_CASH_KEY,[]);const entry={id:suiteId(),type:$("suiteCashType").value,category:$("suiteCashCategory").value,amount:Math.round(amount*100)/100,date:$("suiteCashDate").value||suiteToday(),method:$("suiteCashMethod").value,createdAt:new Date().toISOString(),voided:false};
+ const rows=suiteRead(SUITE_CASH_KEY,[]);const entry={id:suiteId(),type:$("suiteCashType").value,category:$("suiteCashCategory").value,amount:Math.round(amount*100)/100,date:$("suiteCashDate").value||suiteToday(),method:$("suiteCashMethod").value,note:$("suiteCashNote").value.trim(),createdAt:new Date().toISOString(),voided:false};
  rows.push(entry);suiteWrite(SUITE_CASH_KEY,rows);suiteLog(entry.type==="expense"?"খরচ যোগ":"অন্যান্য আয় যোগ",entry.category+" · "+money(entry.amount));event.target.reset();$("suiteCashDate").value=suiteToday();renderSuiteCashbook();toggleCashbookEntryForm(false);
 }
 function voidSuiteCashEntry(id){if(!confirm("এই এন্ট্রিটি Void করবেন? এটি মুছে না গিয়ে হিসাব থেকে বাদ যাবে।"))return;const rows=suiteRead(SUITE_CASH_KEY,[]);const row=rows.find(x=>x.id===id);if(row){row.voided=true;row.voidedAt=new Date().toISOString();suiteWrite(SUITE_CASH_KEY,rows);suiteLog("Cashbook entry void",row.category+" · "+money(row.amount));renderBusinessSuite()}}
