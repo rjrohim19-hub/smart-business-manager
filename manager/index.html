@@ -1228,6 +1228,16 @@ body[data-mood="night"] .world-clock{color:#8be5ff}
  #sidebar .nav-group-items button{min-height:38px}
 }
 </style>
+
+<style id="cashbook-entry-tab-layout">
+/* Cashbook entry opens as a separate full-screen tab, never inline below the button. */
+#cashbookEntryModal.modal-backdrop{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;min-height:100vh!important;display:none!important;align-items:center!important;justify-content:center!important;padding:12px!important;overflow-y:auto!important;background:rgba(3,8,20,.82)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+#cashbookEntryModal.modal-backdrop.show{display:flex!important}
+#cashbookEntryModal>.modal-card{position:relative!important;width:min(680px,100%)!important;max-width:680px!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;margin:auto!important;padding:20px!important;border-radius:22px!important}
+#cashbookEntryModal .panel-title{position:sticky;top:-20px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-2px -2px 16px!important;padding:8px 2px 12px!important;background:inherit}
+#cashbookEntryModal .panel-title button{flex:0 0 42px!important;width:42px!important;height:42px!important;min-height:42px!important;border-radius:13px!important;font-size:25px!important;line-height:1!important}
+@media(max-width:600px){#cashbookEntryModal.modal-backdrop{padding:0!important;align-items:stretch!important}#cashbookEntryModal>.modal-card{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:16px 14px calc(20px + env(safe-area-inset-bottom))!important;border-radius:0!important}#cashbookEntryModal .panel-title{top:-16px;margin:-2px -2px 14px!important;padding:8px 2px 12px!important}}
+</style>
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
