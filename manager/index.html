@@ -1398,6 +1398,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
     <button type="button" onclick="showPage('smarttools');closeHeaderMore()">✦ <span>স্মার্ট টুলস</span></button>
     <button type="button" onclick="showPage('growthhub');closeHeaderMore()">🚀 <span>গ্রোথ সেন্টার</span></button>
     <button type="button" onclick="showPage('aibrain');closeHeaderMore()">🧠 <span>AI Business Brain</span></button>
+    <button type="button" onclick="openCashbookShortcut()">৳ <span>অতিরিক্ত খরচ / বিনিয়োগ</span></button>
     <button type="button" onclick="showPage('businesssuite');closeHeaderMore()">▦ <span>Business Suite</span></button>
     <button type="button" onclick="location.href='./knowledge-center.html';closeHeaderMore()">🤖 <span>AI Assistant</span></button>
     <button type="button" onclick="showPage('backup');closeHeaderMore()">⇩ <span>ব্যাকআপ</span></button>
@@ -1715,7 +1716,7 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
    <form onsubmit="addSuiteCashEntry(event)">
     <div class="suite-form-grid">
      <div class="suite-field"><label for="suiteCashType">এন্ট্রির ধরন</label><select id="suiteCashType"><option value="expense">খরচ</option><option value="income">অন্যান্য আয়</option></select></div>
-     <div class="suite-field"><label for="suiteCashCategory">ক্যাটাগরি</label><select id="suiteCashCategory"><option>Facebook Ads</option><option>Packaging</option><option>Courier / Transport</option><option>Internet / Phone</option><option>Office / Utility</option><option>অন্যান্য</option></select></div>
+     <div class="suite-field"><label for="suiteCashCategory">ক্যাটাগরি</label><select id="suiteCashCategory"><option>Facebook Ads / বিজ্ঞাপন</option><option>পণ্য ক্রয়</option><option>ব্যবসায় বিনিয়োগ</option><option>Packaging</option><option>Courier / Transport</option><option>Internet / Phone</option><option>Office / Utility</option><option>অন্যান্য</option></select></div>
      <div class="suite-field"><label for="suiteCashAmount">টাকার পরিমাণ (৳)</label><input id="suiteCashAmount" type="number" min="1" step="0.01" required placeholder="যেমন 500"></div>
      <div class="suite-field"><label for="suiteCashDate">তারিখ</label><input id="suiteCashDate" type="date" required></div>
      <div class="suite-field"><label for="suiteCashMethod">পেমেন্ট মাধ্যম</label><select id="suiteCashMethod"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option></select></div>
@@ -2850,7 +2851,20 @@ async function clearAll(){
      await batch.commit();
     }
    }
+   // Clear cloud notifications belonging to this admin.
+   const notificationRef=db.collection("adminNotifications").doc(currentUser.uid).collection("items");
+   const notificationSnap=await notificationRef.get();
+   for(let i=0;i<notificationSnap.docs.length;i+=450){
+    const batch=db.batch();
+    notificationSnap.docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
+   }
   }
+  // Clear local notification centre data as well.
+  localStorage.removeItem("sbm_notifications_v1");
+  localStorage.removeItem("sbm_notif_seen_orders_v1");
+  localStorage.removeItem("sbm_notif_due_state_v1");
+  window.__sbmCloudUnreadCount=0;
   orders=[];
   localStorage.setItem(KEY,"[]");
   localStorage.setItem(SBM_CUSTOMER_PROFILES_KEY,"{}");
@@ -2892,6 +2906,7 @@ function suiteToday(){return new Date().toISOString().slice(0,10)}
 function suiteDate(value){const d=new Date(value||"");return Number.isFinite(d.getTime())?d.toLocaleDateString("bn-BD"):"—"}
 function suiteLog(action,detail){const rows=suiteRead(SUITE_ACTIVITY_KEY,[]);rows.unshift({id:suiteId(),action:String(action),detail:String(detail||""),date:new Date().toISOString(),actor:currentUser&&currentUser.email?currentUser.email:"এই ডিভাইস"});suiteWrite(SUITE_ACTIVITY_KEY,rows.slice(0,150))}
 function switchSuiteTab(tab){document.querySelectorAll("[data-suite-tab]").forEach(b=>b.classList.toggle("active",b.dataset.suiteTab===tab));document.querySelectorAll(".suite-tab-panel").forEach(p=>p.hidden=p.id!=="suitePanel-"+tab);renderBusinessSuite()}
+function openCashbookShortcut(){showPage("businesssuite");switchSuiteTab("cashbook");closeHeaderMore();setTimeout(()=>{const form=document.querySelector("#suitePanel-cashbook form");form?.scrollIntoView({behavior:"smooth",block:"center"});$("suiteCashAmount")?.focus({preventScroll:true})},120)}
 function renderBusinessSuite(){ensureOrdersArray();renderSuiteCRM();renderSuiteCashbook();renderSuiteCampaigns();renderSuiteTeam();renderSuiteAdvisor();renderSuiteInvoice();renderSuiteWorkspace()}
 function renderSuiteCRM(){
  const map=new Map();
