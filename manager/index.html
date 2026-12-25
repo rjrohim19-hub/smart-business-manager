@@ -2615,7 +2615,6 @@ function viewCustomer(encoded){const key=decodeURIComponent(encoded),c=customerM
 function closeCustomerModal(){$("customerModal").classList.remove("show")}
 function openDashboardStat(type){
  const cfg={
- const statusControl=o=>type==="pending"?'<select aria-label="অর্ডার স্ট্যাটাস পরিবর্তন" class="search status-select '+(o.status==="Delivery Done"?"status-done":o.status==="Cancel Order"?"status-cancel":o.status==="Returned"?"status-return":"status-pending")+'" style="min-width:145px;padding:7px 9px" onchange="updateDashboardStatusSelect(this);changeDashboardOrderStatus(\''+String(o.id).replace(/\'/g,"")+'\',this.value)"><option value="Pending" '+(o.status==="Pending"?"selected":"")+' >Pending Order</option><option value="Cancel Order" '+(o.status==="Cancel Order"?"selected":"")+' >Cancel Order</option><option value="Delivery Done" '+(o.status==="Delivery Done"?"selected":"")+' >Delivery Done</option><option value="Returned" '+(o.status==="Returned"?"selected":"")+' >Returned</option></select>':badge(o.status);
  profit:{title:"মোট লাভের বিস্তারিত",items:orders,amount:o=>orderProfit(o),label:"আনুমানিক লাভ"},
  due:{title:"বাকি টাকার বিস্তারিত",items:orders.filter(o=>due(o)>0),amount:o=>due(o),label:"বাকি টাকা"},
  done:{title:"ডেলিভারি সম্পন্ন অর্ডার",items:orders.filter(o=>o.status==="Delivery Done"),amount:o=>total(o),label:"অর্ডারের মোট"},
@@ -2624,7 +2623,7 @@ function openDashboardStat(type){
  }[type];
  if(!cfg)return;
  const rows=cfg.items, sum=rows.reduce((n,o)=>n+Number(cfg.amount(o)||0),0);
- const statusControl=o=>type==="pending"?'<select aria-label="অর্ডার স্ট্যাটাস পরিবর্তন" class="search" style="min-width:145px;padding:7px 9px" onchange="changeDashboardOrderStatus(\''+String(o.id).replace(/\'/g,"")+'\',this.value)"><option value="Pending" '+(o.status==="Pending"?"selected":"")+' >Pending Order</option><option value="Cancel Order">Cancel Order</option><option value="Delivery Done">Delivery Done</option><option value="Returned">Returned</option></select>':badge(o.status);
+  const statusControl=o=>type==="pending"?'<select aria-label="অর্ডার স্ট্যাটাস পরিবর্তন" class="search status-select '+(o.status==="Delivery Done"?"status-done":o.status==="Cancel Order"?"status-cancel":o.status==="Returned"?"status-return":"status-pending")+'" style="min-width:145px;padding:7px 9px" onchange="updateDashboardStatusSelect(this);changeDashboardOrderStatus(\\''+String(o.id).replace(/\\'/g,"")+'\\',this.value)"><option value="Pending" '+(o.status==="Pending"?"selected":"")+' >Pending Order</option><option value="Cancel Order" '+(o.status==="Cancel Order"?"selected":"")+' >Cancel Order</option><option value="Delivery Done" '+(o.status==="Delivery Done"?"selected":"")+' >Delivery Done</option><option value="Returned" '+(o.status==="Returned"?"selected":"")+' >Returned</option></select>':badge(o.status);
  $("customerModalTitle").textContent=cfg.title;
  const body='<div class="modal-stats"><div class="report-box"><small>মোট অর্ডার</small><h2>'+rows.length+' টি</h2></div><div class="report-box"><small>'+esc(cfg.label)+'</small><h2>'+money(sum)+'</h2></div></div>'+
  '<div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>কাস্টমার</th><th>ফোন</th><th>পণ্য</th><th>পণ্যের দাম</th><th>মোট</th><th>জমা</th><th>বাকি</th><th>স্ট্যাটাস পরিবর্তন</th></tr></thead><tbody>'+
