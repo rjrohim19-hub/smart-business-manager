@@ -2892,7 +2892,7 @@ async function restoreJSON(){
  };
  reader.readAsText(file)
 }
-async async function clearAll(){
+async function clearAll(){
  if(!confirm("সতর্কতা: সব অর্ডার ও কাস্টমার প্রোফাইল স্থায়ীভাবে মুছে যাবে। JSON Backup ডাউনলোড করে রেখেছেন তো?"))return;
  if(!confirm("শেষবার নিশ্চিত করুন—সব পুরোনো অর্ডার ও কাস্টমার তথ্য মুছে একদম নতুন করে শুরু করবেন?"))return;
  if(db&&!currentUser){alert("Cloud-এ লগইন নেই। নিরাপদে মুছতে Admin হিসেবে লগইন করুন; কোনো তথ্য মুছা হয়নি।");return}
