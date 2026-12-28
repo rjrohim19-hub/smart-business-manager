@@ -1368,6 +1368,72 @@ body[data-mood="day"] .order-action-menu button{color:#465061!important}
 body[data-mood="day"] .empty{color:#7c8797!important}
 @media(prefers-reduced-motion:reduce){body[data-mood="day"] *,body[data-mood="day"] *:before,body[data-mood="day"] *:after{transition:none!important;animation:none!important}}
 </style>
+
+<style id="mobile-header-layout-repair">
+/* Rebuild the dashboard header around the four actual header groups.
+   The previous markup added brand/tools without assigning them grid areas. */
+.topbar{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"brand profile" "meta tools"!important;
+ align-items:center!important;
+ gap:12px 16px!important;
+ min-width:0!important;
+ padding:15px 17px!important;
+}
+.topbar>.day-header-brand{grid-area:brand!important;display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;max-width:100%!important}
+.topbar>.day-header-tools{grid-area:tools!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:0!important}
+.topbar>.top-left{grid-area:meta!important;display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+.topbar>.profile-tools{grid-area:profile!important;display:flex!important;align-items:center!important;justify-self:end!important;gap:7px!important;min-width:0!important}
+.topbar>.top-actions{display:none!important}
+.topbar .day-header-logo{display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;height:40px!important;border-radius:13px!important;font-size:20px!important;background:linear-gradient(145deg,#f7f9fc,#e0e5ed)!important;color:#b96c32!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:4px 4px 9px rgba(166,174,190,.28),-4px -4px 9px rgba(255,255,255,.9)!important}
+.topbar .day-header-brand-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;min-width:0!important;line-height:1.2!important}
+.topbar .day-header-brand-copy strong{display:block!important;font-size:clamp(15px,2vw,19px)!important;line-height:1.2!important;white-space:nowrap!important}
+.topbar .day-header-brand-copy small{display:block!important;font-size:11px!important;line-height:1.35!important;white-space:normal!important}
+.topbar .day-header-icon{display:grid!important;place-items:center!important;position:relative!important;flex:0 0 39px!important;width:39px!important;height:39px!important;min-width:39px!important;padding:0!important;border-radius:12px!important;font-size:20px!important;line-height:1!important}
+.topbar .day-header-notify-count{position:absolute!important;top:-5px!important;right:-5px!important;min-width:17px!important;height:17px!important;padding:0 4px!important;display:grid!important;place-items:center!important;border-radius:99px!important;font-size:9px!important;line-height:1!important}
+.topbar>.top-left .mobile-menu{display:none!important}
+.topbar .date-pill,.topbar .time-pill{min-width:0!important;max-width:100%!important;min-height:34px!important;padding:6px 10px!important;font-size:11px!important;line-height:1.2!important}
+.topbar .date-pill{flex:0 1 auto!important}
+.topbar .time-pill{flex:0 0 auto!important}
+.topbar .profile{min-width:0!important}
+@media(max-width:600px){
+ .topbar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand profile" "meta tools"!important;gap:10px 8px!important;padding:12px 11px!important;margin-bottom:14px!important;border-radius:18px!important}
+ .topbar>.day-header-brand{gap:7px!important}
+ .topbar .day-header-logo{flex-basis:34px!important;width:34px!important;height:34px!important;border-radius:11px!important;font-size:17px!important}
+ .topbar .day-header-brand-copy strong{font-size:14px!important}
+ .topbar .day-header-brand-copy small{font-size:9px!important;white-space:nowrap!important}
+ .topbar>.day-header-tools{gap:5px!important}
+ .topbar .day-header-icon{flex-basis:34px!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:10px!important;font-size:17px!important}
+ .topbar>.top-left{gap:5px!important}
+ .topbar .date-pill,.topbar .time-pill{min-height:31px!important;padding:5px 7px!important;font-size:9px!important;gap:4px!important;border-radius:9px!important}
+ .topbar .date-pill{max-width:128px!important}
+ .topbar .time-pill{font-size:9px!important}
+ .topbar .profile-tools{gap:5px!important}
+ .topbar .profile{gap:5px!important;padding:3px 6px 3px 3px!important;border-radius:10px!important;font-size:10px!important}
+ .topbar .avatar{width:28px!important;height:28px!important;flex-basis:28px!important;border-radius:8px!important;font-size:14px!important}
+ .topbar .profile-label-wrap small{font-size:7px!important}
+ .topbar .header-more-btn{width:32px!important;height:32px!important;font-size:19px!important}
+}
+@media(max-width:390px){
+ .topbar{gap:8px 5px!important;padding:10px 9px!important}
+ .topbar .day-header-brand-copy strong{font-size:13px!important}
+ .topbar .day-header-brand-copy small{font-size:8px!important}
+ .topbar .date-pill{max-width:112px!important}
+ .topbar .time-pill{padding:5px 6px!important}
+ .topbar .profile-label-wrap small{display:none!important}
+ .topbar .profile{padding-right:5px!important}
+ .topbar .day-header-icon{flex-basis:31px!important;width:31px!important;height:31px!important;min-width:31px!important}
+}
+body[data-mood="day"] #dashboard .chart-mini-total strong{color:#343b49!important;text-shadow:none!important}
+body[data-mood="day"] #dashboard .chart-mini-total span{color:#737d8d!important}
+body[data-mood="day"] #dashboard .chart-tabs{background:#dce1e9!important;border:1px solid #d0d6e0!important;box-shadow:inset 3px 3px 6px rgba(166,174,190,.25),inset -3px -3px 6px #fff!important}
+body[data-mood="day"] #dashboard .chart-tabs button{color:#596476!important}
+body[data-mood="day"] #dashboard .chart-tabs button.active{color:#fff!important;background:linear-gradient(145deg,#168de8,#0867c9)!important;box-shadow:3px 3px 7px rgba(30,95,160,.22)!important}
+body[data-mood="day"] .mobile-bottom-nav button:not(.active){color:#596476!important;opacity:1!important}
+body[data-mood="day"] .mobile-bottom-nav button:not(.active) .mobile-nav-icon{color:#687589!important;opacity:1!important}
+</style>
+
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
