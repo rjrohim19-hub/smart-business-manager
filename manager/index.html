@@ -2164,7 +2164,7 @@ body[data-mood="dusk"] #smarttools .smart-card{background:linear-gradient(145deg
    const b=document.createElement("button");b.type="button";b.dataset.featurePage="sbmIntelligencePage";
    b.innerHTML='◈ <span>Business Intelligence</span>';
    b.addEventListener("click",()=>{if(typeof showPage==="function")showPage("sbmIntelligencePage");if(typeof closeHeaderMore==="function")closeHeaderMore()});
-   const first=menu.querySelector('[onclick*="showPage(\\'smarttools\\')"]');
+   const first=menu.querySelector('[onclick*="smarttools"]');
    if(first)menu.insertBefore(b,first);else menu.appendChild(b);
   }
   render();
