@@ -1434,6 +1434,117 @@ body[data-mood="day"] .mobile-bottom-nav button:not(.active){color:#596476!impor
 body[data-mood="day"] .mobile-bottom-nav button:not(.active) .mobile-nav-icon{color:#687589!important;opacity:1!important}
 </style>
 
+
+<style id="reference-soft-neumorphic-day-v2">
+/* Reference-matched soft neumorphic day surface. Night and dusk are untouched. */
+body[data-mood="day"]{
+ --neu-bg:#e5e7ec;--neu-surface:#e9ebf0;--neu-hi:#ffffff;--neu-low:#c7ccd5;
+ --neu-text:#414750;--neu-muted:#7e8792;--neu-accent:#eb914f;
+ background:#e7e9ee!important;color:#414750!important;
+}
+body[data-mood="day"] .app,body[data-mood="day"] main,body[data-mood="day"] .content,
+body[data-mood="day"] .main,body[data-mood="day"] .page{color:#414750}
+body[data-mood="day"] .page.active{background:transparent!important}
+body[data-mood="day"] .glass,body[data-mood="day"] .panel,
+body[data-mood="day"] .stat,body[data-mood="day"] .settings-section-card,
+body[data-mood="day"] .report-box,body[data-mood="day"] .customer-kpi,
+body[data-mood="day"] .order-card,body[data-mood="day"] .customer-card,
+body[data-mood="day"] .account-card,body[data-mood="day"] .backup-card,
+body[data-mood="day"] .notification-item,body[data-mood="day"] .activity-item,
+body[data-mood="day"] .insight-card,body[data-mood="day"] .info-card,
+body[data-mood="day"] .summary-card,body[data-mood="day"] .filter-card,
+body[data-mood="day"] .form-section,body[data-mood="day"] .settings-card,
+body[data-mood="day"] .setting-card,body[data-mood="day"] .customer-profile-editor{
+ background:#e9ebf0!important;color:#414750!important;
+ border:1px solid rgba(255,255,255,.92)!important;border-radius:20px!important;
+ box-shadow:7px 7px 15px rgba(174,180,191,.55),-7px -7px 15px rgba(255,255,255,.95)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body[data-mood="day"] .stat{min-height:112px!important;padding:16px 14px 13px 62px!important;border-radius:18px!important;--accent:#eb914f!important;--accent2:#d97936!important;--tint:rgba(235,145,79,.12)!important}
+body[data-mood="day"] .stat:before,body[data-mood="day"] .stat:after{display:none!important;animation:none!important}
+body[data-mood="day"] .stat .stat-icon{left:14px!important;top:17px!important;width:36px!important;height:36px!important;border-radius:12px!important}
+body[data-mood="day"] .stat-label{color:#828a95!important;font-size:12px!important;font-weight:600!important}
+body[data-mood="day"] .stat h2{color:#414750!important;font-size:clamp(19px,2vw,25px)!important;font-weight:800!important;text-shadow:none!important}
+body[data-mood="day"] .stat-foot{color:#9299a3!important;font-size:10px!important}
+body[data-mood="day"] .panel-title h3,body[data-mood="day"] .page h1,
+body[data-mood="day"] .page h2,body[data-mood="day"] .page h3{color:#454b54!important;text-shadow:none!important}
+body[data-mood="day"] .panel-title small,body[data-mood="day"] .note,
+body[data-mood="day"] .field label,body[data-mood="day"] .stat-label,
+body[data-mood="day"] .stat-foot{color:#858d98!important}
+body[data-mood="day"] .chart-panel{min-height:285px!important}
+body[data-mood="day"] .chart-panel:after{display:none!important}
+body[data-mood="day"] .chart-mini-total strong{color:#444b55!important;text-shadow:none!important}
+body[data-mood="day"] .chart-mini-total span{color:#9299a3!important}
+body[data-mood="day"] .chart-tabs{background:#e3e5eb!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:inset 3px 3px 6px rgba(174,180,191,.42),inset -3px -3px 6px #fff!important}
+body[data-mood="day"] .chart-tabs button{color:#858d98!important}
+body[data-mood="day"] .chart-tabs button.active{color:#fff!important;background:#eb914f!important;box-shadow:3px 3px 7px rgba(191,117,63,.3),-2px -2px 5px #fff!important}
+body[data-mood="day"] .chart-wrap{height:205px!important}
+body[data-mood="day"] .dashboard-middle{gap:14px!important}
+body[data-mood="day"] .quick-button,body[data-mood="day"] .btn,
+body[data-mood="day"] .link-btn,body[data-mood="day"] .nav button.active,
+body[data-mood="day"] .mobile-bottom-nav button.active{
+ color:#fff!important;background:linear-gradient(145deg,#f2a66b,#df7f3d)!important;
+ border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:5px 5px 10px rgba(174,180,191,.45),-4px -4px 9px #fff!important;
+}
+body[data-mood="day"] .quick-button{min-height:82px!important;border-radius:16px!important}
+body[data-mood="day"] .quick-button .qicon{color:#fff!important;text-shadow:none!important}
+body[data-mood="day"] input:not([type=checkbox]):not([type=radio]),
+body[data-mood="day"] textarea,body[data-mood="day"] select{
+ color:#424953!important;background:#e5e7ec!important;border:1px solid rgba(255,255,255,.95)!important;
+ border-radius:12px!important;box-shadow:inset 4px 4px 8px rgba(174,180,191,.48),inset -4px -4px 8px #fff!important;
+}
+body[data-mood="day"] input::placeholder,body[data-mood="day"] textarea::placeholder{color:#a0a7b0!important}
+body[data-mood="day"] table th{color:#747e89!important;background:#e2e5eb!important}
+body[data-mood="day"] table td{color:#505863!important;border-color:#d6dae1!important}
+body[data-mood="day"] .topbar{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-areas:"brand profile" "meta tools"!important;align-items:center!important;
+ gap:10px 12px!important;padding:13px 15px!important;background:#e9ebf0!important;
+ border:1px solid #fff!important;border-radius:20px!important;
+ box-shadow:7px 7px 15px rgba(174,180,191,.5),-7px -7px 15px #fff!important;
+}
+body[data-mood="day"] .topbar>.day-header-brand{grid-area:brand!important;display:flex!important;align-items:center!important;min-width:0!important}
+body[data-mood="day"] .topbar>.profile-tools{grid-area:profile!important;display:flex!important;justify-self:end!important;align-items:center!important}
+body[data-mood="day"] .topbar>.top-left{grid-area:meta!important;display:flex!important;align-items:center!important;min-width:0!important}
+body[data-mood="day"] .topbar>.day-header-tools{grid-area:tools!important;display:flex!important;justify-content:flex-end!important;align-items:center!important}
+body[data-mood="day"] .day-header-brand-copy strong{color:#414750!important;font-size:17px!important}
+body[data-mood="day"] .day-header-brand-copy small{color:#858d98!important}
+body[data-mood="day"] .day-header-icon,body[data-mood="day"] .header-more-btn,
+body[data-mood="day"] .date-pill,body[data-mood="day"] .time-pill,body[data-mood="day"] .profile{
+ color:#656e79!important;background:#e9ebf0!important;border:1px solid #fff!important;
+ box-shadow:4px 4px 8px rgba(174,180,191,.48),-4px -4px 8px #fff!important;
+}
+body[data-mood="day"] .mobile-bottom-nav{
+ background:#e9ebf0!important;border:1px solid #fff!important;
+ box-shadow:7px 7px 15px rgba(174,180,191,.5),-7px -7px 15px #fff!important;
+}
+body[data-mood="day"] .mobile-bottom-nav button:not(.active){color:#737c87!important;opacity:1!important}
+body[data-mood="day"] .mobile-bottom-nav button:not(.active) .mobile-nav-icon{color:#818a95!important;opacity:1!important}
+@media(max-width:600px){
+ body[data-mood="day"] .topbar{grid-template-columns:minmax(0,1fr) auto!important;gap:8px 6px!important;padding:11px 10px!important}
+ body[data-mood="day"] .day-header-brand-copy strong{font-size:14px!important}
+ body[data-mood="day"] .day-header-brand-copy small{font-size:9px!important;white-space:nowrap!important}
+ body[data-mood="day"] .topbar .day-header-icon{width:32px!important;height:32px!important;min-width:32px!important;flex-basis:32px!important}
+ body[data-mood="day"] .topbar .date-pill,body[data-mood="day"] .topbar .time-pill{font-size:9px!important;padding:5px 6px!important}
+ body[data-mood="day"] .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px!important}
+ body[data-mood="day"] .stats-grid>.stat{min-height:91px!important;padding:12px 7px 10px 49px!important;border-radius:15px!important}
+ body[data-mood="day"] .stats-grid>.stat .stat-icon{left:8px!important;top:13px!important;width:31px!important;height:31px!important}
+ body[data-mood="day"] .stats-grid>.stat .stat-label{font-size:10px!important}
+ body[data-mood="day"] .stats-grid>.stat h2{font-size:18px!important}
+ body[data-mood="day"] .stats-grid>.stat .stat-foot{font-size:8px!important}
+ body[data-mood="day"] .chart-panel{grid-column:1/-1!important;min-height:245px!important;padding:13px!important}
+ body[data-mood="day"] .chart-panel .panel-title{align-items:flex-start!important;flex-direction:column!important;gap:8px!important}
+ body[data-mood="day"] .chart-tabs{width:100%!important;justify-content:space-around!important}
+ body[data-mood="day"] .chart-tabs button{flex:1!important;padding:7px 5px!important;font-size:11px!important}
+ body[data-mood="day"] .chart-wrap{height:165px!important}
+ body[data-mood="day"] .dashboard-middle{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body[data-mood="day"] .dashboard-middle>.stat{min-height:95px!important}
+ body[data-mood="day"] .customer-panel{padding:12px!important}
+ body[data-mood="day"] .business-insights,body[data-mood="day"] .quick-panel,body[data-mood="day"] .recent-panel{padding:13px!important}
+}
+</style>
+
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
@@ -2958,11 +3069,31 @@ function drawChart(){
  const compact=rect.width<260, left=compact?5*dpr:12*dpr,right=5*dpr,top=8*dpr,bottom=compact?20*dpr:25*dpr;
  const plotW=Math.max(1,w-left-right),plotH=Math.max(1,h-top-bottom),max=Math.max(...values,100);
  for(let i=0;i<3;i++){const y=top+(plotH/2)*i;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.strokeStyle="rgba(174,207,255,.12)";ctx.lineWidth=1*dpr;ctx.stroke()}
- const slot=plotW/values.length,barW=Math.max(4,Math.min(compact?12:22,slot*.48));
- values.forEach((v,i)=>{const bh=Math.max(v>0?3*dpr:1*dpr,(v/max)*(plotH*.88));const x=left+slot*i+(slot-barW)/2,y=top+plotH-bh;const g=ctx.createLinearGradient(0,y,0,top+plotH);g.addColorStop(0,"#38baff");g.addColorStop(1,"#0878e8");ctx.fillStyle=g;ctx.beginPath();const rr=Math.min(barW/2,4*dpr);if(typeof ctx.roundRect==="function"){ctx.roundRect(x,y,barW,bh,[rr,rr,1,1])}else{const r=Math.min(rr,bh/2);ctx.moveTo(x+r,y);ctx.lineTo(x+barW-r,y);ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);ctx.lineTo(x+barW,y+bh-r);ctx.quadraticCurveTo(x+barW,y+bh,x+barW-r,y+bh);ctx.lineTo(x+r,y+bh);ctx.quadraticCurveTo(x,y+bh,x,y+bh-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y)}ctx.fill()});
- ctx.fillStyle="#c7d9f2";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`${(compact?8:10)*dpr}px 'Hind Siliguri',sans-serif`;
- const minGap=(compact?28:38)*dpr,step=Math.max(1,Math.ceil(minGap/slot));
- labels.forEach((label,i)=>{if(i%step===0||i===labels.length-1){const x=left+slot*i+slot/2;ctx.fillText(label,x,h-bottom/2)}});
+ if(document.body.dataset.mood==="day"){
+  const slot=plotW/values.length;
+  const points=values.map((v,i)=>({x:left+slot*i+slot/2,y:top+plotH-(v/max)*(plotH*.78)}));
+  for(let i=0;i<3;i++){const y=top+plotH*(i/2);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.strokeStyle="rgba(130,140,155,.16)";ctx.lineWidth=1*dpr;ctx.stroke()}
+  if(points.length){
+   const baseY=top+plotH;
+   const fill=ctx.createLinearGradient(0,top,0,baseY);fill.addColorStop(0,"rgba(235,143,76,.25)");fill.addColorStop(1,"rgba(235,143,76,0.015)");
+   ctx.beginPath();ctx.moveTo(points[0].x,baseY);ctx.lineTo(points[0].x,points[0].y);
+   for(let i=1;i<points.length;i++){const p0=points[i-1],p1=points[i],mx=(p0.x+p1.x)/2;ctx.bezierCurveTo(mx,p0.y,mx,p1.y,p1.x,p1.y)}
+   ctx.lineTo(points[points.length-1].x,baseY);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+   ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+   for(let i=1;i<points.length;i++){const p0=points[i-1],p1=points[i],mx=(p0.x+p1.x)/2;ctx.bezierCurveTo(mx,p0.y,mx,p1.y,p1.x,p1.y)}
+   ctx.strokeStyle="#e88b49";ctx.lineWidth=2.5*dpr;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();
+   points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3*dpr,0,Math.PI*2);ctx.fillStyle="#f4a66c";ctx.fill();ctx.lineWidth=1.5*dpr;ctx.strokeStyle="#fff";ctx.stroke()});
+  }
+  ctx.fillStyle="#7d8795";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`${(compact?8:10)*dpr}px 'Hind Siliguri',sans-serif`;
+  const minGap=(compact?28:38)*dpr,step=Math.max(1,Math.ceil(minGap/slot));
+  labels.forEach((label,i)=>{if(i%step===0||i===labels.length-1){const x=left+slot*i+slot/2;ctx.fillText(label,x,h-bottom/2)}});
+ }else{
+  const slot=plotW/values.length,barW=Math.max(4,Math.min(compact?12:22,slot*.48));
+  values.forEach((v,i)=>{const bh=Math.max(v>0?3*dpr:1*dpr,(v/max)*(plotH*.88));const x=left+slot*i+(slot-barW)/2,y=top+plotH-bh;const g=ctx.createLinearGradient(0,y,0,top+plotH);g.addColorStop(0,"#38baff");g.addColorStop(1,"#0878e8");ctx.fillStyle=g;ctx.beginPath();const rr=Math.min(barW/2,4*dpr);if(typeof ctx.roundRect==="function"){ctx.roundRect(x,y,barW,bh,[rr,rr,1,1])}else{const r=Math.min(rr,bh/2);ctx.moveTo(x+r,y);ctx.lineTo(x+barW-r,y);ctx.quadraticCurveTo(x+barW,y,x+barW,y+r);ctx.lineTo(x+barW,y+bh-r);ctx.quadraticCurveTo(x+barW,y+bh,x+barW-r,y+bh);ctx.lineTo(x+r,y+bh);ctx.quadraticCurveTo(x,y+bh,x,y+bh-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y)}ctx.fill()});
+  ctx.fillStyle="#c7d9f2";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`${(compact?8:10)*dpr}px 'Hind Siliguri',sans-serif`;
+  const minGap=(compact?28:38)*dpr,step=Math.max(1,Math.ceil(minGap/slot));
+  labels.forEach((label,i)=>{if(i%step===0||i===labels.length-1){const x=left+slot*i+slot/2;ctx.fillText(label,x,h-bottom/2)}});
+ }
 }
 
 function dateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
