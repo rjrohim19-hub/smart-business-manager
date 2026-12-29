@@ -167,6 +167,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   if(user&&!switcher){
    switcher=window.SaaSBusinessSwitcher.mount({root:"#businessSwitcher",auth,onChange:business=>{
     activeBusiness=business;$("appPanel").hidden=!business;
+    const cashbookButton=document.querySelector('.module-btn[data-module="expenses"]');
+    if(cashbookButton)cashbookButton.hidden=!!business&&!["owner","admin"].includes(business.role);
     $("welcomeText").textContent=business?"সক্রিয় ব্যবসা: "+business.name+" · "+business.role:"এখনো কোনো সক্রিয় ব্যবসা নেই।";
     $("appBusinessTitle").textContent=business?business.name+" — Dashboard":"Business Dashboard";
     $("appBusinessMeta").textContent=business?"Role: "+business.role+" · Tenant data is isolated":"প্রথমে একটি ব্যবসা তৈরি বা নির্বাচন করুন।";
