@@ -114,20 +114,23 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  function setAppMessage(value,error){message($("appMessage"),value,error)}
  function dashboardMarkup(){
   const orders=moduleData.orders,customers=moduleData.customers,expenses=moduleData.expenses;
+  const report=moduleData.reports&&moduleData.reports.summary;
   const activeOrders=orders.filter(x=>!["returned","cancelled"].includes(String(x.status||"").toLowerCase()));
   const delivered=activeOrders.filter(x=>x.status==="delivered");
-  const sales=delivered.reduce((sum,x)=>sum+(Number(x.total)||0),0);
-  const collected=activeOrders.reduce((sum,x)=>sum+(Number(x.paidAmount)||0),0);
-  const due=activeOrders.reduce((sum,x)=>sum+Math.max(0,(Number(x.total)||0)-(Number(x.paidAmount)||0)),0);
-  const cost=expenses.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+  const sales=report?Number(report.deliveredSales)||0:delivered.reduce((sum,x)=>sum+(Number(x.total)||0),0);
+  const collected=report?Number(report.collected)||0:activeOrders.reduce((sum,x)=>sum+(Number(x.paidAmount)||0),0);
+  const due=report?Number(report.due)||0:activeOrders.reduce((sum,x)=>sum+Math.max(0,(Number(x.total)||0)-(Number(x.paidAmount)||0)),0);
+  const cost=report?Number(report.expenses)||0:expenses.reduce((sum,x)=>sum+(Number(x.amount)||0),0);
   return '<div class="metric-grid">'+[
-   ["মোট অর্ডার",orders.length],["ডেলিভার্ড বিক্রি",money(sales)],["আদায়কৃত টাকা",money(collected)],["বকেয়া",money(due)]
+   ["মোট অর্ডার",report?report.orderCount:orders.length],["ডেলিভার্ড বিক্রি",money(sales)],["আদায়কৃত টাকা",money(collected)],["বকেয়া",money(due)]
   ].map(x=>'<div class="metric"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("")+'</div>'+
-  '<div class="module-layout" style="margin-top:14px"><section class="module-card"><h3>সাম্প্রতিক অর্ডার</h3>'+listMarkup(orders.slice(0,5),"order")+'</section><section class="module-card"><h3>ব্যবসার সারাংশ</h3><div class="data-list"><div class="data-row"><span>মোট কাস্টমার</span><b>'+customers.length+'</b></div><div class="data-row"><span>মোট খরচ</span><b>'+money(cost)+'</b></div><div class="data-row"><span>ডেলিভার্ড অর্ডার</span><b>'+delivered.length+'</b></div></div><p class="muted">বকেয়া গণনায় Returned/Cancelled অর্ডার বাদ। তালিকা সর্বশেষ ১০০টি অর্ডারের ভিত্তিতে; পূর্ণ হিসাবের জন্য pagination/report API এখনো প্রয়োজন।</p></section></div>';
+  '<div class="module-layout" style="margin-top:14px"><section class="module-card"><h3>সাম্প্রতিক অর্ডার</h3>'+listMarkup(orders.slice(0,5),"order")+'</section><section class="module-card"><h3>ব্যবসার সারাংশ</h3><div class="data-list"><div class="data-row"><span>মোট কাস্টমার</span><b>'+customers.length+'</b></div><div class="data-row"><span>মোট খরচ</span><b>'+money(cost)+'</b></div><div class="data-row"><span>ডেলিভার্ড অর্ডার</span><b>'+(report?report.deliveredOrderCount:delivered.length)+'</b></div></div><p class="muted">রিপোর্ট থাকলে সারাংশ সর্বশেষ ৫০০ রেকর্ড পর্যন্ত; সাম্প্রতিক তালিকা সর্বশেষ ১০০ রেকর্ড।</p></section></div>';
  }
  function normalizePhone(value){return String(value||"").replace(/\D/g,"").replace(/^880/,"0");}
  function customerLedger(customer){
   const phone=normalizePhone(customer.phone);
+  const reported=(moduleData.reports&&moduleData.reports.customerDues||[]).find(row=>normalizePhone(row.phone)===phone);
+  if(reported)return {orderCount:reported.orderCount,due:reported.due,activeCount:reported.orderCount};
   const related=moduleData.orders.filter(order=>normalizePhone(order.phone)===phone);
   const active=related.filter(order=>!["returned","cancelled"].includes(String(order.status||"").toLowerCase()));
   const due=active.reduce((sum,order)=>sum+Math.max(0,(Number(order.total)||0)-(Number(order.paidAmount)||0)),0);
@@ -197,6 +200,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
     activeBusiness=business;$("appPanel").hidden=!business;
     const cashbookButton=document.querySelector('.module-btn[data-module="expenses"]');
     if(cashbookButton)cashbookButton.hidden=!!business&&!["owner","admin"].includes(business.role);
+    const reportsButton=document.querySelector('.module-btn[data-module="reports"]');
+    if(reportsButton)reportsButton.hidden=!!business&&business.role==="staff";
     $("welcomeText").textContent=business?"সক্রিয় ব্যবসা: "+business.name+" · "+business.role:"এখনো কোনো সক্রিয় ব্যবসা নেই।";
     $("appBusinessTitle").textContent=business?business.name+" — Dashboard":"Business Dashboard";
     $("appBusinessMeta").textContent=business?"Role: "+business.role+" · Tenant data is isolated":"প্রথমে একটি ব্যবসা তৈরি বা নির্বাচন করুন।";
