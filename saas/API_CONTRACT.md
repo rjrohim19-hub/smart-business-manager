@@ -147,3 +147,10 @@ The browser calls the tenant-scoped routes above with the Firebase ID token. The
 - New orders always start with `paidAmount=0` and `paymentStatus=unpaid`; collections must be recorded through the payment endpoint.
 - SaaS Firestore client writes to orders, payments, customers, expenses and notes are denied. These records must be changed through authenticated tenant APIs so clients cannot bypass payment validation. Reads remain tenant-scoped.
 - Payment ledger entries are append-only through the API; no payment edit/delete or refund workflow is implemented yet.
+
+
+## Reports and customer due summary
+
+`GET /api/saas/businesses/:businessId/reports` is implemented for owner, admin, manager and staff roles. It reads up to 500 recent orders, expenses and customers per collection and returns a business summary, customer due ranking matched by normalized phone number, up to 12 month buckets, and per-collection truncation flags.
+
+Returned and cancelled orders are excluded from current collected/due totals. Cash flow is not net profit: product cost, courier cost, refunds and other unrecorded liabilities are not included. This is an operational report, not audited accounting. Full cursor pagination and date-range filters remain future work.
