@@ -1,0 +1,13 @@
+/* Scoped styles for saas/business-switcher.js */
+.saas-switcher{display:grid;gap:10px;min-width:220px;padding:14px;border:1px solid var(--line,rgba(130,150,180,.22));border-radius:16px;background:var(--panel,rgba(120,140,170,.08));color:var(--text,inherit)}
+.saas-switcher-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.saas-switcher-heading>div{display:grid;gap:3px}
+.saas-switcher-kicker{font-size:10px;letter-spacing:.12em;opacity:.65}
+.saas-switcher-heading strong{font-size:14px}
+.saas-switcher-refresh{width:34px;height:34px;border:1px solid var(--line,rgba(130,150,180,.25));border-radius:10px;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.saas-switcher-refresh:disabled{opacity:.45;cursor:wait}
+.saas-switcher-label{font-size:11px;opacity:.75}
+.saas-switcher select{width:100%;min-height:42px;padding:8px 34px 8px 11px;border:1px solid var(--line,rgba(130,150,180,.25));border-radius:11px;background:var(--input-bg,rgba(120,140,170,.08));color:var(--text,inherit);font:inherit}
+.saas-switcher select:disabled{opacity:.65}
+.saas-switcher-status{margin:0;font-size:11px;line-height:1.5;opacity:.72}
+.saas-switcher-status[data-error="true"]{color:#e66b78;opacity:1}
