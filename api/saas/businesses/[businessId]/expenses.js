@@ -32,7 +32,8 @@ module.exports = async function expensesHandler(req, res) {
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 || Math.abs(amount - roundedAmount) > 0.0000001 || !category) return res.status(400).json({ error: "invalid_expense_fields" });
     const rawDate = typeof body.expenseDate === "string" ? body.expenseDate : "";
     const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(rawDate + "T00:00:00.000Z") : null;
-    const validDate = !!date && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === rawDate;
+    const validDate = !rawDate || (!!date && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === rawDate);
+    if (!validDate) return res.status(400).json({ error: "invalid_expense_date" });
     const now = admin.firestore.FieldValue.serverTimestamp();
     const ref = await collection.add({
       amount: roundedAmount, category,
