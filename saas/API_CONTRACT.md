@@ -164,3 +164,11 @@ Returned and cancelled orders are excluded from current collected/due totals. Ca
 - Order totals and expense amounts are stored to two decimal places. Order quantity must be an integer from 1 to 9999. Invalid expense calendar dates fall back to the server's current date.
 
 These checks are enforced by the API, not only by hiding controls in the browser.
+
+## Team member API
+
+- `GET /api/saas/businesses/:businessId/members` is available to Owner/Admin and returns tenant members with role, status and registered account email.
+- `POST /api/saas/businesses/:businessId/members` is Owner-only. Body: `{ "email": "registered-user@example.com", "role": "staff|manager|admin" }`. The target user must already have a Firebase Authentication account.
+- `PATCH /api/saas/businesses/:businessId/members` is Owner-only. Body: `{ "uid": "...", "role": "staff|manager|admin", "status": "active|inactive" }`.
+- `DELETE /api/saas/businesses/:businessId/members` is Owner-only and deactivates the membership and membership index. The business Owner cannot be removed or demoted through this endpoint.
+- The workspace exposes member management to Owner/Admin; only Owner can invite, change roles or deactivate members. Invitations currently require the target user to register first; email invitation delivery is not included.
