@@ -82,3 +82,35 @@ Successful response:
 The server derives the UID from the verified token. It reads the server-maintained `userBusinessMemberships/{uid}/businesses` index, then re-checks each business and its authoritative member document before returning it. Inactive memberships and businesses are omitted. The index is created atomically alongside the business and owner membership during POST provisioning; it is not client-writable under the SaaS ruleset.
 
 **Scope limitation:** This route lists businesses but does not persist a selected/active business context, implement switching UI, invitations, billing, rate limiting, or client onboarding. Existing older business memberships created outside this new provisioning API are not automatically indexed and therefore will not appear until a migration/indexing process is added. No staging Firebase integration test has been run in this session.
+
+
+## Isolated client module: Business Switcher
+
+The first client-side switcher is available in:
+- `saas/business-switcher.js`
+- `saas/business-switcher.css`
+
+It is deliberately **not injected into `manager/index.html`**. That page currently uses a legacy admin-only authentication gate that requires a `teamMembers/{uid}` admin record. Automatically mounting a SaaS switcher there would mix two different identity/authorization models and could lock out ordinary SaaS business owners. The module is intended for the separate SaaS workspace shell.
+
+Mount example after Firebase Auth is initialized:
+
+```html
+<link rel="stylesheet" href="/saas/business-switcher.css">
+<div id="businessSwitcher"></div>
+<script src="/saas/business-switcher.js"></script>
+<script>
+  const businessSwitcher = window.SaaSBusinessSwitcher.mount({
+    root: "#businessSwitcher",
+    auth: firebase.auth(),
+    onChange(business) {
+      // Update the SaaS workspace context. Every backend request must
+      // still verify the caller's membership for the requested businessId.
+      window.activeSaasBusiness = business;
+    }
+  });
+</script>
+```
+
+The module loads the authenticated user's business list, restores the last selection for the current browser session, defaults to the first available business, and emits `sbm:business-changed` on selection. It exposes `refresh()`, `getActiveBusiness()`, and `destroy()`. The selection is a UI context only—not an authorization credential. API routes must independently validate tenant membership on every request.
+
+**Integration status:** The module is committed but has not been mounted into a production or staging page, and has not been browser-tested. It does not change legacy manager behavior.
