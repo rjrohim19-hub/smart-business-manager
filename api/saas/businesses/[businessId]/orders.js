@@ -74,7 +74,8 @@ module.exports = async function ordersHandler(req, res) {
       return res.status(400).json({ error: "invalid_order_fields" });
     }
     const allowedStatus = ["pending", "processing", "delivered", "returned", "cancelled"];
-    const status = allowedStatus.includes(body.status) ? body.status : "pending";
+    if (body.status !== undefined && !allowedStatus.includes(body.status)) return res.status(400).json({ error: "invalid_order_status" });
+    const status = body.status || "pending";
     const now = admin.firestore.FieldValue.serverTimestamp();
     const ref = await collection.add({
       customerName, phone, productName, total: roundedTotal,
