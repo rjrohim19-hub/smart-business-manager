@@ -14,6 +14,7 @@ Web and Android clients use the same HTTPS backend. The backend derives UID from
 |---|---|---|
 | POST | /api/saas/businesses | Create business and first owner membership |
 | GET | /api/saas/businesses | List caller's active business memberships |
+| GET | /api/saas/businesses | List caller's active business memberships |
 | GET | /api/saas/businesses/:businessId | Read business profile after membership check |
 | PATCH | /api/saas/businesses/:businessId | Update allowed profile fields |
 | GET | /api/saas/businesses/:businessId/members | List members by permission |
@@ -52,3 +53,32 @@ Body:
 On success, the server atomically creates `businesses/{businessId}`, `businesses/{businessId}/members/{uid}` with `role=owner` and `status=active`, and a `businessSlugs/{slug}` reservation document. Slug collisions return `409`. Invalid or missing Firebase tokens return `401`. The endpoint uses Firebase Admin SDK and therefore requires `FIREBASE_SERVICE_ACCOUNT` in the hosting environment; never commit this secret.
 
 **Scope limitation:** This is the first provisioning endpoint only. It does not yet implement listing/switching businesses, invitations, subscription billing, rate limiting, or UI onboarding. It has not been run against a staging Firebase project in this session. Firestore Admin SDK bypasses client rules; the endpoint's server-side token verification and transaction are the trust boundary.
+
+
+## Implemented second route: list the caller's businesses
+
+`GET /api/saas/businesses` is implemented in the same handler.
+
+Headers:
+- `Authorization: Bearer <Firebase ID token>`
+
+Successful response:
+```json
+{
+  "businesses": [
+    {
+      "businessId": "server-generated-id",
+      "name": "Rubaiya Garments",
+      "slug": "rubaiya-garments",
+      "businessType": "online_seller",
+      "role": "owner",
+      "status": "active",
+      "planId": "starter"
+    }
+  ]
+}
+```
+
+The server derives the UID from the verified token. It reads the server-maintained `userBusinessMemberships/{uid}/businesses` index, then re-checks each business and its authoritative member document before returning it. Inactive memberships and businesses are omitted. The index is created atomically alongside the business and owner membership during POST provisioning; it is not client-writable under the SaaS ruleset.
+
+**Scope limitation:** This route lists businesses but does not persist a selected/active business context, implement switching UI, invitations, billing, rate limiting, or client onboarding. Existing older business memberships created outside this new provisioning API are not automatically indexed and therefore will not appear until a migration/indexing process is added. No staging Firebase integration test has been run in this session.
