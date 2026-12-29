@@ -63,3 +63,13 @@ Included:
 - Hosting must serve `/saas/index.html` and route `/api/saas/businesses` to the serverless handler.
 
 The shell is not yet a complete business app: orders, customers, payments, cashbook, reports and invoices are not connected. The selected business ID is only UI context; every future data API must independently verify membership and role. Existing users/businesses created before the membership index are not automatically migrated. No preview or production deployment/browser test is claimed.
+
+## First operational workspace UI
+
+The `/saas/` page now connects its selected business to the initial tenant-scoped data APIs:
+- Dashboard snapshot: order count, delivered sales, collected amount, due amount, customer count and recorded expenses.
+- Orders: create and list (latest 100).
+- Customers: create and list (latest 100).
+- Cashbook: add and list expenses for owner/admin roles.
+
+These are the first operational screens, not a complete replacement for the legacy Manager. The UI has not been browser-tested against a deployed preview, and the new APIs have not been tested against Firebase Emulator or staging. Dashboard figures are provisional summaries based on the returned records. Do not use them as audited accounting statements.
