@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function memberPath(businessId) {
+      return /databases/$(database)/documents/businesses/$(businessId)/members/$(request.auth.uid);
+    }
+
+    function activeMember(businessId) {
+      return signedIn()
+        && exists(memberPath(businessId))
+        && get(memberPath(businessId)).data.status == 'active';
+    }
+
+    function roleIs(businessId, roles) {
+      return activeMember(businessId)
+        && get(memberPath(businessId)).data.role in roles;
+    }
+
+    function businessIsActive(businessId) {
+      return exists(/databases/$(database)/documents/businesses/$(businessId))
+        && get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'active';
+    }
+
+    function canReadBusiness(businessId) {
+      return activeMember(businessId) && businessIsActive(businessId);
+    }
+
+    function canManageBusiness(businessId) {
+      return roleIs(businessId, ['owner', 'admin']) && businessIsActive(businessId);
+    }
+
+    function canOperate(businessId) {
+      return roleIs(businessId, ['owner', 'admin', 'manager']) && businessIsActive(businessId);
+    }
+
+    match /businesses/{businessId} {
+      allow get: if canReadBusiness(businessId);
+      allow list, create, update, delete: if false;
+
+      match /members/{memberUid} {
+        allow get: if canReadBusiness(businessId)
+          && (request.auth.uid == memberUid || canManageBusiness(businessId));
+        allow list: if canManageBusiness(businessId);
+        allow create, update, delete: if false;
+      }
+
+      match /orders/{orderId} {
+        allow read: if canReadBusiness(businessId);
+        allow create, update: if canOperate(businessId);
+        allow delete: if canManageBusiness(businessId);
+      }
+
+      match /customers/{customerId} {
+        allow read: if canReadBusiness(businessId);
+        allow create, update: if canOperate(businessId);
+        allow delete: if canManageBusiness(businessId);
+      }
+
+      match /expenses/{expenseId} {
+        allow read: if canReadBusiness(businessId);
+        allow create, update, delete: if canManageBusiness(businessId);
+      }
+
+      match /notes/{noteId} {
+        allow read: if canReadBusiness(businessId);
+        allow create, update: if canOperate(businessId);
+        allow delete: if canManageBusiness(businessId);
+      }
+
+      match /auditLogs/{eventId} {
+        allow read: if canManageBusiness(businessId);
+        allow write: if false;
+      }
+    }
+
+    // No client access to unlisted or legacy paths through the SaaS ruleset.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
