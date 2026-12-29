@@ -64,13 +64,13 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
     <div class="feature"><div class="symbol">🔐</div><strong>নিরাপদ সদস্যপদ</strong><span>সার্ভার প্রতিটি ব্যবসার সদস্যপদ যাচাই করে।</span></div>
     <div class="feature"><div class="symbol">🏢</div><strong>একাধিক ব্যবসা</strong><span>এক অ্যাকাউন্ট থেকে একাধিক Workspace বেছে নেওয়ার ভিত্তি।</span></div>
    </div>
-   <p class="footer-note">এটি SaaS-এর প্রাথমিক Workspace shell। অর্ডার, কাস্টমার, হিসাব ও রিপোর্ট মডিউলগুলো tenant API এবং অনুমতি যাচাই সম্পন্ন হওয়ার পর যুক্ত হবে।</p>
+   <p class="footer-note">প্রতিটি ব্যবসার তথ্য আলাদা tenant-এ সংরক্ষিত হয়। Owner, Admin, Manager ও Staff ভূমিকা অনুযায়ী কাজের অনুমতি নিয়ন্ত্রিত।</p>
   </aside>
  </div>
 </section>
 
 <section class="app-panel" id="appPanel" hidden>
- <div class="app-toolbar"><div><span class="eyebrow">BUSINESS OPERATIONS</span><h2 id="appBusinessTitle">Business Dashboard</h2><p class="muted" id="appBusinessMeta">নির্বাচিত ব্যবসার হিসাব</p></div><button class="btn secondary" id="refreshDataBtn">↻ রিফ্রেশ</button></div>
+ <div class="app-toolbar"><div><span class="eyebrow">BUSINESS OPERATIONS</span><h2 id="appBusinessTitle">Business Dashboard</h2><p class="muted" id="appBusinessMeta">নির্বাচিত ব্যবসার হিসাব</p></div><div class="actions" style="margin-top:0"><button class="btn secondary" id="exportBackupBtn">ব্যাকআপ ডাউনলোড</button><button class="btn secondary" id="refreshDataBtn">↻ রিফ্রেশ</button></div></div>
  <nav class="module-nav" id="moduleNav" aria-label="ব্যবসার মডিউল">
   <button class="module-btn active" data-module="dashboard">ড্যাশবোর্ড</button>
   <button class="module-btn" data-module="orders">অর্ডার</button>
@@ -99,7 +99,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  const authView=$("authView"),workspace=$("workspace"),authMessage=$("authMessage"),createMessage=$("createMessage");
  let auth=null,switcher=null,creating=false,selectedOrderId=null,selectedPayments=[];
  function message(el,text,error){el.textContent=text;el.dataset.error=error?"true":"false"}
- let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[],reports:null,pages:{orders:{hasMore:false,nextCursor:null},customers:{hasMore:false,nextCursor:null},expenses:{hasMore:false,nextCursor:null}}}, currentModule="dashboard", loadingData=false;
+ let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[],reports:null,pages:{orders:{hasMore:false,nextCursor:null},customers:{hasMore:false,nextCursor:null},expenses:{hasMore:false,nextCursor:null}}}, currentModule="dashboard", loadingData=false, reloadRequested=false, businessGeneration=0;
  const money=value=>"৳"+Math.round(Number(value)||0).toLocaleString("en-US");
  const safe=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  async function apiRequest(resource,method="GET",body){
@@ -139,7 +139,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  function listMarkup(items,type){
   if(!items.length)return '<div class="empty-state">এখনো কোনো তথ্য যোগ করা হয়নি।</div>';
   return '<div class="data-list">'+items.map(item=>{
-    if(type==="order"){const canManage=activeBusiness&&["owner","admin","manager"].includes(activeBusiness.role);return '<div class="data-row"><div><strong>'+safe(item.customerName)+' · '+safe(item.productName)+'</strong><small>'+safe(item.phone)+' · '+safe(item.status||"pending")+' · আদায় '+money(item.paidAmount)+' · বাকি '+money(Math.max(0,(Number(item.total)||0)-(Number(item.paidAmount)||0)))+'</small>'+(canManage?'<div class="actions"><button type="button" class="btn secondary order-payment-btn" data-order-id="'+safe(item.id)+'">পেমেন্ট</button><select aria-label="অর্ডার স্ট্যাটাস" class="order-status-select" data-order-id="'+safe(item.id)+'"><option value="pending" '+(item.status==="pending"?"selected":"")+' >Pending</option><option value="processing" '+(item.status==="processing"?"selected":"")+' >Processing</option><option value="delivered" '+(item.status==="delivered"?"selected":"")+' >Delivered</option><option value="returned" '+(item.status==="returned"?"selected":"")+' >Returned</option><option value="cancelled" '+(item.status==="cancelled"?"selected":"")+' >Cancelled</option></select><button type="button" class="btn secondary order-status-save" data-order-id="'+safe(item.id)+'">স্ট্যাটাস সেভ</button></div>':'')+'</div><b>'+money(item.total)+'</b></div>';}
+    if(type==="order"){const canManage=activeBusiness&&["owner","admin","manager"].includes(activeBusiness.role);return '<div class="data-row"><div><strong>'+safe(item.customerName)+' · '+safe(item.productName)+'</strong><small>'+safe(item.phone)+' · '+safe(item.status||"pending")+' · আদায় '+money(item.paidAmount)+' · বাকি '+money(Math.max(0,(Number(item.total)||0)-(Number(item.paidAmount)||0)))+'</small><div class="actions"><button type="button" class="btn secondary order-invoice-btn" data-order-id="'+safe(item.id)+'">ইনভয়েস</button>'+(canManage?'<button type="button" class="btn secondary order-payment-btn" data-order-id="'+safe(item.id)+'">পেমেন্ট</button><select aria-label="অর্ডার স্ট্যাটাস" class="order-status-select" data-order-id="'+safe(item.id)+'"><option value="pending" '+(item.status==="pending"?"selected":"")+' >Pending</option><option value="processing" '+(item.status==="processing"?"selected":"")+' >Processing</option><option value="delivered" '+(item.status==="delivered"?"selected":"")+' >Delivered</option><option value="returned" '+(item.status==="returned"?"selected":"")+' >Returned</option><option value="cancelled" '+(item.status==="cancelled"?"selected":"")+' >Cancelled</option><button type="button" class="btn secondary order-status-save" data-order-id="'+safe(item.id)+'">স্ট্যাটাস সেভ</button>':'')+'</div></div><b>'+money(item.total)+'</b></div>';}
    if(type==="customer"){const ledger=customerLedger(item);return '<div class="data-row"><div><strong>'+safe(item.name)+'</strong><small>'+safe(item.phone)+' · '+safe(item.address)+' · অর্ডার '+ledger.orderCount+'</small></div><div style="text-align:right"><b>'+money(ledger.due)+'</b><small>মোট বকেয়া</small></div></div>';}
    return '<div class="data-row"><div><strong>'+safe(item.category)+'</strong><small>'+safe(item.description||item.expenseDate||"")+'</small></div><b>'+money(item.amount)+'</b></div>';
   }).join("")+'</div>';
@@ -178,17 +178,21 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   document.querySelectorAll(".module-btn").forEach(button=>button.classList.toggle("active",button.dataset.module===currentModule));
  }
  async function loadBusinessData(){
-  if(!activeBusiness||loadingData)return;
+  if(!activeBusiness)return;
+  if(loadingData){reloadRequested=true;return;}
+  const requestedBusinessId=activeBusiness.businessId;
+  const generation=businessGeneration;
   loadingData=true;setAppMessage("ব্যবসার তথ্য লোড হচ্ছে…",false);
   try{
    const [orders,customers,expenses,reports]=await Promise.all([
     apiRequest("orders?limit=100"),apiRequest("customers?limit=100"),apiRequest("expenses?limit=100").catch(error=>({expenses:[],_error:error.message})),apiRequest("reports").catch(error=>({_error:error.message}))
    ]);
+   if(!activeBusiness||activeBusiness.businessId!==requestedBusinessId||generation!==businessGeneration)return;
    moduleData={orders:Array.isArray(orders.orders)?orders.orders:[],customers:Array.isArray(customers.customers)?customers.customers:[],expenses:Array.isArray(expenses.expenses)?expenses.expenses:[],reports:reports._error?null:reports,pages:{orders:orders.page||{hasMore:false,nextCursor:null},customers:customers.page||{hasMore:false,nextCursor:null},expenses:expenses.page||{hasMore:false,nextCursor:null}}};
    renderModule();
    setAppMessage(expenses._error?"অর্ডার ও কাস্টমার লোড হয়েছে; ক্যাশবুক দেখতে Owner/Admin অনুমতি প্রয়োজন。":reports._error?"সাধারণ তথ্য লোড হয়েছে; রিপোর্ট API পাওয়া যায়নি।":"অর্ডার, কাস্টমার, ক্যাশবুক ও রিপোর্ট আপডেট হয়েছে।",!!(expenses._error||reports._error));
   }catch(error){setAppMessage(error.message||"তথ্য লোড হয়নি।",true)}
-  finally{loadingData=false}
+  finally{loadingData=false;if(reloadRequested){reloadRequested=false;if(activeBusiness)loadBusinessData();}}
  }
 
  function showWorkspace(user){
@@ -198,7 +202,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   else if(switcher){switcher.destroy();switcher=null}
   if(user&&!switcher){
    switcher=window.SaaSBusinessSwitcher.mount({root:"#businessSwitcher",auth,onChange:business=>{
-    activeBusiness=business;$("appPanel").hidden=!business;
+    businessGeneration++;activeBusiness=business;$("appPanel").hidden=!business;
     const cashbookButton=document.querySelector('.module-btn[data-module="expenses"]');
     if(cashbookButton)cashbookButton.hidden=!!business&&!["owner","admin"].includes(business.role);
     const reportsButton=document.querySelector('.module-btn[data-module="reports"]');
@@ -235,6 +239,15 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   finally{creating=false;$("createBusinessBtn").disabled=false}
  });
  $("moduleNav").addEventListener("click",event=>{const button=event.target.closest("[data-module]");if(!button)return;currentModule=button.dataset.module;renderModule();});
+ $("exportBackupBtn").addEventListener("click",()=>{
+  if(!activeBusiness){setAppMessage("আগে ব্যবসা নির্বাচন করুন।",true);return;}
+  const backup={format:"smart-business-manager-saas-backup",version:1,business:{businessId:activeBusiness.businessId,name:activeBusiness.name},exportedAt:new Date().toISOString(),orders:moduleData.orders,customers:moduleData.customers,expenses:moduleData.expenses,reports:moduleData.reports};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="sbm-backup-"+String(activeBusiness.name||"business").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+  setAppMessage("বর্তমানে লোড করা তথ্যের ব্যাকআপ ডাউনলোড হয়েছে। ১০০টির বেশি রেকর্ড থাকলে প্রতিটি তালিকার ‘আরও দেখুন’ দিয়ে সব পেজ আগে লোড করুন।",false);
+ });
  $("refreshDataBtn").addEventListener("click",()=>loadBusinessData());
  $("moduleContent").addEventListener("click",async event=>{
   const moreButton=event.target.closest(".load-more-btn");
@@ -251,6 +264,16 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
     renderModule();
    }catch(error){setAppMessage(error.message||"আরও তথ্য লোড হয়নি।",true);moreButton.disabled=false;moreButton.textContent="আবার চেষ্টা করুন";}
    return;
+  }
+  const invoiceButton=event.target.closest(".order-invoice-btn");
+  if(invoiceButton){
+   const order=moduleData.orders.find(item=>item.id===invoiceButton.dataset.orderId);
+   if(!order){setAppMessage("ইনভয়েসের অর্ডার পাওয়া যায়নি।",true);return;}
+   const printWindow=window.open("","_blank");
+   if(!printWindow){setAppMessage("ইনভয়েস খুলতে Pop-up অনুমতি দিন।",true);return;}
+   const due=Math.max(0,(Number(order.total)||0)-(Number(order.paidAmount)||0));
+   const invoiceHtml='<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice</title><style>body{font-family:Arial,sans-serif;color:#172033;margin:32px}.head{display:flex;justify-content:space-between;border-bottom:2px solid #172033;padding-bottom:16px}.muted{color:#667085}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:12px;border-bottom:1px solid #ddd;text-align:left}.right{text-align:right}.box{margin-top:22px;padding:16px;border:1px solid #ddd;border-radius:10px}@media print{button{display:none}body{margin:12mm}}</style></head><body><div class="head"><div><h1>'+safe(activeBusiness?activeBusiness.name:"Business")+'</h1><p class="muted">Sales Invoice</p></div><div class="right"><b>INVOICE</b><p>'+safe(order.id)+'</p></div></div><div class="box"><b>Customer</b><p>'+safe(order.customerName)+'</p><p>'+safe(order.phone)+'</p><p>'+safe(order.address)+'</p></div><table><thead><tr><th>Product</th><th>Qty</th><th class="right">Amount</th></tr></thead><tbody><tr><td>'+safe(order.productName)+'</td><td>'+safe(order.quantity||1)+'</td><td class="right">'+money(order.total)+'</td></tr></tbody></table><div class="box"><p>Total: <b>'+money(order.total)+'</b></p><p>Paid: <b>'+money(order.paidAmount)+'</b></p><h2>Due: '+money(due)+'</h2><p>Status: '+safe(order.status||"pending")+'</p></div><button onclick="window.print()">Print / Save PDF</button></body></html>';
+   printWindow.document.open();printWindow.document.write(invoiceHtml);printWindow.document.close();return;
   }
   const payButton=event.target.closest(".order-payment-btn");
   const statusButton=event.target.closest(".order-status-save");
@@ -280,7 +303,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  $("moduleContent").addEventListener("submit",async event=>{
   const form=event.target.closest("#paymentForm");if(!form)return;event.preventDefault();
   const button=form.querySelector('button[type="submit"]');button.disabled=true;
-  const values=Object.fromEntries(new FormData(form).entries());values.amount=Number(values.amount);values.idempotencyKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):("pay_"+Date.now()+"_"+Math.random().toString(36).slice(2));
+  const values=Object.fromEntries(new FormData(form).entries());values.amount=Number(values.amount);if(!form.dataset.idempotencyKey)form.dataset.idempotencyKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,""):("pay_"+Date.now()+"_"+Math.random().toString(36).slice(2));values.idempotencyKey=form.dataset.idempotencyKey;
   try{
    await apiRequest("payments?orderId="+encodeURIComponent(selectedOrderId),"POST",values);
    await loadBusinessData();
