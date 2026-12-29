@@ -68,9 +68,10 @@ try {
   await assertFails(getDoc(doc(outsider, "businesses", businessA, "orders", "order-a1")));
   await assertSucceeds(getDoc(doc(outsider, "businesses", businessB, "orders", "order-b1")));
 
-  // Manager can operate on orders/customers, but cannot manage finance or membership.
-  await assertSucceeds(setDoc(doc(manager, "businesses", businessA, "orders", "order-a2"), { total: 2000 }));
-  await assertSucceeds(updateDoc(doc(manager, "businesses", businessA, "customers", "customer-a1"), { name: "Updated" }));
+  // All client-side mutations are denied; authenticated tenant APIs perform writes.
+  // This prevents clients from bypassing server validation and payment ledger invariants.
+  await assertFails(setDoc(doc(manager, "businesses", businessA, "orders", "order-a2"), { total: 2000 }));
+  await assertFails(updateDoc(doc(manager, "businesses", businessA, "customers", "customer-a1"), { name: "Updated" }));
   await assertFails(setDoc(doc(manager, "businesses", businessA, "expenses", "expense-a2"), { amount: 100 }));
   await assertFails(getDocs(collection(manager, "businesses", businessA, "members")));
   await assertFails(setDoc(doc(manager, "businesses", businessA, "members", "new-user"), { role: "admin", status: "active" }));
@@ -80,8 +81,8 @@ try {
   await assertFails(setDoc(doc(staff, "businesses", businessA, "orders", "staff-order"), { total: 1 }));
   await assertFails(updateDoc(doc(staff, "businesses", businessA, "customers", "customer-a1"), { name: "Tampered" }));
 
-  // Owner/admin can manage business operations but cannot mutate membership from clients.
-  await assertSucceeds(setDoc(doc(owner, "businesses", businessA, "expenses", "expense-a2"), { amount: 100 }));
+  // Owner/admin can read membership and audit data; mutations still go through APIs.
+  await assertFails(setDoc(doc(owner, "businesses", businessA, "expenses", "expense-a3"), { amount: 100 }));
   await assertSucceeds(getDocs(collection(owner, "businesses", businessA, "members")));
   await assertFails(updateDoc(doc(owner, "businesses", businessA, "members", managerUid), { role: "owner" }));
   await assertFails(deleteDoc(doc(owner, "businesses", businessA, "members", managerUid)));
