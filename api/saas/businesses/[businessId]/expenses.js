@@ -34,6 +34,8 @@ module.exports = async function expensesHandler(req, res) {
     const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(rawDate + "T00:00:00.000Z") : null;
     const validDate = !rawDate || (!!date && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === rawDate);
     if (!validDate) return res.status(400).json({ error: "invalid_expense_date" });
+    const methods = ["cash", "bkash", "nagad", "rocket", "bank", "other"];
+    if (body.paymentMethod !== undefined && !methods.includes(body.paymentMethod)) return res.status(400).json({ error: "invalid_expense_payment_method" });
     const now = admin.firestore.FieldValue.serverTimestamp();
     const ref = await collection.add({
       amount: roundedAmount, category,
