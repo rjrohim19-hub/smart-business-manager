@@ -51,24 +51,29 @@ service cloud.firestore {
 
       match /orders/{orderId} {
         allow read: if canReadBusiness(businessId);
-        allow create, update: if canOperate(businessId);
+        allow create, update, delete: if false;
         allow delete: if canManageBusiness(businessId);
+      }
+
+      match /orders/{orderId}/payments/{paymentId} {
+        allow read: if canReadBusiness(businessId);
+        allow create, update, delete: if false;
       }
 
       match /customers/{customerId} {
         allow read: if canReadBusiness(businessId);
-        allow create, update: if canOperate(businessId);
+        allow create, update, delete: if false;
         allow delete: if canManageBusiness(businessId);
       }
 
       match /expenses/{expenseId} {
         allow read: if canReadBusiness(businessId);
-        allow create, update, delete: if canManageBusiness(businessId);
+        allow create, update, delete: if false;
       }
 
       match /notes/{noteId} {
         allow read: if canReadBusiness(businessId);
-        allow create, update: if canOperate(businessId);
+        allow create, update, delete: if false;
         allow delete: if canManageBusiness(businessId);
       }
 
