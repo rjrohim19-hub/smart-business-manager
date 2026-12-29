@@ -73,3 +73,10 @@ The `/saas/` page now connects its selected business to the initial tenant-scope
 - Cashbook: add and list expenses for owner/admin roles.
 
 These are the first operational screens, not a complete replacement for the legacy Manager. The UI has not been browser-tested against a deployed preview, and the new APIs have not been tested against Firebase Emulator or staging. Dashboard figures are provisional summaries based on the returned records. Do not use them as audited accounting statements.
+
+
+## Reports module (working branch)
+
+The SaaS workspace now includes a Reports tab backed by `GET /api/saas/businesses/:businessId/reports`. It shows delivered sales, collected payments, current due, recorded expenses, monthly order/collection summaries and the highest outstanding customer balances. Customer due is joined using normalized phone numbers. Returned/cancelled orders are excluded from current due and collection totals.
+
+The report endpoint is capped at 500 recent documents per collection and exposes truncation flags. The UI labels cash collected minus expenses as cash flow, not profit. Product costs, courier costs, refunds and complete accounting treatment are not yet covered. Cursor pagination and selectable reporting periods are still outstanding.
