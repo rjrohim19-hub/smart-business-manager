@@ -207,7 +207,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   authView.hidden=!!user;workspace.hidden=!user;
   $("connectionStatus").textContent=user?"● Firebase Auth connected":"○ Login required";
   if(user)$("welcomeText").textContent="লগইন: "+user.email;
-  else if(switcher){switcher.destroy();switcher=null}
+  else{
+   businessGeneration++;activeBusiness=null;selectedOrderId=null;selectedPayments=[];
+   moduleData={orders:[],customers:[],expenses:[],members:[],reports:null,pages:{orders:{hasMore:false,nextCursor:null},customers:{hasMore:false,nextCursor:null},expenses:{hasMore:false,nextCursor:null}}};
+   $("appPanel").hidden=true;currentModule="dashboard";renderModule();
+   if(switcher){switcher.destroy();switcher=null}
+  }
   if(user&&!switcher){
    switcher=window.SaaSBusinessSwitcher.mount({root:"#businessSwitcher",auth,onChange:business=>{
     businessGeneration++;activeBusiness=business;$("appPanel").hidden=!business;
@@ -268,7 +273,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
    const url=URL.createObjectURL(blob),link=document.createElement("a");
    link.href=url;link.download="sbm-backup-"+String(activeBusiness.name||"business").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".json";
-   document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+   document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
    setAppMessage("সব অর্ডার, কাস্টমার ও অনুমোদিত খরচের ব্যাকআপ ডাউনলোড হয়েছে। পেমেন্ট লেজার আলাদা করে অন্তর্ভুক্ত হয়নি।",false);
   }catch(error){setAppMessage(error.message||"ব্যাকআপ তৈরি হয়নি।",true);}
   finally{button.disabled=false;button.textContent="ব্যাকআপ ডাউনলোড";}
