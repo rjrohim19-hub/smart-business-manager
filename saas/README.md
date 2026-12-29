@@ -43,3 +43,23 @@ See SCHEMA.json, TENANT_MODEL.md, SECURITY_PLAN.md, MIGRATION_PLAN.md and API_CO
 4. Backup/export and migration rehearsal using a disposable copy.
 5. Web and Android integration tests.
 6. Explicit owner approval before production rollout.
+
+
+## SaaS Workspace shell
+
+A separate first-stage browser entry point is now available at `/saas/` (file: `saas/index.html`). It is deliberately isolated from the legacy admin-only `manager/index.html`.
+
+Included:
+- Firebase email/password sign-in, account creation, password reset, and sign-out.
+- Authenticated business list via `GET /api/saas/businesses`.
+- Business onboarding via `POST /api/saas/businesses`.
+- Business switcher with session-scoped selection and `sbm:business-changed` event.
+- Responsive Bangla-first starter UI.
+
+### Preview deployment requirements
+- Firebase Authentication Email/Password provider enabled.
+- Preview hostname added to Firebase Authentication authorized domains.
+- `FIREBASE_SERVICE_ACCOUNT` configured as a server environment secret (never committed).
+- Hosting must serve `/saas/index.html` and route `/api/saas/businesses` to the serverless handler.
+
+The shell is not yet a complete business app: orders, customers, payments, cashbook, reports and invoices are not connected. The selected business ID is only UI context; every future data API must independently verify membership and role. Existing users/businesses created before the membership index are not automatically migrated. No preview or production deployment/browser test is claimed.
