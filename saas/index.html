@@ -76,6 +76,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   <button class="module-btn" data-module="orders">অর্ডার</button>
   <button class="module-btn" data-module="customers">কাস্টমার</button>
   <button class="module-btn" data-module="expenses">ক্যাশবুক</button>
+  <button class="module-btn" data-module="reports">রিপোর্ট</button>
  </nav>
  <div class="app-message" id="appMessage" aria-live="polite"></div>
  <div id="moduleContent"></div>
@@ -98,7 +99,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  const authView=$("authView"),workspace=$("workspace"),authMessage=$("authMessage"),createMessage=$("createMessage");
  let auth=null,switcher=null,creating=false,selectedOrderId=null,selectedPayments=[];
  function message(el,text,error){el.textContent=text;el.dataset.error=error?"true":"false"}
- let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[]}, currentModule="dashboard", loadingData=false;
+ let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[],reports:null}, currentModule="dashboard", loadingData=false;
  const money=value=>"৳"+Math.round(Number(value)||0).toLocaleString("en-US");
  const safe=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  async function apiRequest(resource,method="GET",body){
@@ -140,8 +141,26 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
    return '<div class="data-row"><div><strong>'+safe(item.category)+'</strong><small>'+safe(item.description||item.expenseDate||"")+'</small></div><b>'+money(item.amount)+'</b></div>';
   }).join("")+'</div>';
  }
+ function reportsMarkup(){
+  const report=moduleData.reports;
+  if(!report)return '<div class="empty-state">রিপোর্টের তথ্য লোড হয়নি। রিফ্রেশ করে আবার চেষ্টা করুন।</div>';
+  const s=report.summary||{}, limits=report.limits||{};
+  const dueRows=(report.customerDues||[]).slice(0,10);
+  const monthRows=(report.months||[]).slice(0,12);
+  const warning=Object.values(limits).some(value=>value===true);
+  return '<div class="metric-grid">'+[
+   ["ডেলিভার্ড বিক্রি",money(s.deliveredSales)],["মোট আদায়",money(s.collected)],["বর্তমান বকেয়া",money(s.due)],["মোট খরচ",money(s.expenses)]
+  ].map(x=>'<div class="metric"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("")+'</div>'+
+  '<div class="module-layout" style="margin-top:14px"><section class="module-card"><h3>মাসভিত্তিক অর্ডার ও আদায়</h3>'+
+  (monthRows.length?'<div class="data-list">'+monthRows.map(row=>'<div class="data-row"><div><strong>'+safe(row.month)+'</strong><small>অর্ডার '+row.orderCount+' · ডেলিভারি বিক্রি '+money(row.deliveredSales)+'</small></div><b>'+money(row.collected)+'</b></div>').join("")+'</div>':'<div class="empty-state">মাসভিত্তিক তথ্য নেই।</div>')+
+  '</section><section class="module-card"><h3>সর্বোচ্চ বকেয়া কাস্টমার</h3>'+
+  (dueRows.length?'<div class="data-list">'+dueRows.map(row=>'<div class="data-row"><div><strong>'+safe(row.name||"নাম নেই")+'</strong><small>'+safe(row.phone)+' · অর্ডার '+row.orderCount+'</small></div><b>'+money(row.due)+'</b></div>').join("")+'</div>':'<div class="empty-state">কোনো বকেয়া পাওয়া যায়নি।</div>')+
+  '<p class="muted">আদায় − খরচ: '+money(s.cashFlowAfterExpenses)+' (এটি নগদ প্রবাহ; নিট লাভ নয়)।</p></section></div>'+
+  (warning?'<p class="app-message" data-error="true">কিছু সংগ্রহে ৫০০ রেকর্ডের সীমা ছুঁয়েছে। পূর্ণ রিপোর্টের জন্য আরও pagination প্রয়োজন।</p>':'<p class="muted">রিপোর্ট সর্বশেষ ৫০০টি অর্ডার, খরচ ও কাস্টমার রেকর্ডের ভিত্তিতে।</p>');
+ }
  function moduleMarkup(){
   if(currentModule==="dashboard")return dashboardMarkup();
+  if(currentModule==="reports")return reportsMarkup();
   const config={
    orders:{title:"অর্ডার তালিকা",kind:"order",items:moduleData.orders,form:'<label>কাস্টমারের নাম<input name="customerName" required maxlength="120"></label><div class="form-grid"><label>মোবাইল নম্বর<input name="phone" required maxlength="30" inputmode="tel"></label><label>পণ্যের নাম<input name="productName" required maxlength="160"></label></div><div class="form-grid"><label>মোট টাকা<input name="total" required type="number" min="0" step="1"></label><label>পরিমাণ<input name="quantity" type="number" min="1" value="1"></label></div><label>অর্ডার স্ট্যাটাস<select name="status"><option value="pending">Pending</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="returned">Returned</option><option value="cancelled">Cancelled</option></select></label><label>ঠিকানা<textarea name="address"></textarea></label>'},
    customers:{title:"কাস্টমার তালিকা",kind:"customer",items:moduleData.customers,form:'<label>কাস্টমারের নাম<input name="name" required maxlength="120"></label><label>মোবাইল নম্বর<input name="phone" required maxlength="30" inputmode="tel"></label><label>ঠিকানা<textarea name="address"></textarea></label><label>নোট<textarea name="notes"></textarea></label>'},
@@ -158,12 +177,12 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   if(!activeBusiness||loadingData)return;
   loadingData=true;setAppMessage("ব্যবসার তথ্য লোড হচ্ছে…",false);
   try{
-   const [orders,customers,expenses]=await Promise.all([
-    apiRequest("orders?limit=100"),apiRequest("customers?limit=100"),apiRequest("expenses?limit=100").catch(error=>({expenses:[],_error:error.message}))
+   const [orders,customers,expenses,reports]=await Promise.all([
+    apiRequest("orders?limit=100"),apiRequest("customers?limit=100"),apiRequest("expenses?limit=100").catch(error=>({expenses:[],_error:error.message})),apiRequest("reports").catch(error=>({_error:error.message}))
    ]);
-   moduleData={orders:Array.isArray(orders.orders)?orders.orders:[],customers:Array.isArray(customers.customers)?customers.customers:[],expenses:Array.isArray(expenses.expenses)?expenses.expenses:[]};
+   moduleData={orders:Array.isArray(orders.orders)?orders.orders:[],customers:Array.isArray(customers.customers)?customers.customers:[],expenses:Array.isArray(expenses.expenses)?expenses.expenses:[],reports:reports._error?null:reports};
    renderModule();
-   setAppMessage(expenses._error?"অর্ডার ও কাস্টমার লোড হয়েছে; ক্যাশবুক দেখতে Owner/Admin অনুমতি প্রয়োজন।":"তথ্য আপডেট হয়েছে।",!!expenses._error);
+   setAppMessage(expenses._error?"অর্ডার ও কাস্টমার লোড হয়েছে; ক্যাশবুক দেখতে Owner/Admin অনুমতি প্রয়োজন。":reports._error?"সাধারণ তথ্য লোড হয়েছে; রিপোর্ট API পাওয়া যায়নি।":"অর্ডার, কাস্টমার, ক্যাশবুক ও রিপোর্ট আপডেট হয়েছে।",!!(expenses._error||reports._error));
   }catch(error){setAppMessage(error.message||"তথ্য লোড হয়নি।",true)}
   finally{loadingData=false}
  }
@@ -181,7 +200,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
     $("welcomeText").textContent=business?"সক্রিয় ব্যবসা: "+business.name+" · "+business.role:"এখনো কোনো সক্রিয় ব্যবসা নেই।";
     $("appBusinessTitle").textContent=business?business.name+" — Dashboard":"Business Dashboard";
     $("appBusinessMeta").textContent=business?"Role: "+business.role+" · Tenant data is isolated":"প্রথমে একটি ব্যবসা তৈরি বা নির্বাচন করুন।";
-    moduleData={orders:[],customers:[],expenses:[]};currentModule="dashboard";renderModule();if(business)loadBusinessData();
+    moduleData={orders:[],customers:[],expenses:[],reports:null};currentModule="dashboard";renderModule();if(business)loadBusinessData();
    }});
   }
  }
