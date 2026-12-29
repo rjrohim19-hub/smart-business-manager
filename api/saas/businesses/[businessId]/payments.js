@@ -22,7 +22,8 @@ module.exports = async function paymentsHandler(req, res) {
     if (!body) return res.status(400).json({ error: "invalid_json_body" });
     const amount = Number(body.amount);
     const methods = ["cash", "cod", "bkash", "nagad", "rocket", "bank", "other"];
-    const method = methods.includes(body.method) ? body.method : "other";
+    if (!methods.includes(body.method)) return res.status(400).json({ error: "invalid_payment_method" });
+    const method = body.method;
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
       return res.status(400).json({ error: "invalid_payment_amount" });
     }
