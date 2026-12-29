@@ -151,6 +151,6 @@ The browser calls the tenant-scoped routes above with the Firebase ID token. The
 
 ## Reports and customer due summary
 
-`GET /api/saas/businesses/:businessId/reports` is implemented for owner, admin, manager and staff roles. It reads up to 500 recent orders, expenses and customers per collection and returns a business summary, customer due ranking matched by normalized phone number, up to 12 month buckets, and per-collection truncation flags.
+`GET /api/saas/businesses/:businessId/reports` is implemented for owner, admin, manager and staff roles. It reads up to 500 recent orders, expenses and customers per collection and returns a business summary, customer due ranking matched by normalized phone number, up to 12 month buckets, and per-collection truncation flags. Access is limited to owner, admin and manager; staff is denied because the response includes expense totals.
 
-Returned and cancelled orders are excluded from current collected/due totals. Cash flow is not net profit: product cost, courier cost, refunds and other unrecorded liabilities are not included. This is an operational report, not audited accounting. Full cursor pagination and date-range filters remain future work.
+Returned and cancelled orders are excluded from current collected/due totals. Cash flow is not net profit: product cost, courier cost, refunds and other unrecorded liabilities are not included. This is an operational report, not audited accounting. Month buckets group order records by order creation month; current paidAmount is attributed to that month and is not a payment-transaction-date report. Full cursor pagination and date-range filters remain future work.
