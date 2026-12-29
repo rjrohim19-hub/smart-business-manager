@@ -10,8 +10,6 @@ module.exports = async function membersHandler(req, res) {
   try {
     const { db, businessRef, businessId, uid, role } = await requireTenant(req, ["owner", "admin"]);
     const membersRef = businessRef.collection("members");
-    const indexRef = db.collection("userBusinessMemberships").doc(uid).collection("businesses");
-
     if (req.method === "GET") {
       const snapshot = await membersRef.limit(200).get();
       const members = await Promise.all(snapshot.docs.map(async doc => {
@@ -36,7 +34,8 @@ module.exports = async function membersHandler(req, res) {
 
     if (req.method === "POST") {
       const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-      const memberRole = ["admin", "manager", "staff"].includes(body.role) ? body.role : "staff";
+      if (!["admin", "manager", "staff"].includes(body.role)) return res.status(400).json({ error: "invalid_member_role" });
+      const memberRole = body.role;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
         return res.status(400).json({ error: "invalid_member_email" });
       }
