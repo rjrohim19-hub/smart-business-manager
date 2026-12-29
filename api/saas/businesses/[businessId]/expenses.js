@@ -1,0 +1,29 @@
+const { requireTenant, readBody, fail, admin } = require("../../_lib/tenant");
+
+module.exports = async function expensesHandler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (!["GET", "POST"].includes(req.method)) { res.setHeader("Allow", "GET, POST"); return res.status(405).json({ error: "method_not_allowed" }); }
+  try {
+    const { businessRef, uid } = await requireTenant(req, ["owner", "admin"]);
+    const collection = businessRef.collection("expenses");
+    if (req.method === "GET") {
+      const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
+      const snapshot = await collection.orderBy("createdAt", "desc").limit(limit).get();
+      return res.status(200).json({ expenses: snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) });
+    }
+    const body = readBody(req);
+    if (!body) return res.status(400).json({ error: "invalid_json_body" });
+    const amount = Number(body.amount);
+    const category = typeof body.category === "string" ? body.category.trim().slice(0, 80) : "";
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 || !category) return res.status(400).json({ error: "invalid_expense_fields" });
+    const now = admin.firestore.FieldValue.serverTimestamp();
+    const ref = await collection.add({
+      amount, category,
+      description: typeof body.description === "string" ? body.description.trim().slice(0, 500) : "",
+      paymentMethod: ["cash", "bkash", "nagad", "rocket", "bank", "other"].includes(body.paymentMethod) ? body.paymentMethod : "cash",
+      expenseDate: typeof body.expenseDate === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(body.expenseDate) ? body.expenseDate : new Date().toISOString().slice(0, 10),
+      createdBy: uid, createdAt: now, updatedAt: now
+    });
+    return res.status(201).json({ expenseId: ref.id });
+  } catch (error) { return fail(res, error); }
+};
