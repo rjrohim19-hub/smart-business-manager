@@ -1545,6 +1545,54 @@ body[data-mood="day"] .mobile-bottom-nav button:not(.active) .mobile-nav-icon{co
 }
 </style>
 
+<style id="day-theme-contrast-and-chart-final">
+/* Final mobile Day-mode corrections: keep all overrides isolated from Night/Dusk. */
+body[data-mood="day"] #dashboard .chart-panel .chart-tabs{
+ background:#e3e6ec!important;border:1px solid rgba(255,255,255,.96)!important;
+ box-shadow:inset 4px 4px 8px rgba(174,180,191,.42),inset -4px -4px 8px #fff!important;
+}
+body[data-mood="day"] #dashboard .chart-panel .chart-tabs button{
+ color:#707985!important;background:transparent!important;border-color:transparent!important;
+ box-shadow:none!important;
+}
+body[data-mood="day"] #dashboard .chart-panel .chart-tabs button.active{
+ color:#fff!important;background:linear-gradient(145deg,#f2a66b,#df7f3d)!important;
+ border:1px solid rgba(255,255,255,.9)!important;
+ box-shadow:4px 4px 8px rgba(174,180,191,.4),-3px -3px 7px #fff!important;
+}
+body[data-mood="day"] #dashboard .business-insights{
+ background:#e9ebf0!important;color:#414750!important;
+ border:1px solid rgba(255,255,255,.94)!important;border-radius:20px!important;
+ box-shadow:7px 7px 15px rgba(174,180,191,.48),-7px -7px 15px #fff!important;
+}
+body[data-mood="day"] #dashboard .business-insights h2,
+body[data-mood="day"] #dashboard .business-insights h3,
+body[data-mood="day"] #dashboard .business-insights .panel-title,
+body[data-mood="day"] #dashboard .business-insights .insight-category{
+ color:#414750!important;text-shadow:none!important;
+}
+body[data-mood="day"] #dashboard .business-insights .insight-metric{
+ background:#e9ebf0!important;color:#414750!important;
+ border:1px solid rgba(255,255,255,.9)!important;border-radius:15px!important;
+ box-shadow:inset 2px 2px 5px rgba(174,180,191,.16),inset -2px -2px 5px rgba(255,255,255,.7)!important;
+}
+body[data-mood="day"] #dashboard .business-insights .insight-metric span,
+body[data-mood="day"] #dashboard .business-insights .insight-metric small{
+ color:#737d89!important;opacity:1!important;
+}
+body[data-mood="day"] #dashboard .business-insights .insight-metric strong{
+ color:#414750!important;text-shadow:none!important;
+}
+body[data-mood="day"] #dashboard .business-insights .insight-note{
+ background:#e4e7ed!important;color:#5b6571!important;
+ border:1px solid rgba(255,255,255,.92)!important;
+ box-shadow:inset 3px 3px 6px rgba(174,180,191,.22),inset -3px -3px 6px #fff!important;
+}
+@media(max-width:600px){
+ body[data-mood="day"] #dashboard .business-insights .insight-grid{gap:9px!important}
+ body[data-mood="day"] #dashboard .business-insights .insight-metric{padding:12px!important}
+}
+</style>
 </head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
