@@ -154,3 +154,13 @@ The browser calls the tenant-scoped routes above with the Firebase ID token. The
 `GET /api/saas/businesses/:businessId/reports` is implemented for owner, admin and manager roles. It reads each collection in descending `createdAt` batches of 500, up to 10,000 records per collection, and returns a business summary, customer due ranking matched by normalized phone number, up to 12 month buckets, and per-collection truncation flags. If records remain beyond the 10,000-record safety cap, the corresponding `limits.*Truncated` flag is true and the UI warns that the report is partial. Access is limited to owner, admin and manager; staff is denied because the response includes expense totals.
 
 Returned and cancelled orders are excluded from current collected/due totals. Cash flow is not net profit: product cost, courier cost, refunds and other unrecorded liabilities are not included. This is an operational report, not audited accounting. Month buckets group order records by order creation month; current paidAmount is attributed to that month and is not a payment-transaction-date report. Reports now paginate internally across collection pages; date-range filters and payment-transaction-date reporting remain future work.
+
+## Updated permission and payment rules
+
+- Staff may read tenant-scoped orders and customers, but cannot create them, update order status, or record payments.
+- Owner, admin and manager may create orders and customers, update order status, and record payments. Expense access remains owner/admin only.
+- Payment POST requires a unique `idempotencyKey` (16–100 URL-safe characters). The key is used as the payment ledger document ID so a repeated request does not create a second collection.
+- Reusing an idempotency key with a different amount or payment method returns `409`. Payment amounts must be positive, within the outstanding due, and use no more than two decimal places.
+- Order totals and expense amounts are stored to two decimal places. Order quantity must be an integer from 1 to 9999. Invalid expense calendar dates fall back to the server's current date.
+
+These checks are enforced by the API, not only by hiding controls in the browser.
