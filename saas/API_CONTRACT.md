@@ -161,7 +161,7 @@ Returned and cancelled orders are excluded from current collected/due totals. Ca
 - Owner, admin and manager may create orders and customers, update order status, and record payments. Expense access remains owner/admin only.
 - Payment POST requires a unique `idempotencyKey` (16–100 URL-safe characters). The key is used as the payment ledger document ID so a repeated request does not create a second collection.
 - Reusing an idempotency key with a different amount or payment method returns `409`. Payment amounts must be positive, within the outstanding due, and use no more than two decimal places.
-- Order totals and expense amounts are stored to two decimal places. Order quantity must be an integer from 1 to 9999. Invalid expense calendar dates fall back to the server's current date.
+- Order totals and expense amounts are stored to two decimal places. Order quantity must be an integer from 1 to 9999. Invalid supplied expense calendar dates are rejected with `400`; an omitted date defaults to the server's current date.
 
 These checks are enforced by the API, not only by hiding controls in the browser.
 
