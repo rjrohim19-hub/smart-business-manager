@@ -13,12 +13,12 @@ async function requireTenant(req, allowedRoles) {
   if (!header.startsWith("Bearer ")) {
     const error = new Error("unauthenticated"); error.statusCode = 401; throw error;
   }
+  const db = getDb();
   const decoded = await admin.auth().verifyIdToken(header.slice(7));
   const businessId = String(req.query.businessId || "").trim();
   if (!businessId || !/^[A-Za-z0-9_-]{5,128}$/.test(businessId)) {
     const error = new Error("invalid_business_id"); error.statusCode = 400; throw error;
   }
-  const db = getDb();
   const businessRef = db.collection("businesses").doc(businessId);
   const memberRef = businessRef.collection("members").doc(decoded.uid);
   const [businessSnap, memberSnap] = await Promise.all([businessRef.get(), memberRef.get()]);
