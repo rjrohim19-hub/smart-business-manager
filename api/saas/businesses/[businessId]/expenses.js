@@ -31,14 +31,14 @@ module.exports = async function expensesHandler(req, res) {
     const category = typeof body.category === "string" ? body.category.trim().slice(0, 80) : "";
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 || Math.abs(amount - roundedAmount) > 0.0000001 || !category) return res.status(400).json({ error: "invalid_expense_fields" });
     const rawDate = typeof body.expenseDate === "string" ? body.expenseDate : "";
-    const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate) ? new Date(rawDate + "T00:00:00.000Z") : null;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? new Date(rawDate + "T00:00:00.000Z") : null;
     const validDate = !!date && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === rawDate;
     const now = admin.firestore.FieldValue.serverTimestamp();
     const ref = await collection.add({
       amount: roundedAmount, category,
       description: typeof body.description === "string" ? body.description.trim().slice(0, 500) : "",
       paymentMethod: ["cash", "bkash", "nagad", "rocket", "bank", "other"].includes(body.paymentMethod) ? body.paymentMethod : "cash",
-      expenseDate: typeof body.expenseDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.expenseDate) ? body.expenseDate : new Date().toISOString().slice(0, 10),
+      expenseDate: validDate ? rawDate : new Date().toISOString().slice(0, 10),
       createdBy: uid, createdAt: now, updatedAt: now
     });
     return res.status(201).json({ expenseId: ref.id });
