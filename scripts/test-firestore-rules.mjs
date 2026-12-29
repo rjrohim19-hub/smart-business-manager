@@ -11,7 +11,9 @@ import {
   getDoc,
   getDocs,
   setDoc,
-  updateDoc
+  updateDoc,
+  query,
+  where
 } from "firebase/firestore";
 
 const projectId = "demo-smart-business-manager-rules";
@@ -59,6 +61,9 @@ try {
   // Admin membership and Manager cloud order sync.
   await assertSucceeds(getDoc(doc(admin, "teamMembers", adminUid)));
   await assertFails(getDocs(collection(admin, "teamMembers")));
+  await assertFails(setDoc(doc(admin, "teamMembers", customerUid), { role: "admin" }));
+  await assertFails(updateDoc(doc(admin, "teamMembers", staffUid), { role: "admin" }));
+  await assertFails(deleteDoc(doc(admin, "teamMembers", staffUid)));
   await assertSucceeds(getDoc(doc(admin, "users", adminUid, "orders", "existing")));
   await assertSucceeds(setDoc(doc(admin, "users", adminUid, "orders", "new"), { id: "new" }));
   await assertSucceeds(updateDoc(doc(admin, "users", adminUid, "orders", "existing"), { price: 1300 }));
@@ -102,11 +107,18 @@ try {
   await assertSucceeds(getDoc(doc(admin, "publicProducts", "hidden")));
   await assertSucceeds(getDoc(doc(admin, "internalProducts", "published")));
   await assertSucceeds(setDoc(doc(admin, "publicProducts", "new"), { published: true }));
+  await assertSucceeds(getDocs(collection(admin, "publicProducts")));
+  await assertSucceeds(getDocs(query(collection(customer, "publicProducts"), where("published", "==", true))));
+  await assertSucceeds(getDocs(query(collection(anonymous, "publicProducts"), where("published", "==", true))));
+  await assertFails(getDocs(collection(customer, "publicProducts")));
+  await assertFails(getDocs(collection(anonymous, "publicProducts")));
   await assertSucceeds(setDoc(doc(admin, "internalProducts", "new"), { cost: 400 }));
   await assertSucceeds(getDoc(doc(admin, "storeProducts", "legacy-public")));
 
   // Staff cannot access owner-only legacy data, backups, or Admin financial/order data.
   await assertFails(getDoc(doc(staff, "users", staffUid, "orders", "private")));
+  await assertSucceeds(getDoc(doc(staff, "publicProducts", "published")));
+  await assertFails(getDocs(collection(staff, "publicProducts")));
   await assertFails(getDoc(doc(staff, "internalProducts", "published")));
   await assertFails(setDoc(doc(staff, "publicProducts", "staff-product"), { published: true }));
   await assertFails(getDoc(doc(staff, "adminNotifications", staffUid, "items", "notice-1")));
@@ -124,7 +136,7 @@ try {
   await assertSucceeds(getDoc(doc(anonymous, "storeProducts", "legacy-public")));
   await assertFails(getDoc(doc(anonymous, "storeOrders", "web_order")));
 
-  console.log("Firestore Rules tests passed: Admin, Staff, customer, anonymous, private customer profiles, notifications, products and order isolation.");
+  console.log("Firestore Rules tests passed: role escalation protection, Admin/Staff access, published catalog queries, private customer profiles, notifications, products and order isolation.");
 } finally {
   await testEnv.cleanup();
 }
