@@ -26,7 +26,7 @@ import {
 } from "firebase/firestore";
 
 const projectId = "demo-smart-business-manager-saas-rules";
-const rules = await readFile(new URL("../firestore.rules", import.meta.url), "utf8");
+const rules = await readFile(new URL("./firestore.rules", import.meta.url), "utf8");
 const testEnv = await initializeTestEnvironment({ projectId, firestore: { rules } });
 
 const ownerUid = "owner-a";
