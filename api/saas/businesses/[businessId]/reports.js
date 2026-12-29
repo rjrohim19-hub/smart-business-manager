@@ -14,7 +14,7 @@ function dateOf(value) {
   return null;
 }
 function phoneKey(value) {
-  return String(value || "").replace(/\\D/g, "").replace(/^880/, "0");
+  return String(value || "").replace(/\D/g, "").replace(/^880/, "0");
 }
 
 module.exports = async function reportsHandler(req, res) {
@@ -24,7 +24,7 @@ module.exports = async function reportsHandler(req, res) {
     return res.status(405).json({ error: "method_not_allowed" });
   }
   try {
-    const { businessRef } = await requireTenant(req, ["owner", "admin", "manager", "staff"]);
+    const { businessRef } = await requireTenant(req, ["owner", "admin", "manager"]);
     const limit = 500;
     const [ordersSnap, expensesSnap, customersSnap] = await Promise.all([
       businessRef.collection("orders").orderBy("createdAt", "desc").limit(limit).get(),
