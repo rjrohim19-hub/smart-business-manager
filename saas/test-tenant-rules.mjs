@@ -1,3 +1,14 @@
+
+async function check(label, operation) {
+  try {
+    await operation();
+    console.log(`PASS ${label}`);
+  } catch (error) {
+    console.error(`FAIL ${label}: ${error?.code || error?.message || error}`);
+    throw error;
+  }
+}
+
 import { readFile } from "node:fs/promises";
 import {
   initializeTestEnvironment,
@@ -61,44 +72,44 @@ try {
   const anonymous = testEnv.unauthenticatedContext().firestore();
 
   // Active tenant membership grants access only inside that business.
-  await assertSucceeds(getDoc(doc(owner, "businesses", businessA)));
-  await assertSucceeds(getDoc(doc(owner, "businesses", businessA, "orders", "order-a1")));
-  await assertFails(getDoc(doc(owner, "businesses", businessB)));
-  await assertFails(getDoc(doc(owner, "businesses", businessB, "orders", "order-b1")));
-  await assertFails(getDoc(doc(outsider, "businesses", businessA, "orders", "order-a1")));
-  await assertSucceeds(getDoc(doc(outsider, "businesses", businessB, "orders", "order-b1")));
+  await check("assertion 1", () => assertSucceeds(getDoc(doc(owner, "businesses", businessA))));
+  await check("assertion 2", () => assertSucceeds(getDoc(doc(owner, "businesses", businessA, "orders", "order-a1"))));
+  await check("assertion 3", () => assertFails(getDoc(doc(owner, "businesses", businessB))));
+  await check("assertion 4", () => assertFails(getDoc(doc(owner, "businesses", businessB, "orders", "order-b1"))));
+  await check("assertion 5", () => assertFails(getDoc(doc(outsider, "businesses", businessA, "orders", "order-a1"))));
+  await check("assertion 6", () => assertSucceeds(getDoc(doc(outsider, "businesses", businessB, "orders", "order-b1"))));
 
   // All client-side mutations are denied; authenticated tenant APIs perform writes.
   // This prevents clients from bypassing server validation and payment ledger invariants.
-  await assertFails(setDoc(doc(manager, "businesses", businessA, "orders", "order-a2"), { total: 2000 }));
-  await assertFails(updateDoc(doc(manager, "businesses", businessA, "customers", "customer-a1"), { name: "Updated" }));
-  await assertFails(setDoc(doc(manager, "businesses", businessA, "expenses", "expense-a2"), { amount: 100 }));
-  await assertFails(getDocs(collection(manager, "businesses", businessA, "members")));
-  await assertFails(setDoc(doc(manager, "businesses", businessA, "members", "new-user"), { role: "admin", status: "active" }));
+  await check("assertion 7", () => assertFails(setDoc(doc(manager, "businesses", businessA, "orders", "order-a2"), { total: 2000 })));
+  await check("assertion 8", () => assertFails(updateDoc(doc(manager, "businesses", businessA, "customers", "customer-a1"), { name: "Updated" })));
+  await check("assertion 9", () => assertFails(setDoc(doc(manager, "businesses", businessA, "expenses", "expense-a2"), { amount: 100 })));
+  await check("assertion 10", () => assertFails(getDocs(collection(manager, "businesses", businessA, "members"))));
+  await check("assertion 11", () => assertFails(setDoc(doc(manager, "businesses", businessA, "members", "new-user"), { role: "admin", status: "active" })));
 
   // Staff is read-only in this initial conservative rules baseline.
-  await assertSucceeds(getDoc(doc(staff, "businesses", businessA, "orders", "order-a1")));
-  await assertFails(setDoc(doc(staff, "businesses", businessA, "orders", "staff-order"), { total: 1 }));
-  await assertFails(updateDoc(doc(staff, "businesses", businessA, "customers", "customer-a1"), { name: "Tampered" }));
+  await check("assertion 12", () => assertSucceeds(getDoc(doc(staff, "businesses", businessA, "orders", "order-a1"))));
+  await check("assertion 13", () => assertFails(setDoc(doc(staff, "businesses", businessA, "orders", "staff-order"), { total: 1 })));
+  await check("assertion 14", () => assertFails(updateDoc(doc(staff, "businesses", businessA, "customers", "customer-a1"), { name: "Tampered" })));
 
   // Owner/admin can read membership and audit data; mutations still go through APIs.
-  await assertFails(setDoc(doc(owner, "businesses", businessA, "expenses", "expense-a3"), { amount: 100 }));
-  await assertSucceeds(getDocs(collection(owner, "businesses", businessA, "members")));
-  await assertFails(updateDoc(doc(owner, "businesses", businessA, "members", managerUid), { role: "owner" }));
-  await assertFails(deleteDoc(doc(owner, "businesses", businessA, "members", managerUid)));
-  await assertSucceeds(getDoc(doc(owner, "businesses", businessA, "auditLogs", "event-a1")));
-  await assertFails(setDoc(doc(owner, "businesses", businessA, "auditLogs", "forged"), { action: "forged" }));
+  await check("assertion 15", () => assertFails(setDoc(doc(owner, "businesses", businessA, "expenses", "expense-a3"), { amount: 100 })));
+  await check("assertion 16", () => assertSucceeds(getDocs(collection(owner, "businesses", businessA, "members"))));
+  await check("assertion 17", () => assertFails(updateDoc(doc(owner, "businesses", businessA, "members", managerUid), { role: "owner" })));
+  await check("assertion 18", () => assertFails(deleteDoc(doc(owner, "businesses", businessA, "members", managerUid))));
+  await check("assertion 19", () => assertSucceeds(getDoc(doc(owner, "businesses", businessA, "auditLogs", "event-a1"))));
+  await check("assertion 20", () => assertFails(setDoc(doc(owner, "businesses", businessA, "auditLogs", "forged"), { action: "forged" })));
 
   // Disabled memberships and suspended tenants are denied.
-  await assertFails(getDoc(doc(inactive, "businesses", businessA)));
-  await assertFails(getDoc(doc(inactive, "businesses", businessA, "orders", "order-a1")));
-  await assertFails(getDoc(doc(owner, "businesses", "suspended-business", "orders", "suspended-order")));
+  await check("assertion 21", () => assertFails(getDoc(doc(inactive, "businesses", businessA))));
+  await check("assertion 22", () => assertFails(getDoc(doc(inactive, "businesses", businessA, "orders", "order-a1"))));
+  await check("assertion 23", () => assertFails(getDoc(doc(owner, "businesses", "suspended-business", "orders", "suspended-order"))));
 
   // Anonymous users cannot read tenant data; no legacy or unlisted collection is exposed.
-  await assertFails(getDoc(doc(anonymous, "businesses", businessA)));
-  await assertFails(getDoc(doc(anonymous, "businesses", businessA, "orders", "order-a1")));
-  await assertFails(getDoc(doc(owner, "users", ownerUid)));
-  await assertFails(getDoc(doc(owner, "businesses", businessA, "financialTransactions", "private")));
+  await check("assertion 24", () => assertFails(getDoc(doc(anonymous, "businesses", businessA))));
+  await check("assertion 25", () => assertFails(getDoc(doc(anonymous, "businesses", businessA, "orders", "order-a1"))));
+  await check("assertion 26", () => assertFails(getDoc(doc(owner, "users", ownerUid))));
+  await check("assertion 27", () => assertFails(getDoc(doc(owner, "businesses", businessA, "financialTransactions", "private"))));
 
   console.log("SaaS tenant rules tests passed: cross-tenant isolation, membership status, role boundaries, suspended tenants and default-deny paths.");
 } finally {
