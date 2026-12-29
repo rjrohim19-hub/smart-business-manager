@@ -1,0 +1,33 @@
+name: SaaS checks
+
+on:
+  push:
+    branches:
+      - work/saas-transformation-roadmap-bn
+  pull_request:
+    branches:
+      - main
+      - work/saas-transformation-roadmap-bn
+
+jobs:
+  syntax-and-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Set up Java for Firebase Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install dependencies
+        run: npm install --no-package-lock --ignore-scripts
+      - name: Check SaaS API JavaScript syntax
+        run: find api/saas -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run SaaS Firestore tenant rules tests
+        run: npm run test:saas:rules
