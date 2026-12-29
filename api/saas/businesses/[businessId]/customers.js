@@ -8,8 +8,21 @@ module.exports = async function customersHandler(req, res) {
     const collection = businessRef.collection("customers");
     if (req.method === "GET") {
       const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
-      const snapshot = await collection.orderBy("createdAt", "desc").limit(limit).get();
-      return res.status(200).json({ customers: snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) });
+      let query = collection.orderBy("createdAt", "desc");
+      const after = typeof req.query.after === "string" ? req.query.after.trim() : "";
+      if (after) {
+        if (!/^[A-Za-z0-9_-]{1,150}$/.test(after)) return res.status(400).json({ error: "invalid_cursor" });
+        const cursor = await collection.doc(after).get();
+        if (!cursor.exists) return res.status(400).json({ error: "cursor_not_found" });
+        query = query.startAfter(cursor);
+      }
+      const snapshot = await query.limit(limit + 1).get();
+      const hasMore = snapshot.docs.length > limit;
+      const page = hasMore ? snapshot.docs.slice(0, limit) : snapshot.docs;
+      return res.status(200).json({
+        customers: page.map(doc => ({ id: doc.id, ...doc.data() })),
+        page: { hasMore, nextCursor: hasMore && page.length ? page[page.length - 1].id : null }
+      });
     }
     const body = readBody(req);
     if (!body) return res.status(400).json({ error: "invalid_json_body" });
