@@ -14,6 +14,7 @@
   "scripts": {
     "test:rules": "firebase emulators:exec --only firestore --project demo-smart-business-manager-rules \"node scripts/test-firestore-rules.mjs\"",
     "test:saas:rules": "firebase emulators:exec --config firebase.saas.json --only firestore --project demo-smart-business-manager-saas-rules \"node saas/test-tenant-rules.mjs\"",
-    "test:saas:reporting": "node --test saas/test-reporting.mjs"
+    "test:saas:reporting": "node --test saas/test-reporting.mjs",
+    "test:saas:ui": "node saas/check-inline-script.mjs"
   }
 }
