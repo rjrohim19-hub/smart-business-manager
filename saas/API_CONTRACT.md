@@ -137,3 +137,13 @@ The separate `/saas/` workspace now includes a first operational UI for:
 - Cashbook expense entry and latest-expense list (owner/admin only).
 
 The browser calls the tenant-scoped routes above with the Firebase ID token. The selected business is passed as the route's `businessId` parameter and is never treated as authorization. The current UI fetches at most 100 records per collection; cursor pagination, edit/delete, payment ledger reconciliation and full reporting are not implemented. Dashboard figures are a basic operational snapshot, not audited accounting totals. Staff and manager roles do not see the cashbook navigation; the API independently enforces owner/admin authorization.
+
+
+## Order updates and payment ledger
+
+- `PATCH /api/saas/businesses/:businessId/orders?orderId=:orderId` accepts only `status`, `notes`, and `address`. Owner/admin/manager only. Order totals and paid amounts cannot be changed through this route.
+- `GET, POST /api/saas/businesses/:businessId/payments?orderId=:orderId` reads the latest 100 payment entries or records a payment. Owner/admin/manager only.
+- Payment POST body: `{ "amount": 250, "method": "bkash", "reference": "optional", "note": "optional" }`. Amount must be positive and cannot exceed the order's outstanding due. A Firestore transaction writes the payment ledger entry and updates `paidAmount` plus `paymentStatus` atomically.
+- New orders always start with `paidAmount=0` and `paymentStatus=unpaid`; collections must be recorded through the payment endpoint.
+- SaaS Firestore client writes to orders, payments, customers, expenses and notes are denied. These records must be changed through authenticated tenant APIs so clients cannot bypass payment validation. Reads remain tenant-scoped.
+- Payment ledger entries are append-only through the API; no payment edit/delete or refund workflow is implemented yet.
