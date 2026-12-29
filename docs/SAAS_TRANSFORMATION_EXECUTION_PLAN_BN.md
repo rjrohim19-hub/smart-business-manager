@@ -119,3 +119,26 @@ AI কোনো হিসাব বানিয়ে বলবে না; verified
 6. এই audit শেষ না হওয়া পর্যন্ত কোনো business feature delete বা live schema migration নয়।
 
 **এই ডকুমেন্ট কেবল execution plan। এটি কোনো feature বাস্তবায়িত, Firebase production-এ যাচাইকৃত, বা production deploy হয়েছে—এমন দাবি করে না।**
+
+
+## ৯. SaaS tenant security baseline — isolated staging artefacts
+
+এই working branch-এ legacy firestore.rules না বদলে আলাদা SaaS ruleset যোগ করা হয়েছে:
+
+- saas/firestore.rules: tenant membership ও business status যাচাই করে scoped read/write policy।
+- saas/test-tenant-rules.mjs: cross-tenant access, disabled membership, suspended business, role boundary, audit log immutability এবং default-deny path পরীক্ষা।
+- firebase.saas.json: আলাদা emulator config; port 8081 ব্যবহার করে, legacy rules emulator-এর 8080 port থেকে পৃথক।
+- npm run test:saas:rules: SaaS rules test চালানোর command।
+
+### প্রাথমিক role policy
+
+| Role | Orders / Customers | Expenses | Membership |
+|---|---|---|---|
+| owner / admin | read/write | read/write | read; client mutation নিষিদ্ধ |
+| manager | read/write | read-only | self membership only |
+| staff | read-only | read-only | self membership only |
+| inactive / outsider | denied | denied | denied |
+
+Audit log client থেকে read-only (owner/admin); client create/update/delete সম্পূর্ণ নিষিদ্ধ। Business create, member invitation, role mutation ও billing এখনো trusted backend-এর দায়িত্ব—এই ruleset সেগুলো implement করে না।
+
+**গুরুত্বপূর্ণ:** এটি isolated design/staging baseline, production firestore.rules নয়। Emulator test command যোগ হয়েছে, কিন্তু এই environment-এ test execute হয়নি। Ruleset-কে staging-এ চালিয়ে Firebase Emulator-এর ফল, backend authorization এবং app integration যাচাই না করা পর্যন্ত production-এ ব্যবহার করা যাবে না।
