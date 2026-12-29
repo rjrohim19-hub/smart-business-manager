@@ -68,15 +68,17 @@ module.exports = async function ordersHandler(req, res) {
     const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 30) : "";
     const productName = typeof body.productName === "string" ? body.productName.trim().slice(0, 160) : "";
     const total = Number(body.total);
-    if (!customerName || !phone || !productName || !Number.isFinite(total) || total <= 0 || total > 100000000) {
+    const quantity = body.quantity === undefined || body.quantity === "" ? 1 : Number(body.quantity);
+    const roundedTotal = Math.round(total * 100) / 100;
+    if (!customerName || !phone || !productName || !Number.isFinite(total) || total <= 0 || total > 100000000 || Math.abs(total - roundedTotal) > 0.0000001 || !Number.isInteger(quantity) || quantity < 1 || quantity > 9999) {
       return res.status(400).json({ error: "invalid_order_fields" });
     }
     const allowedStatus = ["pending", "processing", "delivered", "returned", "cancelled"];
     const status = allowedStatus.includes(body.status) ? body.status : "pending";
     const now = admin.firestore.FieldValue.serverTimestamp();
     const ref = await collection.add({
-      customerName, phone, productName, total,
-      quantity: Math.min(Math.max(Number(body.quantity) || 1, 1), 9999),
+      customerName, phone, productName, total: roundedTotal,
+      quantity,
       status, paymentStatus: "unpaid", paidAmount: 0,
       address: typeof body.address === "string" ? body.address.trim().slice(0, 500) : "",
       notes: typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : "",
