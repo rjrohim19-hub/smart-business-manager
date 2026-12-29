@@ -28,7 +28,7 @@ test("report excludes returned and cancelled orders from current totals", () => 
 
 test("phone normalization matches Bangladesh local and country-code formats", () => {
   assert.equal(phoneKey("+8801700000000"), "01700000000");
-  assert.equal(phoneKey("01700-000000"), "0170000000");
+  assert.equal(phoneKey("01700-000000"), "01700000000");
 });
 
 test("report marks collections truncated only when records remain after the cap", () => {
