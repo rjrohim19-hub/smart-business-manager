@@ -96,7 +96,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  };
  const $=id=>document.getElementById(id);
  const authView=$("authView"),workspace=$("workspace"),authMessage=$("authMessage"),createMessage=$("createMessage");
- let auth=null,switcher=null,creating=false;
+ let auth=null,switcher=null,creating=false,selectedOrderId=null,selectedPayments=[];
  function message(el,text,error){el.textContent=text;el.dataset.error=error?"true":"false"}
  let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[]}, currentModule="dashboard", loadingData=false;
  const money=value=>"৳"+Math.round(Number(value)||0).toLocaleString("en-US");
@@ -126,7 +126,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  function listMarkup(items,type){
   if(!items.length)return '<div class="empty-state">এখনো কোনো তথ্য যোগ করা হয়নি।</div>';
   return '<div class="data-list">'+items.map(item=>{
-   if(type==="order")return '<div class="data-row"><div><strong>'+safe(item.customerName)+' · '+safe(item.productName)+'</strong><small>'+safe(item.phone)+' · '+safe(item.status||"pending")+'</small></div><b>'+money(item.total)+'</b></div>';
+   if(type==="order")return '<div class="data-row"><div><strong>'+safe(item.customerName)+' · '+safe(item.productName)+'</strong><small>'+safe(item.phone)+' · '+safe(item.status||"pending")+' · আদায় '+money(item.paidAmount)+' · বাকি '+money(Math.max(0,(Number(item.total)||0)-(Number(item.paidAmount)||0)))+'</small><div class="actions"><button type="button" class="btn secondary order-payment-btn" data-order-id="'+safe(item.id)+'">পেমেন্ট</button><select aria-label="অর্ডার স্ট্যাটাস" class="order-status-select" data-order-id="'+safe(item.id)+'"><option value="pending" '+(item.status==="pending"?"selected":"")+'>Pending</option><option value="processing" '+(item.status==="processing"?"selected":"")+'>Processing</option><option value="delivered" '+(item.status==="delivered"?"selected":"")+'>Delivered</option><option value="returned" '+(item.status==="returned"?"selected":"")+'>Returned</option><option value="cancelled" '+(item.status==="cancelled"?"selected":"")+'>Cancelled</option></select><button type="button" class="btn secondary order-status-save" data-order-id="'+safe(item.id)+'">স্ট্যাটাস সেভ</button></div></div><b>'+money(item.total)+'</b></div>';
    if(type==="customer")return '<div class="data-row"><div><strong>'+safe(item.name)+'</strong><small>'+safe(item.phone)+' · '+safe(item.address)+'</small></div><span class="status-tag">কাস্টমার</span></div>';
    return '<div class="data-row"><div><strong>'+safe(item.category)+'</strong><small>'+safe(item.description||item.expenseDate||"")+'</small></div><b>'+money(item.amount)+'</b></div>';
   }).join("")+'</div>';
@@ -139,7 +139,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
    expenses:{title:"খরচের হিসাব",kind:"expense",items:moduleData.expenses,form:'<label>খরচের খাত<input name="category" required maxlength="80" placeholder="যেমন: প্যাকেজিং"></label><label>টাকার পরিমাণ<input name="amount" type="number" required min="1" step="1"></label><label>পেমেন্ট মাধ্যম<select name="paymentMethod"><option value="cash">Cash</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="bank">Bank</option><option value="other">Other</option></select></label><label>বিবরণ<textarea name="description"></textarea></label>'}
   }[currentModule];
   const endpoint=currentModule==="orders"?"orders":currentModule==="customers"?"customers":"expenses";
-  return '<div class="module-layout"><section class="module-card"><h3>'+config.title+' ('+config.items.length+')</h3>'+listMarkup(config.items,config.kind)+'</section><section class="module-card"><h3>নতুন '+(currentModule==="orders"?"অর্ডার":currentModule==="customers"?"কাস্টমার":"খরচ")+' যোগ করুন</h3><form class="module-form" id="recordForm" data-resource="'+endpoint+'">'+config.form+'<button class="btn" type="submit">সংরক্ষণ করুন</button></form></section></div>';
+  return '<div class="module-layout"><section class="module-card"><h3>'+config.title+' ('+config.items.length+')</h3>'+listMarkup(config.items,config.kind)+(currentModule==="orders"?'<div id="orderPaymentPanel" style="margin-top:14px"></div>':'')+'</section><section class="module-card"><h3>নতুন '+(currentModule==="orders"?"অর্ডার":currentModule==="customers"?"কাস্টমার":"খরচ")+' যোগ করুন</h3><form class="module-form" id="recordForm" data-resource="'+endpoint+'">'+config.form+'<button class="btn" type="submit">সংরক্ষণ করুন</button></form></section></div>';
  }
  function renderModule(){
   $("moduleContent").innerHTML=moduleMarkup();
@@ -202,13 +202,53 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  });
  $("moduleNav").addEventListener("click",event=>{const button=event.target.closest("[data-module]");if(!button)return;currentModule=button.dataset.module;renderModule();});
  $("refreshDataBtn").addEventListener("click",()=>loadBusinessData());
+ $("moduleContent").addEventListener("click",async event=>{
+  const payButton=event.target.closest(".order-payment-btn");
+  const statusButton=event.target.closest(".order-status-save");
+  if(payButton){
+   selectedOrderId=payButton.dataset.orderId;
+   const panel=$("orderPaymentPanel");if(!panel)return;
+   panel.innerHTML='<div class="empty-state">পেমেন্টের ইতিহাস লোড হচ্ছে…</div>';
+   try{
+    const result=await apiRequest("payments?orderId="+encodeURIComponent(selectedOrderId));
+    selectedPayments=Array.isArray(result.payments)?result.payments:[];
+    const order=moduleData.orders.find(item=>item.id===selectedOrderId);
+    if(!order)throw new Error("অর্ডার পাওয়া যায়নি।");
+    const due=Math.max(0,(Number(order.total)||0)-(Number(order.paidAmount)||0));
+    panel.innerHTML='<h3>পেমেন্ট ও বকেয়া</h3><p class="muted">মোট '+money(order.total)+' · আদায় '+money(order.paidAmount)+' · বাকি '+money(due)+'</p><form class="module-form" id="paymentForm"><label>জমার পরিমাণ<input name="amount" type="number" min="1" max="'+due+'" step="0.01" required></label><label>পেমেন্ট মাধ্যম<select name="method"><option value="cash">Cash</option><option value="cod">COD</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="bank">Bank</option><option value="other">Other</option></select></label><label>রেফারেন্স (ঐচ্ছিক)<input name="reference" maxlength="120"></label><label>নোট (ঐচ্ছিক)<textarea name="note"></textarea></label><button class="btn" type="submit" '+(due<=0?'disabled':'')+'>পেমেন্ট সংরক্ষণ</button></form><h3 style="margin-top:16px">পেমেন্ট ইতিহাস</h3>'+ (selectedPayments.length?'<div class="data-list">'+selectedPayments.map(p=>'<div class="data-row"><div><strong>'+money(p.amount)+'</strong><small>'+safe(p.method)+' · '+safe(p.reference||p.note||"")+'</small></div></div>').join("")+'</div>':'<div class="empty-state">এখনো পেমেন্ট যোগ হয়নি।</div>');
+   }catch(error){panel.innerHTML='<div class="empty-state">'+safe(error.message||"পেমেন্ট লোড হয়নি।")+'</div>'}
+  }
+  if(statusButton){
+   const id=statusButton.dataset.orderId;
+   const select=$("moduleContent").querySelector('.order-status-select[data-order-id="'+CSS.escape(id)+'"]');
+   if(!select)return;
+   statusButton.disabled=true;
+   try{await apiRequest("orders?orderId="+encodeURIComponent(id),"PATCH",{status:select.value});await loadBusinessData();setAppMessage("অর্ডার স্ট্যাটাস আপডেট হয়েছে।",false)}
+   catch(error){setAppMessage(error.message||"স্ট্যাটাস আপডেট হয়নি।",true)}
+   finally{statusButton.disabled=false}
+  }
+ });
+ $("moduleContent").addEventListener("submit",async event=>{
+  const form=event.target.closest("#paymentForm");if(!form)return;event.preventDefault();
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;
+  const values=Object.fromEntries(new FormData(form).entries());values.amount=Number(values.amount);
+  try{
+   await apiRequest("payments?orderId="+encodeURIComponent(selectedOrderId),"POST",values);
+   await loadBusinessData();
+   const payButton=$("moduleContent").querySelector('.order-payment-btn[data-order-id="'+CSS.escape(selectedOrderId)+'"]');
+   if(payButton)payButton.click();
+   setAppMessage("পেমেন্ট সংরক্ষণ হয়েছে এবং বকেয়া আপডেট হয়েছে।",false);
+  }catch(error){setAppMessage(error.message||"পেমেন্ট সংরক্ষণ হয়নি।",true)}
+  finally{button.disabled=false}
+ });
+
  $("moduleContent").addEventListener("submit",async event=>{
   const form=event.target.closest("#recordForm");if(!form)return;event.preventDefault();
   const button=form.querySelector('button[type="submit"]');button.disabled=true;setAppMessage("তথ্য সংরক্ষণ হচ্ছে…",false);
   const values=Object.fromEntries(new FormData(form).entries());
   try{
    const resource=form.dataset.resource;
-   if(resource==="orders"){values.total=Number(values.total);values.quantity=Number(values.quantity||1);values.paidAmount=Number(values.paidAmount||0);}
+   if(resource==="orders"){values.total=Number(values.total);values.quantity=Number(values.quantity||1);delete values.paidAmount;}
    if(resource==="expenses")values.amount=Number(values.amount);
    await apiRequest(resource,"POST",values);form.reset();await loadBusinessData();setAppMessage("সফলভাবে সংরক্ষণ হয়েছে।",false);
   }catch(error){setAppMessage(error.message||"সংরক্ষণ ব্যর্থ হয়েছে।",true)}
