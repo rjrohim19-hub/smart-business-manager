@@ -31,3 +31,5 @@ jobs:
         run: find api/saas -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Run SaaS Firestore tenant rules tests
         run: npm run test:saas:rules
+      - name: Run SaaS reporting unit tests
+        run: npm run test:saas:reporting
