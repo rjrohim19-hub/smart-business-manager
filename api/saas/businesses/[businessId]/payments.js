@@ -26,9 +26,13 @@ module.exports = async function paymentsHandler(req, res) {
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
       return res.status(400).json({ error: "invalid_payment_amount" });
     }
-    const paymentRef = paymentsRef.doc();
+    const idempotencyKey = typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : "";
+    if (!/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) return res.status(400).json({ error: "idempotency_key_required" });
+    const roundedAmount = Math.round(amount * 100) / 100;
+    if (Math.abs(amount - roundedAmount) > 0.0000001) return res.status(400).json({ error: "payment_amount_max_two_decimals" });
+    const paymentRef = paymentsRef.doc(idempotencyKey);
     const result = await businessRef.firestore.runTransaction(async tx => {
-      const orderSnap = await tx.get(orderRef);
+      const [orderSnap, existingPayment] = await Promise.all([tx.get(orderRef), tx.get(paymentRef)]);
       if (!orderSnap.exists) {
         const missing = new Error("order_not_found"); missing.statusCode = 404; throw missing;
       }
@@ -38,14 +42,21 @@ module.exports = async function paymentsHandler(req, res) {
       if (!Number.isFinite(total) || total <= 0 || !Number.isFinite(paid) || paid < 0 || paid > total) {
         const invalid = new Error("order_payment_state_invalid"); invalid.statusCode = 409; throw invalid;
       }
+      if (existingPayment.exists) {
+        const prior = existingPayment.data();
+        if (Number(prior.amount) !== roundedAmount || prior.method !== method) {
+          const conflict = new Error("idempotency_key_reused"); conflict.statusCode = 409; throw conflict;
+        }
+        return { paidAmount: paid, dueAmount: Math.max(0, total - paid), replayed: true };
+      }
       const remaining = Math.max(0, total - paid);
-      if (amount > remaining) {
+      if (roundedAmount > remaining) {
         const conflict = new Error("payment_exceeds_due"); conflict.statusCode = 409; throw conflict;
       }
-      const nextPaid = Math.round((paid + amount) * 100) / 100;
+      const nextPaid = Math.round((paid + roundedAmount) * 100) / 100;
       const now = admin.firestore.FieldValue.serverTimestamp();
       tx.create(paymentRef, {
-        amount, method,
+        amount: roundedAmount, method,
         reference: typeof body.reference === "string" ? body.reference.trim().slice(0, 120) : "",
         note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
         receivedBy: uid, createdAt: now
@@ -55,8 +66,8 @@ module.exports = async function paymentsHandler(req, res) {
         paymentStatus: nextPaid >= total ? "paid" : "partial",
         updatedAt: now
       });
-      return { paidAmount: nextPaid, dueAmount: Math.max(0, total - nextPaid) };
+      return { paidAmount: nextPaid, dueAmount: Math.max(0, total - nextPaid), replayed: false };
     });
-    return res.status(201).json({ paymentId: paymentRef.id, ...result });
+    return res.status(result.replayed ? 200 : 201).json({ paymentId: paymentRef.id, ...result });
   } catch (error) { return fail(res, error); }
 };
