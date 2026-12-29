@@ -7,7 +7,7 @@ module.exports = async function ordersHandler(req, res) {
     return res.status(405).json({ error: "method_not_allowed" });
   }
   try {
-    const roles = req.method === "GET" || req.method === "POST"
+    const roles = req.method === "GET"
       ? ["owner", "admin", "manager", "staff"]
       : ["owner", "admin", "manager"];
     const { businessRef, uid } = await requireTenant(req, roles);
