@@ -12,6 +12,7 @@
     "firebase-tools": "15.39.0"
   },
   "scripts": {
-    "test:rules": "firebase emulators:exec --only firestore --project demo-smart-business-manager-rules \"node scripts/test-firestore-rules.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-smart-business-manager-rules \"node scripts/test-firestore-rules.mjs\"",
+    "test:saas:rules": "firebase emulators:exec --config firebase.saas.json --only firestore --project demo-smart-business-manager-saas-rules \"node saas/test-tenant-rules.mjs\""
   }
 }
