@@ -4,7 +4,7 @@ module.exports = async function customersHandler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!["GET", "POST"].includes(req.method)) { res.setHeader("Allow", "GET, POST"); return res.status(405).json({ error: "method_not_allowed" }); }
   try {
-    const { businessRef, uid } = await requireTenant(req, ["owner", "admin", "manager", "staff"]);
+    const { businessRef, uid } = await requireTenant(req, req.method === "GET" ? ["owner", "admin", "manager", "staff"] : ["owner", "admin", "manager"]);
     const collection = businessRef.collection("customers");
     if (req.method === "GET") {
       const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
