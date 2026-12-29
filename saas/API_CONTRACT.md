@@ -28,3 +28,27 @@ Web and Android clients use the same HTTPS backend. The backend derives UID from
 - Caller cannot submit ownerUid, role, planId, status or platform privileges as trusted values.
 
 This is a design contract; it does not claim these routes are implemented.
+
+
+## Implemented first route: create a business
+
+`POST /api/saas/businesses` is implemented at `api/saas/businesses.js` on the isolated working branch.
+
+Headers:
+- `Authorization: Bearer <Firebase ID token>`
+- `Content-Type: application/json`
+
+Body:
+```json
+{
+  "name": "Rubaiya Garments",
+  "businessType": "online_seller",
+  "slug": "rubaiya-garments"
+}
+```
+
+`slug` is optional. If omitted (including Bangla-only business names), the server generates a non-guessable short slug from its newly generated business document ID. The caller cannot provide `businessId`, `ownerUid`, `role`, `status` or `planId`.
+
+On success, the server atomically creates `businesses/{businessId}`, `businesses/{businessId}/members/{uid}` with `role=owner` and `status=active`, and a `businessSlugs/{slug}` reservation document. Slug collisions return `409`. Invalid or missing Firebase tokens return `401`. The endpoint uses Firebase Admin SDK and therefore requires `FIREBASE_SERVICE_ACCOUNT` in the hosting environment; never commit this secret.
+
+**Scope limitation:** This is the first provisioning endpoint only. It does not yet implement listing/switching businesses, invitations, subscription billing, rate limiting, or UI onboarding. It has not been run against a staging Firebase project in this session. Firestore Admin SDK bypasses client rules; the endpoint's server-side token verification and transaction are the trust boundary.
