@@ -215,7 +215,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   }
   if(user&&!switcher){
    switcher=window.SaaSBusinessSwitcher.mount({root:"#businessSwitcher",auth,onChange:business=>{
-    businessGeneration++;activeBusiness=business;$("appPanel").hidden=!business;
+    businessGeneration++;activeBusiness=business;selectedOrderId=null;selectedPayments=[];$("appPanel").hidden=!business;
     const cashbookButton=document.querySelector('.module-btn[data-module="expenses"]');
     if(cashbookButton)cashbookButton.hidden=!!business&&!["owner","admin"].includes(business.role);
     const reportsButton=document.querySelector('.module-btn[data-module="reports"]');
