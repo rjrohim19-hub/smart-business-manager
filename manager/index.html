@@ -1620,7 +1620,7 @@ body[data-mood="day"] #neworder .booking-section .field select{
  color:#35404f!important;
 }
 </style>
-</head>
+\n<style id="header-menu-theme-account-only">\n.header-account-card{display:flex;align-items:center;gap:11px;padding:12px;margin:8px 0 10px;border:1px solid var(--line);border-radius:14px;background:rgba(128,145,170,.09)}\n.header-account-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:rgba(70,145,220,.16);font-size:22px}\n.header-account-copy{display:flex;flex-direction:column;gap:3px;min-width:0}\n.header-account-copy strong{font-size:14px;color:var(--text)}\n.header-account-copy span{font-size:11px;color:var(--text);overflow-wrap:anywhere}\n.header-account-copy small{font-size:10px;color:var(--muted)}\n.header-more-menu .header-account-logout{width:100%;text-align:left;margin-top:5px}\nbody[data-mood="day"] .header-account-card{background:#e6eaf1;border-color:#fff;box-shadow:inset 2px 2px 5px rgba(166,174,190,.18),inset -2px -2px 5px #fff}\nbody[data-mood="day"] .header-account-copy strong,body[data-mood="day"] .header-account-copy span{color:#394252}\nbody[data-mood="day"] .header-account-copy small{color:#697587}\n</style>\n</head>
 <body class="sbm-entry-locked">
 <div id="sbmEntryScreen" role="dialog" aria-modal="true" aria-labelledby="sbmEntryTitle">
  <div class="sbm-entry-scene" aria-hidden="true">
@@ -1788,21 +1788,16 @@ body[data-mood="dusk"] .topbar .header-more-menu{background:#30283d;border-color
      <button type="button" class="header-theme-choice" onclick="setMoodTheme('night');closeHeaderMore()" aria-label="Night Mode"><span>🌙</span><small>Night</small></button>
     </div>
     <div class="header-menu-divider"></div>
-    <div class="header-feature-title">✦ <span>স্মার্ট ফিচারসমূহ</span></div>
-    <button type="button" data-feature-page="sbmIntelligencePage" onclick="showPage('sbmIntelligencePage');closeHeaderMore()">◈ <span>Business Intelligence</span></button>
-    <button type="button" onclick="showPage('smarttools');closeHeaderMore()">✦ <span>স্মার্ট টুলস</span></button>
-    <button type="button" onclick="showPage('growthhub');closeHeaderMore()">🚀 <span>গ্রোথ সেন্টার</span></button>
-    <button type="button" onclick="showPage('aibrain');closeHeaderMore()">🧠 <span>AI Business Brain</span></button>
-    
-    <button type="button" onclick="showPage('businesssuite');closeHeaderMore()">▦ <span>Business Suite</span></button>
-    <button type="button" onclick="location.href='./knowledge-center.html';closeHeaderMore()">🤖 <span>AI Assistant</span></button>
-    <button type="button" onclick="showPage('backup');closeHeaderMore()">⇩ <span>ব্যাকআপ</span></button>
-    <button type="button" onclick="showPage('settings');closeHeaderMore()">⚙ <span>সেটিংস</span></button>
-    <div class="header-menu-divider"></div>
-    <div class="header-storage-label">ডাটা স্টোরেজ</div>
-    <div class="header-storage-status" aria-live="polite"><span class="header-storage-dot"></span><span id="cloudStatus">● Local Data Mode</span></div>
-    <div class="header-menu-divider"></div>
-    <button type="button" onclick="logoutApp();closeHeaderMore()">⇥ <span>লগআউট</span></button>
+    <div class="header-theme-title">👤 <span>অ্যাকাউন্ট ইনফরমেশন</span></div>
+    <div class="header-account-card">
+     <div class="header-account-avatar">👤</div>
+     <div class="header-account-copy">
+      <strong id="headerAccountName">Admin</strong>
+      <span id="headerAccountEmail">অ্যাকাউন্টের ইমেইল</span>
+      <small id="headerAccountRole">Administrator</small>
+     </div>
+    </div>
+    <button type="button" class="header-account-logout" onclick="logoutApp();closeHeaderMore()">⇥ <span>লগআউট</span></button>
    </div>
   </div>
  </div>
@@ -2767,7 +2762,7 @@ initMoodTheme();
 $("today").textContent=new Date().toLocaleDateString("bn-BD",{weekday:"short",month:"short",day:"numeric"});
  function updateHeaderClock(){const clock=$("headerClock");if(clock)clock.textContent=new Date().toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
  updateHeaderClock();setInterval(updateHeaderClock,1000);
- function toggleHeaderMore(event){event?.stopPropagation();const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(!menu||!btn)return;const opening=menu.hidden;if(opening)closeGlobalSearch();menu.hidden=!opening;btn.setAttribute("aria-expanded",String(opening))}
+ function toggleHeaderMore(event){event?.stopPropagation();const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(!menu||!btn)return;const opening=menu.hidden;if(opening){closeGlobalSearch();const email=$("headerAccountEmail"),name=$("headerAccountName");if(email)email.textContent=currentUser?.email||"লগইন অ্যাকাউন্ট";if(name)name.textContent=$("profileLabel")?.textContent||"Admin";}menu.hidden=!opening;btn.setAttribute("aria-expanded",String(opening))}
  function closeHeaderMore(){const menu=$("headerMoreMenu"),btn=$("headerMoreBtn");if(menu)menu.hidden=true;if(btn)btn.setAttribute("aria-expanded","false")}
  document.addEventListener("click",event=>{if(!event.target.closest(".header-more-wrap"))closeHeaderMore()});
 function refreshGrowthCouponSuggestions(){const box=$("growthCouponSuggestions"),phone=String($("phone")?.value||"").trim();if(!box)return;box.innerHTML="";box.style.display="none";if(!phone)return;const profile=getCustomerProfiles()[phone];const coupons=Array.isArray(profile?.coupons)?profile.coupons:[];const available=coupons.filter(c=>c&&!c.usedAt&&Number(c.amount)>0);if(!available.length)return;box.style.display="block";box.innerHTML='<b>এই নম্বরে পাওয়া কুপন:</b>'+available.map(c=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px;margin-top:6px;border:1px solid var(--line);border-radius:10px"><span><b>'+esc(String(c.code||""))+'</b> · '+money(Number(c.amount||0))+' ছাড়</span><button type="button" class="btn secondary" data-growth-coupon="'+esc(String(c.code||""))+'" onclick="chooseGrowthCoupon(this.dataset.growthCoupon)">ব্যবহার করুন</button></div>').join("");}
