@@ -49,7 +49,7 @@
 ## 4. First execution backlog
 
 ### Sprint A — Core reliability (do before feature removal)
-- [ ] Establish repeatable test commands for syntax, Firestore rules emulator and API authorization.
+- [x] Add repeatable `npm run test:rules` command to run the existing Firestore rules suite inside the local emulator. Execution still requires a Node environment with dependencies and emulator runtime; this command has not been run in this session.\n- [ ] Add/execute repeatable syntax and API authorization tests.
 - [ ] Verify current login/admin access flow and error states.
 - [ ] Test order create/edit/status/return and customer-history consistency using disposable test data.
 - [ ] Test payment, due, expense, purchase and profit calculations with known expected values.
