@@ -124,7 +124,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   return '<div class="metric-grid">'+[
    ["মোট অর্ডার",report?report.orderCount:orders.length],["ডেলিভার্ড বিক্রি",money(sales)],["আদায়কৃত টাকা",money(collected)],["বকেয়া",money(due)]
   ].map(x=>'<div class="metric"><span>'+x[0]+'</span><strong>'+x[1]+'</strong></div>').join("")+'</div>'+
-  '<div class="module-layout" style="margin-top:14px"><section class="module-card"><h3>সাম্প্রতিক অর্ডার</h3>'+listMarkup(orders.slice(0,5),"order")+'</section><section class="module-card"><h3>ব্যবসার সারাংশ</h3><div class="data-list"><div class="data-row"><span>মোট কাস্টমার</span><b>'+customers.length+'</b></div><div class="data-row"><span>মোট খরচ</span><b>'+money(cost)+'</b></div><div class="data-row"><span>ডেলিভার্ড অর্ডার</span><b>'+(report?report.deliveredOrderCount:delivered.length)+'</b></div></div><p class="muted">রিপোর্ট থাকলে সারাংশ সর্বশেষ ৫০০ রেকর্ড পর্যন্ত; সাম্প্রতিক তালিকা সর্বশেষ ১০০ রেকর্ড।</p></section></div>';
+  '<div class="module-layout" style="margin-top:14px"><section class="module-card"><h3>সাম্প্রতিক অর্ডার</h3>'+listMarkup(orders.slice(0,5),"order")+'</section><section class="module-card"><h3>ব্যবসার সারাংশ</h3><div class="data-list"><div class="data-row"><span>মোট কাস্টমার</span><b>'+customers.length+'</b></div><div class="data-row"><span>মোট খরচ</span><b>'+money(cost)+'</b></div><div class="data-row"><span>ডেলিভার্ড অর্ডার</span><b>'+(report?report.deliveredOrderCount:delivered.length)+'</b></div></div><p class="muted">রিপোর্ট সর্বোচ্চ ১০,০০০ রেকর্ড/সংগ্রহ পর্যন্ত; সাম্প্রতিক তালিকা সর্বশেষ ১০০ রেকর্ড।</p></section></div>';
  }
  function normalizePhone(value){return String(value||"").replace(/\D/g,"").replace(/^880/,"0");}
  function customerLedger(customer){
@@ -159,7 +159,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   '</section><section class="module-card"><h3>সর্বোচ্চ বকেয়া কাস্টমার</h3>'+
   (dueRows.length?'<div class="data-list">'+dueRows.map(row=>'<div class="data-row"><div><strong>'+safe(row.name||"নাম নেই")+'</strong><small>'+safe(row.phone)+' · অর্ডার '+row.orderCount+'</small></div><b>'+money(row.due)+'</b></div>').join("")+'</div>':'<div class="empty-state">কোনো বকেয়া পাওয়া যায়নি।</div>')+
   '<p class="muted">আদায় − খরচ: '+money(s.cashFlowAfterExpenses)+' (এটি নগদ প্রবাহ; নিট লাভ নয়)।</p></section></div>'+
-  (warning?'<p class="app-message" data-error="true">কিছু সংগ্রহে ৫০০ রেকর্ডের সীমা ছুঁয়েছে। পূর্ণ রিপোর্টের জন্য আরও pagination প্রয়োজন।</p>':'<p class="muted">রিপোর্ট সর্বশেষ ৫০০টি অর্ডার, খরচ ও কাস্টমার রেকর্ডের ভিত্তিতে।</p>');
+  (warning?'<p class="app-message" data-error="true">কোনো সংগ্রহে ১০,০০০ রেকর্ডের নিরাপদ সীমা অতিক্রম করেছে। রিপোর্ট আংশিক; আরও ডেটা পেজিং প্রয়োজন।</p>':'<p class="muted">রিপোর্ট প্রতিটি সংগ্রহে সর্বোচ্চ ১০,০০০ রেকর্ড স্ক্যান করে; সীমা অতিক্রম করলে সতর্কতা দেখায়।</p>');
  }
  function moduleMarkup(){
   if(currentModule==="dashboard")return dashboardMarkup();
