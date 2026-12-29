@@ -77,6 +77,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   <button class="module-btn" data-module="customers">কাস্টমার</button>
   <button class="module-btn" data-module="expenses">ক্যাশবুক</button>
   <button class="module-btn" data-module="reports">রিপোর্ট</button>
+  <button class="module-btn" data-module="team" hidden>টিম সদস্য</button>
  </nav>
  <div class="app-message" id="appMessage" aria-live="polite"></div>
  <div id="moduleContent"></div>
@@ -99,7 +100,7 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
  const authView=$("authView"),workspace=$("workspace"),authMessage=$("authMessage"),createMessage=$("createMessage");
  let auth=null,switcher=null,creating=false,selectedOrderId=null,selectedPayments=[];
  function message(el,text,error){el.textContent=text;el.dataset.error=error?"true":"false"}
- let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[],reports:null,pages:{orders:{hasMore:false,nextCursor:null},customers:{hasMore:false,nextCursor:null},expenses:{hasMore:false,nextCursor:null}}}, currentModule="dashboard", loadingData=false, reloadRequested=false, businessGeneration=0;
+ let activeBusiness=null, moduleData={orders:[],customers:[],expenses:[],members:[],reports:null,pages:{orders:{hasMore:false,nextCursor:null},customers:{hasMore:false,nextCursor:null},expenses:{hasMore:false,nextCursor:null}}}, currentModule="dashboard", loadingData=false, reloadRequested=false, businessGeneration=0;
  const money=value=>"৳"+Math.round(Number(value)||0).toLocaleString("en-US");
  const safe=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  async function apiRequest(resource,method="GET",body){
@@ -161,9 +162,16 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   '<p class="muted">আদায় − খরচ: '+money(s.cashFlowAfterExpenses)+' (এটি নগদ প্রবাহ; নিট লাভ নয়)।</p></section></div>'+
   (warning?'<p class="app-message" data-error="true">কোনো সংগ্রহে ১০,০০০ রেকর্ডের নিরাপদ সীমা অতিক্রম করেছে। রিপোর্ট আংশিক; আরও ডেটা পেজিং প্রয়োজন।</p>':'<p class="muted">রিপোর্ট প্রতিটি সংগ্রহে সর্বোচ্চ ১০,০০০ রেকর্ড স্ক্যান করে; সীমা অতিক্রম করলে সতর্কতা দেখায়।</p>');
  }
+ function membersMarkup(){
+  const members=moduleData.members||[];
+  const canManage=activeBusiness&&activeBusiness.role==="owner";
+  const rows=members.map(member=>'<div class="data-row"><div><strong>'+safe(member.displayName||member.email||member.uid)+'</strong><small>'+safe(member.email||"ইমেইল পাওয়া যায়নি")+' · '+safe(member.status)+'</small></div><div class="actions" style="margin-top:0">'+(canManage&&member.role!=="owner"?'<select class="member-role-select" data-member-uid="'+safe(member.uid)+'"><option value="admin" '+(member.role==="admin"?"selected":"")+'>Admin</option><option value="manager" '+(member.role==="manager"?"selected":"")+'>Manager</option><option value="staff" '+(member.role==="staff"?"selected":"")+'>Staff</option></select><button type="button" class="btn secondary member-role-save" data-member-uid="'+safe(member.uid)+'">সেভ</button><button type="button" class="btn secondary member-remove" data-member-uid="'+safe(member.uid)+'">বন্ধ</button>':'<span class="status-tag">'+safe(member.role)+'</span>')+'</div></div>').join("");
+  return '<div class="module-layout"><section class="module-card"><h3>টিম সদস্য ('+members.length+')</h3><div class="data-list">'+(rows||'<div class="empty-state">এখনো কোনো টিম সদস্য নেই।</div>')+'</div></section>'+(canManage?'<section class="module-card"><h3>নতুন সদস্য যুক্ত করুন</h3><p class="muted">সদস্যের আগে থেকেই Smart Business Manager অ্যাকাউন্ট থাকতে হবে।</p><form id="memberForm" class="module-form"><label>অ্যাকাউন্টের ইমেইল<input type="email" name="email" required maxlength="254"></label><label>ভূমিকা<select name="role"><option value="staff">Staff — শুধু দেখা</option><option value="manager">Manager — অর্ডার ও কাস্টমার</option><option value="admin">Admin — পূর্ণ ব্যবস্থাপনা</option></select></label><button class="btn" type="submit">সদস্য যুক্ত করুন</button></form></section>':'<section class="module-card"><h3>সদস্য ব্যবস্থাপনা</h3><p class="muted">শুধু ব্যবসার Owner সদস্যদের ভূমিকা পরিবর্তন বা অ্যাক্সেস বন্ধ করতে পারবেন।</p></section>')+'</div>';
+ }
  function moduleMarkup(){
   if(currentModule==="dashboard")return dashboardMarkup();
   if(currentModule==="reports")return reportsMarkup();
+  if(currentModule==="team")return membersMarkup();
   const config={
    orders:{title:"অর্ডার তালিকা",kind:"order",items:moduleData.orders,form:'<label>কাস্টমারের নাম<input name="customerName" required maxlength="120"></label><div class="form-grid"><label>মোবাইল নম্বর<input name="phone" required maxlength="30" inputmode="tel"></label><label>পণ্যের নাম<input name="productName" required maxlength="160"></label></div><div class="form-grid"><label>মোট টাকা<input name="total" required type="number" min="0" step="1"></label><label>পরিমাণ<input name="quantity" type="number" min="1" value="1"></label></div><label>অর্ডার স্ট্যাটাস<select name="status"><option value="pending">Pending</option><option value="processing">Processing</option><option value="delivered">Delivered</option><option value="returned">Returned</option><option value="cancelled">Cancelled</option></select></label><label>ঠিকানা<textarea name="address"></textarea></label>'},
    customers:{title:"কাস্টমার তালিকা",kind:"customer",items:moduleData.customers,form:'<label>কাস্টমারের নাম<input name="name" required maxlength="120"></label><label>মোবাইল নম্বর<input name="phone" required maxlength="30" inputmode="tel"></label><label>ঠিকানা<textarea name="address"></textarea></label><label>নোট<textarea name="notes"></textarea></label>'},
@@ -184,11 +192,11 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   const generation=businessGeneration;
   loadingData=true;setAppMessage("ব্যবসার তথ্য লোড হচ্ছে…",false);
   try{
-   const [orders,customers,expenses,reports]=await Promise.all([
-    apiRequest("orders?limit=100"),apiRequest("customers?limit=100"),apiRequest("expenses?limit=100").catch(error=>({expenses:[],_error:error.message})),apiRequest("reports").catch(error=>({_error:error.message}))
+   const [orders,customers,expenses,reports,members]=await Promise.all([
+    apiRequest("orders?limit=100"),apiRequest("customers?limit=100"),apiRequest("expenses?limit=100").catch(error=>({expenses:[],_error:error.message})),apiRequest("reports").catch(error=>({_error:error.message})),(["owner","admin"].includes(activeBusiness.role)?apiRequest("members").catch(error=>({members:[],_error:error.message})):Promise.resolve({members:[]}))
    ]);
    if(!activeBusiness||activeBusiness.businessId!==requestedBusinessId||generation!==businessGeneration)return;
-   moduleData={orders:Array.isArray(orders.orders)?orders.orders:[],customers:Array.isArray(customers.customers)?customers.customers:[],expenses:Array.isArray(expenses.expenses)?expenses.expenses:[],reports:reports._error?null:reports,pages:{orders:orders.page||{hasMore:false,nextCursor:null},customers:customers.page||{hasMore:false,nextCursor:null},expenses:expenses.page||{hasMore:false,nextCursor:null}}};
+   moduleData={orders:Array.isArray(orders.orders)?orders.orders:[],customers:Array.isArray(customers.customers)?customers.customers:[],expenses:Array.isArray(expenses.expenses)?expenses.expenses:[],members:Array.isArray(members.members)?members.members:[],reports:reports._error?null:reports,pages:{orders:orders.page||{hasMore:false,nextCursor:null},customers:customers.page||{hasMore:false,nextCursor:null},expenses:expenses.page||{hasMore:false,nextCursor:null}}};
    renderModule();
    setAppMessage(expenses._error?"অর্ডার ও কাস্টমার লোড হয়েছে; ক্যাশবুক দেখতে Owner/Admin অনুমতি প্রয়োজন。":reports._error?"সাধারণ তথ্য লোড হয়েছে; রিপোর্ট API পাওয়া যায়নি।":"অর্ডার, কাস্টমার, ক্যাশবুক ও রিপোর্ট আপডেট হয়েছে।",!!(expenses._error||reports._error));
   }catch(error){setAppMessage(error.message||"তথ্য লোড হয়নি।",true)}
@@ -207,6 +215,8 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
     if(cashbookButton)cashbookButton.hidden=!!business&&!["owner","admin"].includes(business.role);
     const reportsButton=document.querySelector('.module-btn[data-module="reports"]');
     if(reportsButton)reportsButton.hidden=!!business&&business.role==="staff";
+    const teamButton=document.querySelector('.module-btn[data-module="team"]');
+    if(teamButton)teamButton.hidden=!business||!["owner","admin"].includes(business.role);
     $("welcomeText").textContent=business?"সক্রিয় ব্যবসা: "+business.name+" · "+business.role:"এখনো কোনো সক্রিয় ব্যবসা নেই।";
     $("appBusinessTitle").textContent=business?business.name+" — Dashboard":"Business Dashboard";
     $("appBusinessMeta").textContent=business?"Role: "+business.role+" · Tenant data is isolated":"প্রথমে একটি ব্যবসা তৈরি বা নির্বাচন করুন।";
@@ -314,7 +324,38 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   finally{button.disabled=false}
  });
 
+ $("moduleContent").addEventListener("click",async event=>{
+  const saveMember=event.target.closest(".member-role-save");
+  const removeMember=event.target.closest(".member-remove");
+  if(saveMember){
+   const uid=saveMember.dataset.memberUid;
+   const select=$("moduleContent").querySelector('.member-role-select[data-member-uid="'+CSS.escape(uid)+'"]');
+   if(!select)return;
+   saveMember.disabled=true;
+   try{await apiRequest("members","PATCH",{uid,role:select.value,status:"active"});await loadBusinessData();setAppMessage("সদস্যের ভূমিকা আপডেট হয়েছে।",false);}
+   catch(error){setAppMessage(error.message||"ভূমিকা আপডেট হয়নি।",true);}
+   finally{saveMember.disabled=false;}
+  }
+  if(removeMember){
+   const uid=removeMember.dataset.memberUid;
+   if(!window.confirm("এই সদস্যের ব্যবসায় প্রবেশাধিকার বন্ধ করবেন?"))return;
+   removeMember.disabled=true;
+   try{await apiRequest("members","DELETE",{uid});await loadBusinessData();setAppMessage("সদস্যের প্রবেশাধিকার বন্ধ হয়েছে।",false);}
+   catch(error){setAppMessage(error.message||"সদস্য সরানো যায়নি।",true);}
+   finally{removeMember.disabled=false;}
+  }
+ });
  $("moduleContent").addEventListener("submit",async event=>{
+  const memberForm=event.target.closest("#memberForm");
+  if(memberForm){
+   event.preventDefault();
+   const button=memberForm.querySelector('button[type="submit"]');button.disabled=true;
+   const values=Object.fromEntries(new FormData(memberForm).entries());
+   try{await apiRequest("members","POST",values);memberForm.reset();await loadBusinessData();setAppMessage("নতুন সদস্য যুক্ত হয়েছে।",false);}
+   catch(error){setAppMessage(error.message||"সদস্য যুক্ত করা যায়নি।",true);}
+   finally{button.disabled=false;}
+   return;
+  }
   const form=event.target.closest("#recordForm");if(!form)return;event.preventDefault();
   const button=form.querySelector('button[type="submit"]');button.disabled=true;setAppMessage("তথ্য সংরক্ষণ হচ্ছে…",false);
   const values=Object.fromEntries(new FormData(form).entries());
