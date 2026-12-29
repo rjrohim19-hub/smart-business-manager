@@ -142,3 +142,16 @@ AI কোনো হিসাব বানিয়ে বলবে না; verified
 Audit log client থেকে read-only (owner/admin); client create/update/delete সম্পূর্ণ নিষিদ্ধ। Business create, member invitation, role mutation ও billing এখনো trusted backend-এর দায়িত্ব—এই ruleset সেগুলো implement করে না।
 
 **গুরুত্বপূর্ণ:** এটি isolated design/staging baseline, production firestore.rules নয়। Emulator test command যোগ হয়েছে, কিন্তু এই environment-এ test execute হয়নি। Ruleset-কে staging-এ চালিয়ে Firebase Emulator-এর ফল, backend authorization এবং app integration যাচাই না করা পর্যন্ত production-এ ব্যবহার করা যাবে না।
+
+
+## ১০. প্রথম Business Onboarding API যোগ করা হয়েছে
+
+- `api/saas/businesses.js` — `POST /api/saas/businesses` endpoint যোগ করা হয়েছে।
+- Firebase ID token যাচাই করে UID নির্ধারণ করে; request body থেকে UID/owner/role/businessId নেয় না।
+- Server-generated Firestore business document ID ব্যবহার করে।
+- একটি Firestore transaction-এ business, প্রথম owner membership এবং unique slug reservation তৈরি করে।
+- Bangla business name-এর জন্য slug না দিলে server-generated slug ব্যবহার করে।
+- Slug conflict হলে `409`; invalid input/token হলে `400`/`401`।
+- Hosting environment-এ `FIREBASE_SERVICE_ACCOUNT` secret লাগবে; secret repository-তে রাখা যাবে না।
+
+**এখনো বাকি:** endpoint-এর automated backend tests, rate limiting, business listing/switching, invitation flow, subscription enforcement এবং staging Firebase integration। Endpoint-টি এই session-এ execute করা হয়নি; তাই live creation সফল বলে দাবি করা হচ্ছে না।
