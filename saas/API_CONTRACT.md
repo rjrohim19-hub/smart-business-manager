@@ -114,3 +114,16 @@ Mount example after Firebase Auth is initialized:
 The module loads the authenticated user's business list, restores the last selection for the current browser session, defaults to the first available business, and emits `sbm:business-changed` on selection. It exposes `refresh()`, `getActiveBusiness()`, and `destroy()`. The selection is a UI context only—not an authorization credential. API routes must independently validate tenant membership on every request.
 
 **Integration status:** The module is committed but has not been mounted into a production or staging page, and has not been browser-tested. It does not change legacy manager behavior.
+
+
+## Implemented tenant data routes (initial create/list scope)
+
+All three routes require a verified Firebase ID token and an active membership in the requested active business. The server reads the authoritative business and member documents for every request; a client-supplied businessId is only a selector.
+
+| Method | Route | Allowed roles | Purpose |
+|---|---|---|---|
+| GET, POST | /api/saas/businesses/:businessId/orders | owner, admin, manager, staff | List latest orders (max 100) and create an order |
+| GET, POST | /api/saas/businesses/:businessId/customers | owner, admin, manager, staff | List latest customers (max 100) and create a customer |
+| GET, POST | /api/saas/businesses/:businessId/expenses | owner, admin | List latest expenses (max 100) and record an expense |
+
+Shared authorization and request parsing live in `api/saas/_lib/tenant.js`. Each route writes only to its business subcollection. Request fields are allow-listed and bounded; order and customer writes record the authenticated creator. Expenses are restricted to owner/admin. These routes intentionally do not yet implement editing, deletion, payment ledger reconciliation, customer/order linking, pagination cursors, or dashboard aggregates. The APIs have not yet been run against Firebase Emulator or a staging project; deployment and browser verification remain pending.
