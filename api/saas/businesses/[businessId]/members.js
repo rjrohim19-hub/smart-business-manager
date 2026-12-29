@@ -67,7 +67,7 @@ module.exports = async function membersHandler(req, res) {
     }
 
     const targetUid = typeof body.uid === "string" ? body.uid.trim() : "";
-    if (!/^[A-Za-z0-9_-]{10,128}$/.test(targetUid) || targetUid === uid) {
+    if (!targetUid || targetUid.length > 128 || targetUid.includes("/") || targetUid === uid) {
       return res.status(400).json({ error: "invalid_member_uid" });
     }
     const memberRef = membersRef.doc(targetUid);
