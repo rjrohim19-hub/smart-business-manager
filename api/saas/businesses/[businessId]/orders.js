@@ -79,7 +79,8 @@ module.exports = async function ordersHandler(req, res) {
     const now = admin.firestore.FieldValue.serverTimestamp();
     const address = typeof body.address === "string" ? body.address.trim().slice(0, 500) : "";
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : "";
-    const phoneKey = phone.replace(/\\D/g, "").replace(/^880/, "0");
+    const phoneKey = phone.replace(/\D/g, "").replace(/^880/, "0");
+    if (phoneKey.length < 6 || phoneKey.length > 20) return res.status(400).json({ error: "invalid_phone" });
     const customersRef = businessRef.collection("customers");
     const orderRef = collection.doc();
     let customerId = null;
@@ -94,7 +95,6 @@ module.exports = async function ordersHandler(req, res) {
       }
       if (customerMatch) {
         customerId = customerMatch.id;
-        const existing = customerMatch.data();
         tx.update(customerMatch.ref, {
           name: customerName,
           phoneKey,
