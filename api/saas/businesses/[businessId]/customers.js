@@ -29,8 +29,10 @@ module.exports = async function customersHandler(req, res) {
     const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
     const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 30) : "";
     if (!name || !phone) return res.status(400).json({ error: "customer_name_and_phone_required" });
-    const phoneKey = phone.replace(/\\D/g, "").replace(/^880/, "0");
-    const existing = await collection.where("phoneKey", "==", phoneKey).limit(1).get();
+    const phoneKey = phone.replace(/\D/g, "").replace(/^880/, "0");
+    if (phoneKey.length < 6 || phoneKey.length > 20) return res.status(400).json({ error: "invalid_phone" });
+    const keyed = await collection.where("phoneKey", "==", phoneKey).limit(1).get();
+    const existing = keyed.empty ? await collection.where("phone", "==", phone).limit(1).get() : keyed;
     if (!existing.empty) return res.status(409).json({ error: "customer_phone_already_exists" });
     const now = admin.firestore.FieldValue.serverTimestamp();
     const ref = await collection.add({
