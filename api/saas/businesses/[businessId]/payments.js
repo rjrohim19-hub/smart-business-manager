@@ -7,7 +7,7 @@ module.exports = async function paymentsHandler(req, res) {
     return res.status(405).json({ error: "method_not_allowed" });
   }
   try {
-    const { businessRef, uid } = await requireTenant(req, ["owner", "admin", "manager"]);
+    const { businessRef, businessId, uid } = await requireTenant(req, ["owner", "admin", "manager"]);
     const orderId = String(req.query.orderId || "").trim();
 
     if (req.method === "GET" && !orderId) {
