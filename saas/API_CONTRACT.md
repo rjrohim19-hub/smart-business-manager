@@ -14,7 +14,6 @@ Web and Android clients use the same HTTPS backend. The backend derives UID from
 |---|---|---|
 | POST | /api/saas/businesses | Create business and first owner membership |
 | GET | /api/saas/businesses | List caller's active business memberships |
-| GET | /api/saas/businesses | List caller's active business memberships |
 | GET | /api/saas/businesses/:businessId | Read business profile after membership check |
 | PATCH | /api/saas/businesses/:businessId | Update allowed profile fields |
 | GET | /api/saas/businesses/:businessId/members | List members by permission |
