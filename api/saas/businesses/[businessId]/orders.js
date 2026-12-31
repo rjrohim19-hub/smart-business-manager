@@ -77,14 +77,47 @@ module.exports = async function ordersHandler(req, res) {
     if (body.status !== undefined && !allowedStatus.includes(body.status)) return res.status(400).json({ error: "invalid_order_status" });
     const status = body.status || "pending";
     const now = admin.firestore.FieldValue.serverTimestamp();
-    const ref = await collection.add({
-      customerName, phone, productName, total: roundedTotal,
-      quantity,
-      status, paymentStatus: "unpaid", paidAmount: 0,
-      address: typeof body.address === "string" ? body.address.trim().slice(0, 500) : "",
-      notes: typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : "",
-      createdBy: uid, createdAt: now, updatedAt: now
+    const address = typeof body.address === "string" ? body.address.trim().slice(0, 500) : "";
+    const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 1000) : "";
+    const phoneKey = phone.replace(/\\D/g, "").replace(/^880/, "0");
+    const customersRef = businessRef.collection("customers");
+    const orderRef = collection.doc();
+    let customerId = null;
+    await businessRef.firestore.runTransaction(async tx => {
+      const keyedMatches = phoneKey
+        ? await tx.get(customersRef.where("phoneKey", "==", phoneKey).limit(1))
+        : { empty: true, docs: [] };
+      let customerMatch = keyedMatches.docs[0] || null;
+      if (!customerMatch) {
+        const exactMatches = await tx.get(customersRef.where("phone", "==", phone).limit(1));
+        customerMatch = exactMatches.docs[0] || null;
+      }
+      if (customerMatch) {
+        customerId = customerMatch.id;
+        const existing = customerMatch.data();
+        tx.update(customerMatch.ref, {
+          name: customerName,
+          phoneKey,
+          ...(address ? { address } : {}),
+          lastOrderAt: now,
+          updatedAt: now
+        });
+      } else {
+        const customerRef = customersRef.doc();
+        customerId = customerRef.id;
+        tx.create(customerRef, {
+          name: customerName, phone, phoneKey, address, notes: "",
+          createdBy: uid, createdAt: now, lastOrderAt: now, updatedAt: now
+        });
+      }
+      tx.create(orderRef, {
+        customerId, customerName, phone, phoneKey, productName, total: roundedTotal,
+        quantity,
+        status, paymentStatus: "unpaid", paidAmount: 0,
+        address, notes,
+        createdBy: uid, createdAt: now, updatedAt: now
+      });
     });
-    return res.status(201).json({ orderId: ref.id });
+    return res.status(201).json({ orderId: orderRef.id, customerId });
   } catch (error) { return fail(res, error); }
 };
