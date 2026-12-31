@@ -33,5 +33,7 @@ jobs:
         run: npm run test:saas:rules
       - name: Run SaaS reporting unit tests
         run: npm run test:saas:reporting
+      - name: Run SaaS payment regression tests
+        run: npm run test:saas:payments
       - name: Check SaaS workspace inline JavaScript
         run: npm run test:saas:ui
