@@ -55,7 +55,9 @@ module.exports = async function paymentsHandler(req, res) {
     const paymentRef = paymentsRef.doc(idempotencyKey);
     const ledgerRef = businessRef.collection("paymentLedger").doc(idempotencyKey);
     const result = await businessRef.firestore.runTransaction(async tx => {
-      const [orderSnap, existingPayment] = await Promise.all([tx.get(orderRef), tx.get(paymentRef)]);
+      const [orderSnap, existingPayment, existingLedger] = await Promise.all([
+        tx.get(orderRef), tx.get(paymentRef), tx.get(ledgerRef)
+      ]);
       if (!orderSnap.exists) {
         const missing = new Error("order_not_found"); missing.statusCode = 404; throw missing;
       }
@@ -67,10 +69,15 @@ module.exports = async function paymentsHandler(req, res) {
       }
       if (existingPayment.exists) {
         const prior = existingPayment.data();
-        if (Number(prior.amount) !== roundedAmount || prior.method !== method) {
+        const ledger = existingLedger.exists ? existingLedger.data() : null;
+        if (Number(prior.amount) !== roundedAmount || prior.method !== method ||
+            (ledger && (ledger.orderId !== orderId || Number(ledger.amount) !== roundedAmount || ledger.method !== method))) {
           const conflict = new Error("idempotency_key_reused"); conflict.statusCode = 409; throw conflict;
         }
         return { paidAmount: paid, dueAmount: Math.max(0, total - paid), replayed: true };
+      }
+      if (existingLedger.exists) {
+        const conflict = new Error("idempotency_key_reused"); conflict.statusCode = 409; throw conflict;
       }
       const remaining = Math.max(0, total - paid);
       if (roundedAmount > remaining) {
