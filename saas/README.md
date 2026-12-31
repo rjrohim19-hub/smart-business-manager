@@ -42,7 +42,7 @@ Team management is Owner-only for mutations. The invited person must already hav
 - Payment creation uses a Firestore transaction and client idempotency key to prevent a retry from recording the same logical payment twice.
 - Order totals, quantities, expense amounts and expense dates are validated server-side.
 - Reports scan up to 10,000 documents per collection and expose truncation flags. Larger businesses need date-filtered pagination or aggregation before relying on the reports for formal accounting.
-- The UI's JSON backup exports all paginated orders, customers, authorized expenses and payment ledger entries. Payment ledger exports are available to Owner/Admin/Manager; Staff exports omit restricted financial data. There is no restore/import action yet, intentionally, until a validated rollback and duplicate-prevention flow is implemented.
+- The UI's JSON backup exports all paginated orders, customers, authorized expenses and payment ledger entries. Payment ledger exports are available to Owner/Admin/Manager; Staff exports omit restricted financial data. Payments recorded before the tenant-wide ledger was introduced are not automatically backfilled. There is no restore/import action yet, intentionally, until a validated rollback and duplicate-prevention flow is implemented.
 
 ## Automated checks
 
