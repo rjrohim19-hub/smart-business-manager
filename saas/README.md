@@ -19,7 +19,7 @@ This is the isolated multi-tenant SaaS workspace at `/saas/`. It is kept separat
 - Cashbook expense entry/list for Owner/Admin.
 - Reports for delivered sales, collections, current due, expenses, customer due and monthly order summaries.
 - Printable order invoice from the browser (Print / Save PDF).
-- JSON backup export of the records currently loaded in the workspace.
+- JSON backup export that fetches all paginated orders, customers, authorized expenses and payment-ledger entries (up to each API's configured safety limit).
 - Team member listing, adding an already-registered user by email, role changes and membership deactivation.
 - Owner/Admin/Manager/Staff restrictions enforced in the API as well as the UI.
 - Responsive Bangla-first layout.
