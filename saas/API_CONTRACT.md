@@ -125,6 +125,8 @@ All three routes require a verified Firebase ID token and an active membership i
 | GET, POST | /api/saas/businesses/:businessId/orders | owner, admin, manager, staff | List latest orders (max 100) and create an order |
 | GET, POST | /api/saas/businesses/:businessId/customers | owner, admin, manager, staff | List latest customers (max 100) and create a customer |
 | GET, POST | /api/saas/businesses/:businessId/expenses | owner, admin | List latest expenses (max 100) and record an expense |
+| GET | /api/saas/businesses/:businessId/payments | owner, admin, manager | List paginated tenant payment ledger |
+| GET, POST | /api/saas/businesses/:businessId/payments?orderId=:orderId | owner, admin, manager | Read payment history or collect a payment for one order |
 
 Shared authorization and request parsing live in `api/saas/_lib/tenant.js`. Each route writes only to its business subcollection. Request fields are allow-listed and bounded; order and customer writes record the authenticated creator. Expenses are restricted to owner/admin. These routes intentionally do not yet implement editing, deletion, payment ledger reconciliation, customer/order linking, pagination cursors, or dashboard aggregates. The APIs have not yet been run against Firebase Emulator or a staging project; deployment and browser verification remain pending.
 
@@ -172,3 +174,8 @@ These checks are enforced by the API, not only by hiding controls in the browser
 - `PATCH /api/saas/businesses/:businessId/members` is Owner-only. Body: `{ "uid": "...", "role": "staff|manager|admin", "status": "active|inactive" }`.
 - `DELETE /api/saas/businesses/:businessId/members` is Owner-only and deactivates the membership and membership index. The business Owner cannot be removed or demoted through this endpoint.
 - The workspace exposes member management to Owner/Admin; only Owner can invite, change roles or deactivate members. Invitations currently require the target user to register first; email invitation delivery is not included.
+
+
+## Tenant-wide payment ledger
+
+Every newly recorded payment is written atomically to both the order's `orders/{orderId}/payments/{paymentId}` history and the tenant's `paymentLedger/{paymentId}` collection. The tenant-wide collection stores the businessId and orderId and supports cursor pagination for complete JSON backup exports. Client writes remain denied by `saas/firestore.rules`; all payment creation is performed by the authenticated tenant API. Payments created before this ledger was introduced are not automatically backfilled.
