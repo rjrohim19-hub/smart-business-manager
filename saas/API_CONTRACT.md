@@ -122,13 +122,15 @@ All three routes require a verified Firebase ID token and an active membership i
 
 | Method | Route | Allowed roles | Purpose |
 |---|---|---|---|
-| GET, POST | /api/saas/businesses/:businessId/orders | owner, admin, manager, staff | List latest orders (max 100) and create an order |
-| GET, POST | /api/saas/businesses/:businessId/customers | owner, admin, manager, staff | List latest customers (max 100) and create a customer |
-| GET, POST | /api/saas/businesses/:businessId/expenses | owner, admin | List latest expenses (max 100) and record an expense |
+| GET | /api/saas/businesses/:businessId/orders | owner, admin, manager, staff | List orders with cursor pagination (max 100/page) |
+| POST, PATCH | /api/saas/businesses/:businessId/orders | owner, admin, manager | Create an order or update allowed status/address/notes fields |
+| GET | /api/saas/businesses/:businessId/customers | owner, admin, manager, staff | List customers with cursor pagination (max 100/page) |
+| POST | /api/saas/businesses/:businessId/customers | owner, admin, manager | Create a customer; normalized phone duplicates are rejected |
+| GET, POST | /api/saas/businesses/:businessId/expenses | owner, admin | List expenses with cursor pagination or record an expense |
 | GET | /api/saas/businesses/:businessId/payments | owner, admin, manager | List paginated tenant payment ledger |
 | GET, POST | /api/saas/businesses/:businessId/payments?orderId=:orderId | owner, admin, manager | Read payment history or collect a payment for one order |
 
-Shared authorization and request parsing live in `api/saas/_lib/tenant.js`. Each route writes only to its business subcollection. Request fields are allow-listed and bounded; order and customer writes record the authenticated creator. Expenses are restricted to owner/admin. These routes intentionally do not yet implement editing, deletion, payment ledger reconciliation, customer/order linking, pagination cursors, or dashboard aggregates. The APIs have not yet been run against Firebase Emulator or a staging project; deployment and browser verification remain pending.
+Shared authorization and request parsing live in `api/saas/_lib/tenant.js`. Every route verifies the active tenant membership. Order creation atomically creates or updates a customer record using a normalized phone key and stores the customerId on the order. Request fields are allow-listed and bounded. Expenses are restricted to owner/admin. Cursor pagination is available for orders, customers, expenses and the tenant-wide payment ledger. Edit/delete and refund workflows are not implemented. Firebase staging integration and browser verification remain pending.
 
 ## Workspace UI integration
 
@@ -138,7 +140,7 @@ The separate `/saas/` workspace now includes a first operational UI for:
 - Customer creation and latest-customer list.
 - Cashbook expense entry and latest-expense list (owner/admin only).
 
-The browser calls the tenant-scoped routes above with the Firebase ID token. The selected business is passed as the route's `businessId` parameter and is never treated as authorization. The current UI fetches at most 100 records per collection; cursor pagination, edit/delete, payment ledger reconciliation and full reporting are not implemented. Dashboard figures are a basic operational snapshot, not audited accounting totals. Staff and manager roles do not see the cashbook navigation; the API independently enforces owner/admin authorization.
+The browser calls tenant-scoped routes with the Firebase ID token. The selected business is passed as the route's `businessId` parameter and is never treated as authorization. Lists load the latest 100 records and provide a cursor-based “আরও দেখুন” action. Backup export follows all pages for orders, customers, expenses and the payment ledger. Dashboard/report totals are operational summaries, not audited accounting. Staff and manager roles do not see the cashbook navigation; the API independently enforces owner/admin authorization.
 
 
 ## Order updates and payment ledger
