@@ -69,6 +69,11 @@ service cloud.firestore {
         allow create, update, delete: if false;
       }
 
+      match /paymentLedger/{paymentId} {
+        allow read: if canReadBusiness(businessId);
+        allow create, update, delete: if false;
+      }
+
       match /notes/{noteId} {
         allow read: if canReadBusiness(businessId);
         allow create, update, delete: if false;
