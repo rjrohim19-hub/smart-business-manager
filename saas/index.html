@@ -258,23 +258,26 @@ button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1120px;m
   if(!activeBusiness){setAppMessage("আগে ব্যবসা নির্বাচন করুন।",true);return;}
   const button=$("exportBackupBtn");button.disabled=true;button.textContent="ব্যাকআপ তৈরি হচ্ছে…";
   try{
-   async function collectAll(resource,key){
-    const items=[...(moduleData[key]||[])];let page=moduleData.pages&&moduleData.pages[key],count=0;
-    while(page&&page.hasMore&&page.nextCursor&&count<100){
-     const next=await apiRequest(resource+"?limit=100&after="+encodeURIComponent(page.nextCursor));
-     items.push(...(Array.isArray(next[key])?next[key]:[]));page=next.page;count++;
+   async function collectAll(resource,key,initialItems,page){
+    const items=initialItems?[...initialItems]:[...(moduleData[key]||[])];
+    let cursorPage=page||(moduleData.pages&&moduleData.pages[key]),count=0;
+    while(cursorPage&&cursorPage.hasMore&&cursorPage.nextCursor&&count<100){
+     const next=await apiRequest(resource+"?limit=100&after="+encodeURIComponent(cursorPage.nextCursor));
+     items.push(...(Array.isArray(next[key])?next[key]:[]));cursorPage=next.page;count++;
     }
-    if(page&&page.hasMore)throw new Error("ব্যাকআপ সীমা অতিক্রম করেছে; ডেটা পেজিং সম্পূর্ণ হয়নি।");
+    if(cursorPage&&cursorPage.hasMore)throw new Error("ব্যাকআপ সীমা অতিক্রম করেছে; ডেটা পেজিং সম্পূর্ণ হয়নি।");
     return items;
    }
    const [orders,customers]=await Promise.all([collectAll("orders","orders"),collectAll("customers","customers")]);
    const expenses=["owner","admin"].includes(activeBusiness.role)?await collectAll("expenses","expenses"):[];
-   const backup={format:"smart-business-manager-saas-backup",version:1,business:{businessId:activeBusiness.businessId,name:activeBusiness.name},exportedAt:new Date().toISOString(),orders,customers,expenses,reports:moduleData.reports,paymentLedgerIncluded:false};
+   const paymentPage=["owner","admin","manager"].includes(activeBusiness.role)?await apiRequest("payments?limit=100"):null;
+   const paymentLedger=paymentPage?await collectAll("payments","payments",paymentPage.payments,paymentPage.page):[];
+   const backup={format:"smart-business-manager-saas-backup",version:2,business:{businessId:activeBusiness.businessId,name:activeBusiness.name},exportedAt:new Date().toISOString(),orders,customers,expenses,paymentLedger,reports:moduleData.reports,paymentLedgerIncluded:!!paymentPage};
    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
    const url=URL.createObjectURL(blob),link=document.createElement("a");
    link.href=url;link.download="sbm-backup-"+String(activeBusiness.name||"business").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+new Date().toISOString().slice(0,10)+".json";
    document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-   setAppMessage("সব অর্ডার, কাস্টমার ও অনুমোদিত খরচের ব্যাকআপ ডাউনলোড হয়েছে। পেমেন্ট লেজার আলাদা করে অন্তর্ভুক্ত হয়নি।",false);
+   setAppMessage("অর্ডার, কাস্টমার, অনুমোদিত খরচ ও পেমেন্ট লেজারসহ ব্যাকআপ ডাউনলোড হয়েছে।",false);
   }catch(error){setAppMessage(error.message||"ব্যাকআপ তৈরি হয়নি।",true);}
   finally{button.disabled=false;button.textContent="ব্যাকআপ ডাউনলোড";}
  });
