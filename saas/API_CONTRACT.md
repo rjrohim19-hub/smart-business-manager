@@ -52,7 +52,7 @@ Body:
 
 On success, the server atomically creates `businesses/{businessId}`, `businesses/{businessId}/members/{uid}` with `role=owner` and `status=active`, and a `businessSlugs/{slug}` reservation document. Slug collisions return `409`. Invalid or missing Firebase tokens return `401`. The endpoint uses Firebase Admin SDK and therefore requires `FIREBASE_SERVICE_ACCOUNT` in the hosting environment; never commit this secret.
 
-**Scope limitation:** This is the first provisioning endpoint only. It does not yet implement listing/switching businesses, invitations, subscription billing, rate limiting, or UI onboarding. It has not been run against a staging Firebase project in this session. Firestore Admin SDK bypasses client rules; the endpoint's server-side token verification and transaction are the trust boundary.
+**Scope limitation:** Provisioning and listing are implemented. Business selection is a client-side workspace context, not a persistent server session; every business API independently verifies membership. Team invitations, subscription billing and platform rate limiting are not implemented. Staging Firebase integration remains pending. Firestore Admin SDK bypasses client rules; the endpoint's server-side token verification and transaction are the trust boundary.
 
 
 ## Implemented second route: list the caller's businesses
@@ -81,7 +81,7 @@ Successful response:
 
 The server derives the UID from the verified token. It reads the server-maintained `userBusinessMemberships/{uid}/businesses` index, then re-checks each business and its authoritative member document before returning it. Inactive memberships and businesses are omitted. The index is created atomically alongside the business and owner membership during POST provisioning; it is not client-writable under the SaaS ruleset.
 
-**Scope limitation:** This route lists businesses but does not persist a selected/active business context, implement switching UI, invitations, billing, rate limiting, or client onboarding. Existing older business memberships created outside this new provisioning API are not automatically indexed and therefore will not appear until a migration/indexing process is added. No staging Firebase integration test has been run in this session.
+**Scope limitation:** The client-side switcher selects the current workspace but does not create an authorization session; APIs re-check membership on every request. Existing older business memberships created outside this provisioning API are not automatically indexed and therefore will not appear until a migration/indexing process is added. Invitations, billing and rate limiting are pending, and no staging Firebase integration test has been run in this session.
 
 
 ## Isolated client module: Business Switcher
@@ -147,7 +147,7 @@ The browser calls tenant-scoped routes with the Firebase ID token. The selected 
 
 - `PATCH /api/saas/businesses/:businessId/orders?orderId=:orderId` accepts only `status`, `notes`, and `address`. Owner/admin/manager only. Order totals and paid amounts cannot be changed through this route.
 - `GET, POST /api/saas/businesses/:businessId/payments?orderId=:orderId` reads the latest 100 payment entries or records a payment. Owner/admin/manager only.
-- Payment POST body: `{ "amount": 250, "method": "bkash", "reference": "optional", "note": "optional" }`. Amount must be positive and cannot exceed the order's outstanding due. A Firestore transaction writes the payment ledger entry and updates `paidAmount` plus `paymentStatus` atomically.
+- Payment POST body: `{ "amount": 250, "method": "bkash", "idempotencyKey": "unique-client-generated-key", "reference": "optional", "note": "optional" }`. Amount must be positive and cannot exceed the order's outstanding due. A Firestore transaction writes both payment history records and updates `paidAmount` plus `paymentStatus` atomically.
 - New orders always start with `paidAmount=0` and `paymentStatus=unpaid`; collections must be recorded through the payment endpoint.
 - SaaS Firestore client writes to orders, payments, customers, expenses and notes are denied. These records must be changed through authenticated tenant APIs so clients cannot bypass payment validation. Reads remain tenant-scoped.
 - Payment ledger entries are append-only through the API; no payment edit/delete or refund workflow is implemented yet.
