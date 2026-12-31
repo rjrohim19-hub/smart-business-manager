@@ -41,7 +41,7 @@ module.exports = async function expensesHandler(req, res) {
       amount: roundedAmount, category,
       description: typeof body.description === "string" ? body.description.trim().slice(0, 500) : "",
       paymentMethod: ["cash", "bkash", "nagad", "rocket", "bank", "other"].includes(body.paymentMethod) ? body.paymentMethod : "cash",
-      expenseDate: validDate ? rawDate : new Date().toISOString().slice(0, 10),
+      expenseDate: rawDate || new Date().toISOString().slice(0, 10),
       createdBy: uid, createdAt: now, updatedAt: now
     });
     return res.status(201).json({ expenseId: ref.id });
