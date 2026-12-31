@@ -60,6 +60,7 @@ try {
     await setDoc(doc(db, "businesses", businessA, "customers", "customer-a1"), { name: "Customer A" });
     await setDoc(doc(db, "businesses", businessB, "customers", "customer-b1"), { name: "Customer B" });
     await setDoc(doc(db, "businesses", businessA, "expenses", "expense-a1"), { amount: 300 });
+    await setDoc(doc(db, "businesses", businessA, "paymentLedger", "payment-a1"), { orderId: "order-a1", amount: 250 });
     await setDoc(doc(db, "businesses", businessA, "auditLogs", "event-a1"), { action: "seed" });
     await setDoc(doc(db, "businesses", "suspended-business", "orders", "suspended-order"), { total: 10 });
   });
@@ -74,7 +75,10 @@ try {
   // Active tenant membership grants access only inside that business.
   await check("assertion 1", () => assertSucceeds(getDoc(doc(owner, "businesses", businessA))));
   await check("assertion 2", () => assertSucceeds(getDoc(doc(owner, "businesses", businessA, "orders", "order-a1"))));
-  await check("assertion 3", () => assertFails(getDoc(doc(owner, "businesses", businessB))));
+  await check("assertion 3", () => assertSucceeds(getDoc(doc(owner, "businesses", businessA, "paymentLedger", "payment-a1"))));
+  await check("assertion 4", () => assertFails(setDoc(doc(owner, "businesses", businessA, "paymentLedger", "forged"), { amount: 999 })));
+  await check("assertion 5", () => assertSucceeds(getDoc(doc(staff, "businesses", businessA, "paymentLedger", "payment-a1"))));
+  await check("assertion 6", () => assertFails(getDoc(doc(owner, "businesses", businessB))));
   await check("assertion 4", () => assertFails(getDoc(doc(owner, "businesses", businessB, "orders", "order-b1"))));
   await check("assertion 5", () => assertFails(getDoc(doc(outsider, "businesses", businessA, "orders", "order-a1"))));
   await check("assertion 6", () => assertSucceeds(getDoc(doc(outsider, "businesses", businessB, "orders", "order-b1"))));
