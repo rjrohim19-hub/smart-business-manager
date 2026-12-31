@@ -55,7 +55,7 @@ service cloud.firestore {
       }
 
       match /orders/{orderId}/payments/{paymentId} {
-        allow read: if canReadBusiness(businessId);
+        allow read: if roleIs(businessId, ['owner', 'admin', 'manager']) && businessIsActive(businessId);
         allow create, update, delete: if false;
       }
 
@@ -65,12 +65,12 @@ service cloud.firestore {
       }
 
       match /expenses/{expenseId} {
-        allow read: if canReadBusiness(businessId);
+        allow read: if canManageBusiness(businessId);
         allow create, update, delete: if false;
       }
 
       match /paymentLedger/{paymentId} {
-        allow read: if canReadBusiness(businessId);
+        allow read: if roleIs(businessId, ['owner', 'admin', 'manager']) && businessIsActive(businessId);
         allow create, update, delete: if false;
       }
 
