@@ -15,7 +15,7 @@ This is the isolated multi-tenant SaaS workspace at `/saas/`. It is kept separat
 - Firebase email/password sign-in, account registration, password reset and sign-out.
 - Create a business workspace and switch between businesses linked to the signed-in account.
 - Server-verified tenant membership for all business APIs.
-- Dashboard summary, order list/create/status updates, customer list/create, payment collection and payment ledger history.
+- Dashboard summary, order list/create/status updates, customer list/create, automatic customer creation/linking when an order is booked, payment collection and payment ledger history.
 - Cashbook expense entry/list for Owner/Admin.
 - Reports for delivered sales, collections, current due, expenses, customer due and monthly order summaries.
 - Printable order invoice from the browser (Print / Save PDF).
